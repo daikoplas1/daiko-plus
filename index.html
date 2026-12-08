@@ -946,7 +946,7 @@ function coReg(){
   if(g.done)return `<div class="welcome">${logo("big")}</div>
     <div class="sec" style="text-align:center"><div class="big">お申し込みを受け付けました</div><div class="meta" style="margin-top:6px">${esc(d.name)} 様</div></div>
     <div class="card"><b>このあとの流れ</b><ol class="meta" style="padding-left:18px;margin:6px 0 0;line-height:1.9">
-     <li>本部（MOVELIA）が認定番号と保険を確認します</li><li>承認されると、SMSとアプリの通知でお知らせします</li><li>配車管理画面の使い方を、簡単な研修でご説明します</li><li>利用開始（<b>初回登録車両1台は初月無料</b>）</li></ol></div>
+     <li>本部（MOVELIA）が認定番号と保険を確認します</li><li>承認されると、SMSとアプリの通知でお知らせします</li><li>配車管理画面の使い方を、簡単な研修でご説明します</li><li>利用開始（<b>初月は登録台数分すべて無料（最大8台まで）</b>）</li></ol></div>
     <div class="note">練習：上の「本部の管理画面」→「加盟業者」で承認すると、この業者でログインして使えるようになります。</div>
     <div class="btns"><button class="btn g w" data-a="regAgain">もう一度、登録を試す</button></div>`;
   const prog=`<div class="wiz-prog">${REG_STEPS.map((_,i)=>`<div class="${i<=st?"on":""}"></div>`).join("")}</div><div class="wiz-lbl"><span>手順 ${st+1}／${REG_STEPS.length}　<b style="color:var(--navy)">${REG_STEPS[st]}</b></span><span>${st<5?"次："+REG_STEPS[st+1]:""}</span></div>`;
@@ -973,7 +973,7 @@ function coReg(){
      <label class="l">ナンバー<span class="req">必須</span></label><input id="g-car-plate-${i}" value="${esc(c.plate)}" placeholder="例：長崎 500 あ 12-34"></div>`).join("")}
     <button class="btn g w" data-a="regAddCar">＋ 車を追加</button>
     <div class="feebox"><div style="font-size:12px;color:#cfd6e6">${n}台の月額（税別）</div><div class="v">${yen(monthlyFee(n))}</div><div style="font-size:11.5px;color:#cfd6e6">${feeText(n)}　税込 ${yen(monthlyFee(n)*1.1)}</div>
-     <div style="font-size:12px;margin-top:6px">🎁 加盟キャンペーン：<b style="color:var(--amber)">初回登録車両1台は初月無料</b></div></div>
+     <div style="font-size:12px;margin-top:6px">🎁 加盟キャンペーン：<b style="color:var(--amber)">初月は登録台数分すべて無料（最大8台まで）</b></div></div>
     <div class="hint">ドライバーは、承認のあとに「登録情報」からSMSで招待します。</div>`}
   if(st===4){const f=d.fare,ex=k=>{const c={fare:f};return yen(fare(c,k,new Date().setHours(20)))},exN=k=>yen(fare({fare:f},k,new Date().setHours(23)));
     body=`<div class="meta">お客様の画面に出す<b>料金の目安</b>の計算に使います。お支払いはこれまでどおり、お客様から直接です。</div>
@@ -988,7 +988,7 @@ function coReg(){
     <dt>対応エリア</dt><dd>${d.areas.map(esc).join("・")}</dd><dt>営業</dt><dd>${d.days.join("")}　${esc(d.open)}〜${esc(d.close)}</dd>
     <dt>随伴車（${n}台）</dt><dd>${d.cars.map(c=>`${esc(c.color)}の${esc(c.model)}（${esc(c.plate)}）`).join("<br>")}</dd>
     <dt>料金表</dt><dd>基本${yen(d.fare.base)}（${d.fare.incl}kmまで）＋1kmごと${yen(d.fare.perKm)}、深夜＋${yen(d.fare.night)}、待ち10分${yen(d.fare.wait)}</dd>
-    <dt>月額（税別）</dt><dd><b>${yen(monthlyFee(n))}</b>（初回登録車両1台は初月無料）</dd></dl>
+    <dt>月額（税別）</dt><dd><b>${yen(monthlyFee(n))}</b>（初月は登録台数分すべて無料（最大8台まで））</dd></dl>
     <label class="row" style="gap:8px;margin:10px 0;font-size:13px"><input type="checkbox" id="g-agree" style="width:auto"> 加盟店規約・プライバシーポリシーに同意する<span class="req">必須</span></label>
     <div class="hint">規約の中身はまだ要決定です（練習）。</div>`}
   const nav=`<div class="btns" style="margin-top:14px">${st>0?`<button class="btn g" data-a="regBack" style="flex:1">戻る</button>`:""}<button class="btn" data-a="regNext" style="flex:2">${st<5?"次へ":"加盟を申し込む"}</button></div>`;
