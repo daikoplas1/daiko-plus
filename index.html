@@ -243,6 +243,8 @@ input,select,textarea{border-radius:10px;padding:9px 10px}
 .lane svg{width:100%;height:auto;display:block}.lane-h{font-weight:800;font-size:16px;display:flex;gap:10px;align-items:center;margin-bottom:4px}
 .lane-h span{font-size:12px;font-weight:700;padding:3px 12px;border-radius:20px;background:#f1f3f7;color:#5b6480}.lane-h span.g{background:#e6f6ee;color:#14532d}
 table.fee{border-collapse:collapse;max-width:420px;width:100%}table.fee td{border-bottom:1px solid var(--line);padding:9px 6px;font-size:15px}table.fee td.n{text-align:right;font-weight:800;white-space:nowrap}
+.agree{display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;font-size:13px;line-height:1.6}.agree input{width:auto;margin-top:4px}.agree a,.links a{color:#1a73e8;font-weight:700}
+.links{display:flex;gap:16px;margin-top:8px;font-size:13px}.doc{padding-left:20px;font-size:13.5px;line-height:1.8}.doc li{margin-bottom:6px}
 .mview{display:none}
 @media(max-width:820px){
  body{font-size:15px}
@@ -719,6 +721,25 @@ function carsForm(pre,d){linkCars(d);
 }
 function readCars(pre,d){linkCars(d);d.cars.forEach((c,i)=>readCar(pre+i,c))}
 const carOk=c=>c.plate&&c.model&&c.color&&c.handle;
+const HQ_CONTACT={name:"DAIKO+ 運営事務局（〇〇株式会社）",tel:"〇〇-〇〇〇〇-〇〇〇〇",mail:"〇〇@〇〇.jp",hours:"平日 10:00〜18:00"};
+function docHTML(k){
+  const h=t=>`<div class="ptitle">${t}</div><div class="meta" style="margin-bottom:8px"><span class="kari">たたき台</span>：公開前に弁護士など専門家の確認が必要です。</div>`;
+  if(k==="terms")return h("利用規約（お客様）")+`<ol class="doc">
+   <li>DAIKO+は、お客様と運転代行業者（加盟店）をつなぐサービスです。運転代行の契約は、お客様と業者の間で結ばれます。</li>
+   <li>料金はアプリに表示する「目安」です。実際の料金とお支払いは、業者の料金表にもとづき、業者へ直接お支払いください。</li>
+   <li>到着までの時間はお約束できません。代行車の位置と距離をお知らせします。</li>
+   <li>いたずらの依頼、迷惑行為、他人になりすました登録は禁止です。運営は利用を止めることがあります。</li>
+   <li>お客様はアプリのマイページからいつでも退会できます。</li>
+   <li>飲酒運転は法律で禁止されています。お酒を飲んだら運転せず、代行をご利用ください。</li></ol>`;
+  return h("プライバシーポリシー")+`<ol class="doc">
+   <li><b>集める情報</b>：お名前、携帯電話番号、ご自宅などの住所、車の情報（ナンバー・車種・色・ハンドル）、迎えと行き先、ご利用の記録。業者のドライバーは、受付中と運行中の位置情報。</li>
+   <li><b>使う目的</b>：代行の手配、ドライバーがお客様と車を見つけるため、料金の目安の計算、お問い合わせへの対応、不正利用の防止、サービスの改善。</li>
+   <li><b>業者に渡す情報</b>：依頼を受けた業者にだけ、お名前・迎えと行き先・車の情報・電話番号を渡します。ほかの業者には渡しません。</li>
+   <li><b>位置情報</b>：お客様の画面には、代行車の位置だけを表示します。ドライバーの位置は、受付をオフにすると送られません。</li>
+   <li><b>保管と削除</b>：退会すると、お客様の情報を削除します。法律で残す必要がある記録は、決められた期間だけ保管します。</li>
+   <li><b>安全管理</b>：通信と保管データの暗号化、見られる人の制限、記録の監視を行います。</li>
+   <li><b>お問い合わせ</b>：${HQ_CONTACT.name}　${HQ_CONTACT.mail}</li></ol>`;
+}
 function custReg(){
   if(!VIEW.c.regData||!VIEW.c.regData.home)VIEW.c.regData=regBlank();
   const R=VIEW.c.regData,st=VIEW.c.reg;
@@ -728,6 +749,7 @@ function custReg(){
    <ul class="feat"><li>${ic("car",18)}近い順に、距離と料金の目安がわかる</li><li>${ic("nav",18)}代行車の現在地を地図で見られる</li><li>${ic("phone",18)}電話で住所や車を説明しなくていい</li></ul>
    ${prog}<label class="l">お名前<span class="req">必須</span></label><input id="r-name" value="${esc(R.name)}" placeholder="例：長崎 太郎">
    <label class="l">携帯電話番号<span class="req">必須</span></label><input id="r-tel" value="${esc(R.tel)}" placeholder="例：090-1234-5678" inputmode="tel">
+   <label class="agree"><input type="checkbox" id="r-agree" ${R.agree?"checked":""}> <span><a href="#" data-a="doc" data-k="terms">利用規約</a>と<a href="#" data-a="doc" data-k="privacy">プライバシーポリシー</a>に同意する<span class="req">必須</span></span></label>
    <div class="btns"><button class="btn w big" data-a="reg1">SMSで確認コードを受け取る</button></div>
    <button class="btn g w" style="margin-top:8px" data-a="regDemo">練習用のお客様ですぐに始める</button>`;
   if(st===1)return `${prog}<div class="ptitle">確認コード</div><div class="meta">${esc(R.tel)} に届いた4けたのコードを入れてください。</div>
@@ -837,7 +859,10 @@ function custMe(me){
    <button class="btn w big" data-a="saveMe">保存する</button>
    <div class="sec"><h3>DAIKO+からのお知らせ</h3>${hq.length?hq.map(n=>`<div class="card"><div class="meta">${fmtDT(n.at)}</div>${esc(n.text)}</div>`).join(""):`<div class="meta">お知らせはありません。</div>`}</div>
    <div class="sec"><h3>通知の履歴</h3>${notes.length?notes.map(n=>`<div class="meta">${fmtDT(n.at)}　${esc(n.text)}</div>`).join(""):`<div class="meta">まだありません。</div>`}</div>
-   <div class="sec"><button class="btn g s" data-a="logout">ログアウト（練習：別のお客様で試す）</button></div>`;
+   <div class="sec"><h3>お問い合わせ・規約</h3><div class="card"><div class="on1">${esc(HQ_CONTACT.name)}</div><div class="meta" style="margin:2px 0 0">電話 ${esc(HQ_CONTACT.tel)}（${esc(HQ_CONTACT.hours)}）<br>メール ${esc(HQ_CONTACT.mail)}</div></div>
+    <div class="links"><a href="#" data-a="doc" data-k="terms">利用規約</a><a href="#" data-a="doc" data-k="privacy">プライバシーポリシー</a></div></div>
+   <div class="sec"><button class="btn g s" data-a="logout">ログアウト（練習：別のお客様で試す）</button></div>
+   <div class="sec"><button class="btn x s" data-a="quitAsk">退会する</button><div class="hint">退会すると、お名前・電話番号・住所・車の情報を削除します。</div></div>`;
 }
 
 /* ===== 業者・ドライバーの画面 ===== */
@@ -954,7 +979,9 @@ function coForm(co){
    <div class="sec"><h3>ドライバー</h3>${drs.map(d=>`<div class="meta">${esc(d.name)}　${esc(d.tel)}　${d.status==="joined"?`<span class="tag g">参加済み</span>`:`<span class="tag a">招待中（コード ${esc(d.code)}）</span> <button class="btn g s" data-a="drvJoin" data-k="${d.id}">参加済みにする（練習）</button>`}</div>`).join("")}
    <div class="grid2"><div><label class="l">名前</label><input id="nd-name"></div><div><label class="l">電話</label><input id="nd-tel"></div></div><label class="l">乗る車</label><select id="nd-car">${cars.map(c=>`<option value="${c.id}">${esc(carName(c))}</option>`).join("")}</select>
    <div class="btns"><button class="btn g s" data-a="invite">ドライバーを招待する</button></div><div class="hint">招待するとSMSで参加用のコードが届きます（練習では送られません）。</div></div>
-   <div class="btns"><button class="btn w" data-a="coSave">保存する</button></div>`
+   <div class="btns"><button class="btn w" data-a="coSave">保存する</button></div>
+   <div class="sec"><h3>お問い合わせ・規約</h3><div class="meta">${esc(HQ_CONTACT.name)}　電話 ${esc(HQ_CONTACT.tel)}　メール ${esc(HQ_CONTACT.mail)}</div><div class="links"><a href="#" data-a="doc" data-k="privacy" data-ph="pd">プライバシーポリシー</a></div>
+   <button class="btn x s" style="margin-top:10px" data-a="coQuitAsk">アカウントの削除（退会）を申し出る</button><div class="hint">本部が確認したあと、会社とドライバーのアカウントを削除します。</div></div>`
    :`<div class="sec"><h3>随伴車（1台目）</h3><div class="grid2"><div><label class="l">車種</label><input id="nc-model"></div><div><label class="l">色</label><input id="nc-color"></div></div><label class="l">ナンバー</label><input id="nc-plate"><div class="hint">2台目以降は、承認されたあと「登録情報」から追加できます。</div></div>
    <div class="btns"><button class="btn w" data-a="coNew">加盟を申し込む</button></div>`}`;
 }
@@ -1062,7 +1089,7 @@ function hqCo(){
   return `<table><tr><th>業者</th><th>認定番号・保険</th><th>対応エリア</th><th class="n">登録台数</th><th>受付中</th><th>状態</th><th></th></tr>
    ${S.companies.map(c=>{const cars=S.cars.filter(x=>x.co===c.id&&x.active);return `<tr><td><span class="dot" style="background:${c.color}"></span> <b>${esc(c.name)}</b><div class="meta">${esc(c.rep)}　${esc(c.tel)}<br>${esc(c.addr)}</div></td>
    <td>${esc(c.license)}<div class="meta">${esc(c.insurance)}</div>${c.docs?`<div class="meta">提出書類：${esc(c.docs.license)}・${esc(c.docs.ins)}</div>`:""}</td><td>${esc(c.area)}${c.hours?`<div class="meta">${esc(c.hours)}</div>`:""}</td><td class="n">${cars.length}台</td><td>${cars.filter(x=>x.on).length}台</td>
-   <td>${c.status==="approved"?`<span class="tag g">承認済み</span>`:c.status==="pending"?`<span class="tag a">審査待ち</span>`:`<span class="tag r">停止中</span>`}</td>
+   <td>${c.status==="approved"?`<span class="tag g">承認済み</span>`:c.status==="pending"?`<span class="tag a">審査待ち</span>`:`<span class="tag r">停止中</span>`}${c.quitReq?`<br><span class="tag r" style="margin-top:4px">削除の申し出あり</span>`:""}</td>
    <td>${c.status==="pending"?`<button class="btn s" data-a="hqApprove" data-co="${c.id}">確認して承認</button>`:c.status==="approved"?`<button class="btn x s" data-a="hqStop" data-co="${c.id}">利用を止める</button>`:`<button class="btn g s" data-a="hqApprove" data-co="${c.id}">再開する</button>`}</td></tr>`}).join("")}</table>
    <div class="note" style="margin-top:10px">承認の前に、認定番号（公安委員会の認定）と保険の証書を確認します。確認の方法（書類の写真を出してもらう等）は要決定です。</div>`;
 }
@@ -1200,7 +1227,7 @@ const val=id=>{const e=document.getElementById(id);return e?e.value.trim():""};
 /* ===== 操作 ===== */
 const ACT={
  ctab:e=>{VIEW.c.tab=e.dataset.k;renderCust();updateMarkers()},
- reg1:()=>{const n=val("r-name"),t=val("r-tel");if(!n||!/^0\d{1,4}-?\d{1,4}-?\d{3,4}$/.test(t)){toast("pc","お名前と携帯電話番号を入れてください");return}const R=VIEW.c.regData;R.name=n;R.tel=t;VIEW.c.reg=1;renderCust()},
+ reg1:()=>{const n=val("r-name"),t=val("r-tel");if(!n||!/^0\d{1,4}-?\d{1,4}-?\d{3,4}$/.test(t)){toast("pc","お名前と携帯電話番号を入れてください");return}const R=VIEW.c.regData;R.agree=document.getElementById("r-agree").checked;if(!R.agree){toast("pc","利用規約とプライバシーポリシーへの同意にチェックしてください");return}R.name=n;R.tel=t;VIEW.c.reg=1;renderCust()},
  regBackC:()=>{const R=VIEW.c.regData;readAddr("cr",R);readCars("cr",R);VIEW.c.reg=Math.max(0,VIEW.c.reg-(VIEW.c.reg===2?2:1));renderCust()},
  regAddrNext:()=>{const R=VIEW.c.regData;readAddr("cr",R);if(!R.home.addr){toast("pc","ご自宅の住所を入れてください");return}if(R.addrs.some(a=>!a.addr)){toast("pc","追加した住所を入れるか、×で消してください");return}VIEW.c.reg=3;renderCust();document.getElementById("pc-panel").scrollTop=0},
  crAddrAdd:()=>{const R=VIEW.c.regData;readAddr("cr",R);R.addrs.push({addr:"",area:"住吉"});renderCust()},
@@ -1230,6 +1257,15 @@ const ACT={
  regDemo:()=>{let u=S.customers.find(c=>c.id==="u0");if(!u){u={id:"u0",name:"長崎 太郎",tel:"090-1234-5678",car:{model:"フィット",color:"白",plate:"長崎 500 な 12-34"},created:now(),stopped:false};S.customers.push(u)}if(!u.fav)u.fav=["co1","co2"];if(u.fav.length===1&&u.fav[0]==="co1")u.fav.push("co2");linkCars(u);if(u.cars.length<2)u.cars.push({model:"ハリアー",color:"黒",plate:"長崎 300 ほ 56-78",handle:"右"});
    if(!u.home){u.home={addr:"長崎市住吉町1-2-3",area:"住吉"};u.addrs=[{addr:"西彼杵郡時津町浦郷1-1",area:"時津町役場あたり"},{addr:"長崎市大黒町1-1",area:"長崎駅"}];u.car.handle="右"}
    S.me=u.id;VIEW.c.tab="home";VIEW.c.dest="home";save();renderAll()},
+ doc:e=>{modal(e.dataset.ph||"pc",docHTML(e.dataset.k)+`<div class="btns"><button class="btn w" data-a="modalClose" data-ph="${e.dataset.ph||"pc"}">閉じる</button></div>`)},
+ modalClose:e=>modal(e.dataset.ph||"pc",""),
+ quitAsk:()=>modal("pc",`<div class="ptitle">退会しますか？</div><div class="meta">お名前・電話番号・住所・車の情報・お気に入りを削除します。元に戻せません。利用の記録からも、お客様が分かる情報を消します。</div><div class="btns"><button class="btn g" style="flex:1" data-a="modalClose">やめる</button><button class="btn x" style="flex:1" data-a="quit">退会する</button></div>`),
+ quit:()=>{const id=S.me;if(S.requests.some(r=>r.cust===id&&["sent","accepted","toPickup","arrived","driving"].includes(r.status))){modal("pc","");toast("pc","利用中の依頼があるため、終わってから退会してください");return}
+   S.requests.forEach(r=>{if(r.cust===id){r.cust="withdrawn";delete r.ccar;r.parking="";if(r.dest)r.dest.name=r.dest.name.replace(/（.*）/,"");if(r.rating)r.rating.comment=""}});
+   S.customers=S.customers.filter(c=>c.id!==id);S.custNotes=S.custNotes.filter(n=>n.cust!==id);S.me=null;VIEW.c.reg=0;VIEW.c.regData=regBlank();modal("pc","");save();renderAll();toast("pc","退会しました。ご利用ありがとうございました")},
+ coQuitAsk:()=>modal("pd",`<div class="ptitle">アカウントの削除を申し出ますか？</div><div class="meta">本部に申し出が届きます。本部が確認したあと、会社とドライバーのアカウントを削除します（月額の締めの確認のため）。</div><div class="btns"><button class="btn g" style="flex:1" data-a="modalClose" data-ph="pd">やめる</button><button class="btn x" style="flex:1" data-a="coQuit">申し出る</button></div>`),
+ coQuit:()=>{const co=coById(VIEW.d.co);co.quitReq=now();S.notices.unshift({id:uid("n"),to:"hq",text:`${co.name}からアカウント削除の申し出がありました`,at:now()});modal("pd","");save();renderAll();toast("pd","本部に申し出ました")},
+ locOk:()=>{S.locOk=true;modal("pd","");save()},
  logout:()=>{S.me=null;VIEW.c.reg=0;save();renderAll()},
  saveMe:()=>{const u=myCust();readAddr("cm",u);readCars("cm",u);if(u.cars.some(c=>!c.plate||!c.model||!c.color)){toast("pc","車のナンバー・車種・色を入れるか、×で消してください");return}if(!u.home.addr){toast("pc","ご自宅の住所を入れてください");return}u.addrs=u.addrs.filter(a=>a.addr);save();renderAll();toast("pc","保存しました")},
  callAsk:e=>{const c=carById(e.dataset.car),co=coById(c.co),P=curPick(),D=curDest(),soon=!!e.dataset.soon;
@@ -1254,7 +1290,7 @@ const ACT={
    if(!at||at<now()+st.reserveDeadlineMin*60000||at>now()+st.reserveDays*86400000){toast("pc",`予約は${st.reserveDeadlineMin}分以上先、${st.reserveDays}日先までです`);return}
    sendResv(e.dataset.co,at);toast("pc","予約を送りました。業者の確認をお待ちください")},
  dtab:e=>{VIEW.d.tab=e.dataset.k;renderDrv();updateMarkers()},
- dmode:e=>{VIEW.d.mode=e.dataset.k;renderDrv();updateMarkers()},
+ dmode:e=>{VIEW.d.mode=e.dataset.k;renderDrv();updateMarkers();if(e.dataset.k==="driver"&&!S.locOk)modal("pd",`<div class="ptitle">${ic("nav",18)} 位置情報の使い方</div><div class="meta" style="line-height:1.8">DAIKO+は、<b>受付中と運行中だけ</b>、この車の位置を、依頼したお客様と配車担当に知らせます。<br>・お客様は、迎えに来る車の場所を地図で確認できます<br>・配車担当は、近くの依頼をこの車に回せます<br>受付をオフにすると、位置は送られません。</div><div class="note" style="margin-top:8px">このあと、スマホから「位置情報の利用を許可しますか？」と聞かれます（本番のアプリ）。</div><div class="btns"><button class="btn w big" data-a="locOk">わかりました</button></div>`)},
  acc:e=>{const r=rqById(e.dataset.r);const s=document.getElementById("sel-"+r.id);accept(r.id,s?s.value:r.car);toast("pd","受けました")},
  dec:e=>{decline(e.dataset.r);toast("pd","断りました")},
  sw:e=>{const c=carById(e.dataset.car);c.on=!c.on;if(c.state==="free"&&!c.on)c.state="off";else if(c.state==="off"&&c.on)c.state="free";save();renderAll()},
