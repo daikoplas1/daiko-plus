@@ -245,6 +245,9 @@ input,select,textarea{border-radius:10px;padding:9px 10px}
 table.fee{border-collapse:collapse;max-width:420px;width:100%}table.fee td{border-bottom:1px solid var(--line);padding:9px 6px;font-size:15px}table.fee td.n{text-align:right;font-weight:800;white-space:nowrap}
 .agree{display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;font-size:13px;line-height:1.6}.agree input{width:auto;margin-top:4px}.agree a,.links a{color:#1a73e8;font-weight:700}
 .links{display:flex;gap:16px;margin-top:8px;font-size:13px}.doc{padding-left:20px;font-size:13.5px;line-height:1.8}.doc li{margin-bottom:6px}
+.law{display:grid;gap:6px;margin:4px 0 8px}.law label{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.5;background:#f6f8fb;border-radius:10px;padding:8px 10px}.law input{width:auto;margin-top:3px}
+.expl{display:flex;gap:8px;align-items:flex-start;font-size:13px;background:#fff7d6;color:#5b4300;border-radius:10px;padding:9px 10px;margin:8px 0 0;line-height:1.5}.expl input{width:auto;margin-top:3px}
+.ctan a{color:#1a73e8;font-weight:700;margin-left:4px}
 .mview{display:none}
 @media(max-width:820px){
  body{font-size:15px}
@@ -367,11 +370,11 @@ function seed(){
   const P=n=>({lat:PL(n).lat,lng:PL(n).lng});
   const off=(p,a,b)=>({lat:p.lat+a,lng:p.lng+b});
   const companies=[
-   {id:"co1",name:"つきあかり代行",color:"#e4572e",rep:"月野 一郎",addr:"長崎市大黒町",tel:"095-000-0001",license:"長崎県公安委員会 第00001号",insurance:"対人・対物無制限（〇〇損保）",area:"長崎市",fare:{base:2000,incl:3,perKm:300,night:500,wait:500},status:"approved",created:now()-86400000*40},
-   {id:"co2",name:"ほしぞら代行",color:"#2e86de",rep:"星野 二郎",addr:"長崎市元船町",tel:"095-000-0002",license:"長崎県公安委員会 第00002号",insurance:"対人・対物無制限（〇〇損保）",area:"長崎市",fare:{base:2200,incl:4,perKm:280,night:0,wait:500},status:"approved",created:now()-86400000*35},
-   {id:"co3",name:"さざなみ代行",color:"#20a464",rep:"波多 三郎",addr:"西彼杵郡時津町",tel:"095-000-0003",license:"長崎県公安委員会 第00003号",insurance:"対人・対物無制限（〇〇損保）",area:"時津町・長与町・長崎市北部",fare:{base:1800,incl:2,perKm:320,night:300,wait:500},status:"approved",created:now()-86400000*30},
-   {id:"co4",name:"ともしび代行",color:"#8e44ad",rep:"火野 四郎",addr:"諫早市栄町",tel:"0957-00-0004",license:"長崎県公安委員会 第00004号",insurance:"対人・対物無制限（〇〇損保）",area:"諫早市",fare:{base:2000,incl:3,perKm:300,night:500,wait:500},status:"approved",created:now()-86400000*20},
-   {id:"co5",name:"こもれび代行",color:"#c0392b",rep:"木村 五郎",addr:"大村市本町",tel:"0957-00-0005",license:"長崎県公安委員会 第00005号",insurance:"対人・対物無制限（〇〇損保）",area:"大村市",fare:{base:2100,incl:3,perKm:300,night:500,wait:500},status:"pending",created:now()-86400000*2}
+   {id:"co1",name:"つきあかり代行",color:"#e4572e",rep:"月野 一郎",addr:"長崎市大黒町",tel:"095-000-0001",license:"長崎県公安委員会 第00001号",insurance:"対人・対物無制限（〇〇損保）",insUntil:"2027-09-30",area:"長崎市",fare:{base:2000,incl:3,perKm:300,night:500,wait:500},status:"approved",created:now()-86400000*40},
+   {id:"co2",name:"ほしぞら代行",color:"#2e86de",rep:"星野 二郎",addr:"長崎市元船町",tel:"095-000-0002",license:"長崎県公安委員会 第00002号",insurance:"対人・対物無制限（〇〇損保）",insUntil:"2027-09-30",area:"長崎市",fare:{base:2200,incl:4,perKm:280,night:0,wait:500},status:"approved",created:now()-86400000*35},
+   {id:"co3",name:"さざなみ代行",color:"#20a464",rep:"波多 三郎",addr:"西彼杵郡時津町",tel:"095-000-0003",license:"長崎県公安委員会 第00003号",insurance:"対人・対物無制限（〇〇損保）",insUntil:"2027-09-30",area:"時津町・長与町・長崎市北部",fare:{base:1800,incl:2,perKm:320,night:300,wait:500},status:"approved",created:now()-86400000*30},
+   {id:"co4",name:"ともしび代行",color:"#8e44ad",rep:"火野 四郎",addr:"諫早市栄町",tel:"0957-00-0004",license:"長崎県公安委員会 第00004号",insurance:"対人・対物無制限（〇〇損保）",insUntil:"2027-09-30",area:"諫早市",fare:{base:2000,incl:3,perKm:300,night:500,wait:500},status:"approved",created:now()-86400000*20},
+   {id:"co5",name:"こもれび代行",color:"#c0392b",rep:"木村 五郎",addr:"大村市本町",tel:"0957-00-0005",license:"長崎県公安委員会 第00005号",insurance:"対人・対物無制限（〇〇損保）",insUntil:"2027-09-30",area:"大村市",fare:{base:2100,incl:3,perKm:300,night:500,wait:500},status:"pending",created:now()-86400000*2}
   ];
   const car=(id,co,no,model,color,plate,pos,state)=>({id,co,no,model,color,plate,active:true,on:state!=="off",lat:pos.lat,lng:pos.lng,state:state||"free",job:null,queue:[],lastDone:0,atDest:false});
   const cars=[
@@ -428,7 +431,8 @@ const rqCar=r=>r.ccar||custById(r.cust).car;
 const carLabel=c=>`${c.color}の${c.model}`;
 const carName=c=>`${c.no}号車（${c.color}の${c.model}）`;
 const driversOf=car=>S.drivers.filter(d=>d.car===car.id&&d.status==="joined");
-const coUsable=co=>co&&co.status==="approved";
+const coUsable=co=>co&&co.status==="approved"&&!insExpired(co);
+const insExpired=co=>!!(co&&co.insUntil&&co.insUntil<ymd(now()));
 function cityOf(p){if(p.city)return p.city;let best=PLACES[0],bd=1e9;PLACES.forEach(q=>{const d=hav(p,q);if(d<bd){bd=d;best=q}});return best.c}
 function curPick(){return VIEW.c.pick==="__map"&&VIEW.c.custom?VIEW.c.custom:(()=>{const p=PL(VIEW.c.pick);return {name:p.n,lat:p.lat,lng:p.lng,city:p.c}})()}
 function myCust(){return S.me&&linkCars(S.customers.find(c=>c.id===S.me))}
@@ -725,8 +729,9 @@ const HQ_CONTACT={name:"DAIKO+ 運営事務局（〇〇株式会社）",tel:"〇
 function docHTML(k){
   const h=t=>`<div class="ptitle">${t}</div><div class="meta" style="margin-bottom:8px"><span class="kari">たたき台</span>：公開前に弁護士など専門家の確認が必要です。</div>`;
   if(k==="terms")return h("利用規約（お客様）")+`<ol class="doc">
-   <li>DAIKO+は、お客様と運転代行業者（加盟店）をつなぐサービスです。運転代行の契約は、お客様と業者の間で結ばれます。</li>
-   <li>料金はアプリに表示する「目安」です。実際の料金とお支払いは、業者の料金表にもとづき、業者へ直接お支払いください。</li>
+   <li>DAIKO+は、お客様と、公安委員会の認定を受けた運転代行業者（加盟店）をつなぐサービスです。運営者は運転代行を行いません。運転代行の契約は、お客様と業者の間で、業者の約款にもとづいて結ばれます。</li>
+   <li>運転代行では、ドライバーがお客様の車を運転し、業者の随伴用自動車が一緒に走ります。お客様と同乗の方は、お客様の車で移動します。<b>随伴用自動車には乗れません</b>（飲食店から駐車場までの移動も同じです）。</li>
+   <li>料金はアプリに表示する「目安」です。実際の料金は、業者が定めて掲示している料金表にもとづきます。運行の前に、業者から料金の概算と約款の説明があります。お支払いは業者へ直接お願いします。</li>
    <li>到着までの時間はお約束できません。代行車の位置と距離をお知らせします。</li>
    <li>いたずらの依頼、迷惑行為、他人になりすました登録は禁止です。運営は利用を止めることがあります。</li>
    <li>お客様はアプリのマイページからいつでも退会できます。</li>
@@ -778,7 +783,7 @@ function custHome(){
   const sel=VIEW.c.sel||(list[0]&&list[0].car.id);const x=list.find(y=>y.car.id===sel);
   return `<div class="grab"></div><div id="c-list">${custList(list,sel)}</div>
    ${x?`<div class="cta"><button class="btn w big" data-a="call" data-car="${x.car.id}" data-soon="${x.soon?1:""}">${esc(x.co.name)}を呼ぶ</button>
-   <div class="ctan">料金は目安です。お支払いは乗ったあと業者へ直接。</div></div>`:""}`;
+   <div class="ctan">料金は目安。お支払いは業者へ直接。<a href="#" data-a="fareDoc" data-co="${x.co.id}">料金表・約款</a></div></div>`:""}`;
 }
 const HEART=(on,sz)=>`<svg width="${sz||20}" height="${sz||20}" viewBox="0 0 24 24" fill="${on?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>`;
 function favs(){const me=myCust();return me?(me.fav||(me.fav=[])):[]}
@@ -815,7 +820,7 @@ function custActive(a){
   const dr=c&&driversOf(c);
   const dist=c&&["accepted","toPickup"].includes(a.status)?road(c,a.pick):null;
   const head={sent:"業者が確認しています",accepted:a.afterCurrent?"引き受けました":"引き受けました",toPickup:"迎えに向かっています",arrived:"代行が到着しました",driving:"目的地へ向かっています"}[a.status];
-  const sub={sent:`${esc(co.name)}の返事をお待ちください`,accepted:a.afterCurrent?"今の運行が終わってから迎えに来ます":"まもなく出発します",toPickup:"地図で代行車の位置を確認できます",arrived:"ドライバーと合流してください",driving:"お気をつけてお帰りください"}[a.status];
+  const sub={sent:`${esc(co.name)}の返事をお待ちください`,accepted:a.afterCurrent?"今の運行が終わってから迎えに来ます":"まもなく出発します",toPickup:"地図で代行車の位置を確認できます",arrived:"ドライバーと合流してください。お客様の車で移動します（随伴車には乗れません）",driving:"お気をつけてお帰りください"}[a.status];
   const canCancel=["sent","accepted","toPickup"].includes(a.status);
   return `<div class="grab"></div><div class="sthead"><div><div class="ptitle" style="margin:0">${head}</div><div class="meta">${sub}</div></div>${dist!=null?`<div class="dist"><b id="c-dist">${km(dist)}</b><span>お客様まで</span></div>`:""}</div>
    <div class="prog">${order.map((_,i)=>`<i class="${i<=idx?"on":""}"></i>`).join("")}</div>
@@ -921,7 +926,7 @@ function stateBtns(j,c,small){
   const s=small?"s":"w big";const nav=(p,t)=>`<a class="btn g ${small?"s":""}" style="flex:1" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(5)},${p.lng.toFixed(5)}">${ic("nav",14)} ${t}</a>`;
   const w=small?'style="flex:1"':'style="flex:2"';
   if(c.state==="toPickup")return `<div class="btns">${nav(j.pick,"道案内")}<button class="btn n ${s}" ${w} data-a="adv" data-r="${j.id}">到着した</button></div>`;
-  if(c.state==="arrived")return `<div class="btns"><button class="btn n ${s}" style="flex:1" data-a="adv" data-r="${j.id}">運行を始める</button></div>`;
+  if(c.state==="arrived")return `<label class="expl"><input type="checkbox" id="ex-${j.id}"><span>お客様に<b>料金の概算と約款</b>を説明しました（料金の目安 約${yen(j.est)}）</span></label><div class="btns"><button class="btn n ${s}" style="flex:1" data-a="adv" data-r="${j.id}" data-ex="1">運行を始める</button></div>`;
   if(c.state==="driving")return `<div class="btns">${nav(j.dest,"道案内")}<button class="btn n ${s}" ${w} data-a="adv" data-r="${j.id}">完了</button></div>${c.atDest?`<div class="incw" style="background:#fff7d6;color:#6b5200">行き先に着きました。料金を受け取って「完了」を押してください</div>`:""}`;
   return "";
 }
@@ -952,7 +957,7 @@ function dspPerf(co){
   const td=ymd(now()),m=ym(now());
   const days=[...Array(7)].map((_,i)=>ymd(now()-86400000*i));
   return `<div class="kpis" style="grid-template-columns:1fr 1fr"><div class="kpi"><div class="k">今日</div><div class="v">${rs.filter(r=>ymd(r.times.done||r.at)===td).length}件</div></div><div class="kpi"><div class="k">今月</div><div class="v">${rs.filter(r=>ym(r.times.done||r.at)===m).length}件</div></div></div>
-   <div class="card" style="margin-top:10px;background:#e6f6ee;border-color:#9bd8b5"><div class="meta" style="margin:0;color:#14532d">降ろした先で、続けて乗せた件数（今月）</div><div class="big" style="color:#14532d">${rs.filter(r=>r.afterCurrent&&ym(r.times.done||r.at)===m).length}件</div><div class="meta" style="margin:2px 0 0;color:#14532d">帰りの空車で戻らずに、次のお客様を乗せられた運行です。</div></div>
+   <div class="card" style="margin-top:10px;background:#e6f6ee;border-color:#9bd8b5"><div class="meta" style="margin:0;color:#14532d">送り届けた先で、続けて受けた代行の件数（今月）</div><div class="big" style="color:#14532d">${rs.filter(r=>r.afterCurrent&&ym(r.times.done||r.at)===m).length}件</div><div class="meta" style="margin:2px 0 0;color:#14532d">空車で戻らずに、次のお客様の代行に向かえた運行です。</div></div>
    <div class="sec"><h3>日ごとの件数（7日間）</h3><table>${days.map(d=>`<tr><td>${d.slice(5).replace("-","/")}</td><td class="n">${rs.filter(r=>ymd(r.times.done||r.at)===d).length}件</td></tr>`).join("")}</table></div>
    <div class="sec"><h3>車ごと（今月）</h3><table>${S.cars.filter(c=>c.co===co.id).map(c=>`<tr><td>${esc(carName(c))}</td><td class="n">${rs.filter(r=>r.car===c.id&&ym(r.times.done||r.at)===m).length}件</td></tr>`).join("")}</table></div>
    <div class="note">練習用の「ほかのお客様」の運行は件数に入れていません。</div>`;
@@ -991,6 +996,7 @@ function coForm(co){
 const NAGASAKI=["長崎市","佐世保市","諫早市","大村市","時津町","長与町","島原市","雲仙市","南島原市","西海市","松浦市","平戸市","東彼杵町","川棚町","波佐見町","佐々町","五島市","新上五島町","小値賀町","対馬市","壱岐市"];
 const DAYS=["月","火","水","木","金","土","日"];
 const REG_STEPS=["会社の情報","認定・保険","対応エリア","随伴車","料金表","確認"];
+const LAWCHK=[["k2","運転するドライバーは全員、第二種運転免許を持っています"],["anzen","安全運転管理者を選任しています"],["hyoji","随伴用自動車に、運転代行業の表示をしています"],["keiji","料金表・約款・標識を営業所に掲示し、ホームページがある場合は載せています"],["zuihan","お客様を随伴用自動車に乗せません（白タク行為をしません）"],["setsumei","運行の前に、お客様へ料金の概算と約款を説明します"]];
 function regInit(){return {step:0,done:false,d:{name:"",kana:"",rep:"",addr:"",tel:"",mail:"",staff:"",license:"",licenseDate:"",insCo:"",insDetail:"対人・対物無制限",docs:{},areas:[],open:"19:00",close:"03:00",days:["月","火","水","木","金","土"],cars:[{model:"",color:"",plate:""}],fare:{base:2000,incl:3,perKm:300,night:500,wait:500}}}}
 function R(){return VIEW.d.reg||(VIEW.d.reg=regInit())}
 function inp(id,label,v,ph,req,type){return `<label class="l">${label}${req?'<span class="req">必須</span>':""}</label><input id="g-${id}" ${type?`type="${type}"`:""} value="${esc(v)}" placeholder="${esc(ph||"")}">`}
@@ -1011,9 +1017,12 @@ function coReg(){
     ${inp("staff","配車のご担当者（アプリを主に使う方）",d.staff,"例：配車担当 山田")}`;
   if(st===1)body=`<div class="note" style="margin-bottom:6px">安心してご利用いただくため、本部が<b>認定番号と保険</b>を確認してから使えるようになります。</div>
     ${inp("license","運転代行業の認定番号",d.license,"例：長崎県公安委員会 第〇〇〇号",1)}${inp("licenseDate","認定日",d.licenseDate,"","","date")}
-    ${inp("insCo","保険会社",d.insCo,"例：〇〇損害保険",1)}${inp("insDetail","補償の内容",d.insDetail,"例：対人・対物無制限")}
+    ${inp("insCo","保険会社",d.insCo,"例：〇〇損害保険",1)}${inp("insDetail","補償の内容",d.insDetail,"例：対人・対物無制限")}${inp("insUntil","保険の有効期限",d.insUntil,"",1,"date")}
+    ${inp("web","料金表・約款を載せているホームページ（ある場合）",d.web,"例：https://〇〇代行.jp/ryokin")}
+    <label class="l">法律で決められていることの確認<span class="req">必須</span></label>
+    <div class="law">${LAWCHK.map(([k,t])=>`<label><input type="checkbox" data-lw="${k}" ${d.law&&d.law[k]?"checked":""}> ${t}</label>`).join("")}</div>
     <label class="l">書類の写真<span class="req">必須</span></label>
-    <div class="grid2">${["license:認定証","ins:保険証券"].map(x=>{const [k,n]=x.split(":"),f=d.docs[k];return `<label class="upl ${f?"done":""}">${f?"✓ "+esc(n)+"<br><span style='font-size:11px'>"+esc(f.name)+"</span>"+(f.url?`<img src="${f.url}">`:""):"📷 "+n+"<br>写真をえらぶ"}<input type="file" accept="image/*,application/pdf" data-up="${k}"></label>`}).join("")}</div>
+    <div class="grid2">${["license:認定の標識","ins:保険証券"].map(x=>{const [k,n]=x.split(":"),f=d.docs[k];return `<label class="upl ${f?"done":""}">${f?"✓ "+esc(n)+"<br><span style='font-size:11px'>"+esc(f.name)+"</span>"+(f.url?`<img src="${f.url}">`:""):"📷 "+n+"<br>写真をえらぶ"}<input type="file" accept="image/*,application/pdf" data-up="${k}"></label>`}).join("")}</div>
     <div class="hint">スマホで撮った写真でかまいません。練習モードでは保存されません。</div>`;
   if(st===2)body=`<label class="l">対応できる地域<span class="req">必須</span>（いくつでも）</label>
     <div class="chips">${NAGASAKI.map(a=>`<label class="${d.areas.includes(a)?"on":""}"><input type="checkbox" data-area="${a}" ${d.areas.includes(a)?"checked":""}>${a}</label>`).join("")}</div>
@@ -1037,7 +1046,7 @@ function coReg(){
     <div class="hint"><span class="kari">仮の項目</span>：入力していただく料金の項目は、まだ要決定です。</div>`}
   if(st===5){const n=d.cars.length;body=`<dl class="sum card">
     <dt>会社名</dt><dd><b>${esc(d.name)}</b>${d.kana?`（${esc(d.kana)}）`:""}</dd><dt>代表者・所在地</dt><dd>${esc(d.rep)}　${esc(d.addr)}</dd><dt>電話・メール</dt><dd>${esc(d.tel)}　${esc(d.mail)}</dd>
-    <dt>認定番号</dt><dd>${esc(d.license)}</dd><dt>保険</dt><dd>${esc(d.insCo)}（${esc(d.insDetail)}）</dd><dt>書類</dt><dd>認定証 ${d.docs.license?"✓":"−"}　保険証券 ${d.docs.ins?"✓":"−"}</dd>
+    <dt>認定番号</dt><dd>${esc(d.license)}</dd><dt>保険</dt><dd>${esc(d.insCo)}（${esc(d.insDetail)}）</dd><dt>保険の有効期限</dt><dd>${esc(d.insUntil||"")}</dd><dt>書類</dt><dd>認定の標識 ${d.docs.license?"✓":"−"}　保険証券 ${d.docs.ins?"✓":"−"}</dd><dt>法律の確認</dt><dd>${LAWCHK.every(([k])=>d.law&&d.law[k])?"すべて確認済み ✓":"未確認あり"}</dd>
     <dt>対応エリア</dt><dd>${d.areas.map(esc).join("・")}</dd><dt>営業</dt><dd>${d.days.join("")}　${esc(d.open)}〜${esc(d.close)}</dd>
     <dt>随伴車（${n}台）</dt><dd>${d.cars.map(c=>`${esc(c.color)}の${esc(c.model)}（${esc(c.plate)}）`).join("<br>")}</dd>
     <dt>料金表</dt><dd>基本${yen(d.fare.base)}（${d.fare.incl}kmまで）＋1kmごと${yen(d.fare.perKm)}、深夜＋${yen(d.fare.night)}、待ち10分${yen(d.fare.wait)}</dd>
@@ -1050,7 +1059,7 @@ function coReg(){
 function regRead(){
   const g=R(),d=g.d,v=id=>val("g-"+id);
   if(g.step===0)["name","kana","rep","addr","tel","mail","staff"].forEach(k=>d[k]=v(k));
-  if(g.step===1)["license","licenseDate","insCo","insDetail"].forEach(k=>d[k]=v(k));
+  if(g.step===1){["license","licenseDate","insCo","insDetail","insUntil","web"].forEach(k=>d[k]=v(k));d.law=d.law||{};document.querySelectorAll("[data-lw]").forEach(x=>d.law[x.dataset.lw]=x.checked)}
   if(g.step===2){d.open=v("open");d.close=v("close")}
   if(g.step===3)d.cars=d.cars.map((c,i)=>({model:v("car-model-"+i),color:v("car-color-"+i),plate:v("car-plate-"+i)}));
   if(g.step===4)["base","incl","perKm","night","wait"].forEach(k=>d.fare[k]=+v(k)||0);
@@ -1059,8 +1068,10 @@ function regCheck(){
   const g=R(),d=g.d;
   if(g.step===0&&(!d.name||!d.rep||!d.addr||!d.tel))return "会社名・代表者名・所在地・電話番号を入れてください";
   if(g.step===0&&!/^0\d{1,4}-?\d{1,4}-?\d{3,4}$/.test(d.tel))return "電話番号の形を確かめてください";
-  if(g.step===1&&(!d.license||!d.insCo))return "認定番号と保険会社を入れてください";
-  if(g.step===1&&(!d.docs.license||!d.docs.ins))return "認定証と保険証券の写真をえらんでください";
+  if(g.step===1&&(!d.license||!d.insCo||!d.insUntil))return "認定番号・保険会社・保険の有効期限を入れてください";
+  if(g.step===1&&d.insUntil<ymd(now()))return "保険の有効期限が切れています";
+  if(g.step===1&&LAWCHK.some(([k])=>!(d.law&&d.law[k])))return "法律で決められていることの確認に、すべてチェックしてください";
+  if(g.step===1&&(!d.docs.license||!d.docs.ins))return "認定の標識と保険証券の写真をえらんでください";
   if(g.step===2&&!d.areas.length)return "対応できる地域を1つ以上えらんでください";
   if(g.step===3&&d.cars.some(c=>!c.model||!c.color||!c.plate))return "車種・色・ナンバーをすべて入れてください";
   if(g.step===4&&(!d.fare.base||!d.fare.perKm))return "基本料金と1kmごとの料金を入れてください";
@@ -1069,7 +1080,7 @@ function regCheck(){
 }
 function regSubmit(){
   const d=R().d;const pal=["#e67e22","#16a085","#2c3e50","#d35400","#7f8c8d","#27ae60"];
-  const co={id:uid("co"),name:d.name,kana:d.kana,color:pal[S.companies.length%pal.length],rep:d.rep,addr:d.addr,tel:d.tel,mail:d.mail,staff:d.staff,license:d.license,licenseDate:d.licenseDate,insurance:`${d.insDetail}（${d.insCo}）`,docs:{license:d.docs.license.name,ins:d.docs.ins.name},area:d.areas.join("・"),hours:`${d.days.join("")} ${d.open}〜${d.close}`,fare:{...d.fare},status:"pending",created:now()};
+  const co={id:uid("co"),name:d.name,kana:d.kana,color:pal[S.companies.length%pal.length],rep:d.rep,addr:d.addr,tel:d.tel,mail:d.mail,staff:d.staff,license:d.license,licenseDate:d.licenseDate,insUntil:d.insUntil,web:d.web,law:{...(d.law||{})},insurance:`${d.insDetail}（${d.insCo}）`,docs:{license:d.docs.license.name,ins:d.docs.ins.name},area:d.areas.join("・"),hours:`${d.days.join("")} ${d.open}〜${d.close}`,fare:{...d.fare},status:"pending",created:now()};
   S.companies.push(co);
   const base=PLACES.find(p=>d.areas.includes(p.c))||PLACES[3];
   d.cars.forEach((c,i)=>S.cars.push({id:uid("c"),co:co.id,no:i+1,model:c.model,color:c.color,plate:c.plate,active:true,on:false,lat:base.lat+.002*(i+1),lng:base.lng+.002*(i+1),state:"off",job:null,queue:[],lastDone:0,atDest:false}));
@@ -1089,7 +1100,7 @@ function hqCo(){
   return `<table><tr><th>業者</th><th>認定番号・保険</th><th>対応エリア</th><th class="n">登録台数</th><th>受付中</th><th>状態</th><th></th></tr>
    ${S.companies.map(c=>{const cars=S.cars.filter(x=>x.co===c.id&&x.active);return `<tr><td><span class="dot" style="background:${c.color}"></span> <b>${esc(c.name)}</b><div class="meta">${esc(c.rep)}　${esc(c.tel)}<br>${esc(c.addr)}</div></td>
    <td>${esc(c.license)}<div class="meta">${esc(c.insurance)}</div>${c.docs?`<div class="meta">提出書類：${esc(c.docs.license)}・${esc(c.docs.ins)}</div>`:""}</td><td>${esc(c.area)}${c.hours?`<div class="meta">${esc(c.hours)}</div>`:""}</td><td class="n">${cars.length}台</td><td>${cars.filter(x=>x.on).length}台</td>
-   <td>${c.status==="approved"?`<span class="tag g">承認済み</span>`:c.status==="pending"?`<span class="tag a">審査待ち</span>`:`<span class="tag r">停止中</span>`}${c.quitReq?`<br><span class="tag r" style="margin-top:4px">削除の申し出あり</span>`:""}</td>
+   <td>${c.status==="approved"?`<span class="tag g">承認済み</span>`:c.status==="pending"?`<span class="tag a">審査待ち</span>`:`<span class="tag r">停止中</span>`}${c.quitReq?`<br><span class="tag r" style="margin-top:4px">削除の申し出あり</span>`:""}${insExpired(c)?`<br><span class="tag r" style="margin-top:4px">保険の期限切れ（受付停止）</span>`:c.insUntil?`<br><span class="meta">保険 〜${esc(c.insUntil)}</span>`:""}</td>
    <td>${c.status==="pending"?`<button class="btn s" data-a="hqApprove" data-co="${c.id}">確認して承認</button>`:c.status==="approved"?`<button class="btn x s" data-a="hqStop" data-co="${c.id}">利用を止める</button>`:`<button class="btn g s" data-a="hqApprove" data-co="${c.id}">再開する</button>`}</td></tr>`}).join("")}</table>
    <div class="note" style="margin-top:10px">承認の前に、認定番号（公安委員会の認定）と保険の証書を確認します。確認の方法（書類の写真を出してもらう等）は要決定です。</div>`;
 }
@@ -1160,7 +1171,7 @@ function hqSet(){
 /* ===== この試作について ===== */
 function aboutLane(g){
  const col=g?"#1f9d5c":"#8a93a8";
- const P=[[70,"乗せる","居酒屋の前"],[330,"降ろす","お客様の自宅"],[590,g?"すぐ近くで":"空車で戻る",g?"次のお客様":"事務所・繁華街へ"],[850,g?"また乗せる":"依頼を待つ",g?"次の行き先へ":"そこから迎えへ"]];
+ const P=[[70,"迎える","居酒屋の前"],[330,"送り届ける","お客様の自宅"],[590,g?"すぐ近くで":"空車で戻る",g?"次のお客様":"事務所・繁華街へ"],[850,g?"次の代行":"依頼を待つ",g?"次の行き先へ":"そこから迎えへ"]];
  const seg=(a,b,dash,c)=>`<line x1="${a+46}" y1="70" x2="${b-46}" y2="70" stroke="${c}" stroke-width="9" stroke-linecap="round" ${dash?'stroke-dasharray="4 18"':""}/><path d="M${b-60} 56 L${b-40} 70 L${b-60} 84" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
  const lines=seg(70,330,false,"#0d1633")+(g?seg(330,590,false,col)+seg(590,850,false,"#0d1633"):seg(330,590,true,col)+seg(590,850,true,col));
  const dots=P.map(([x,a,b],i)=>{const empty=!g&&i>=2;const fill=empty?"#fff":(g&&i>=2?col:"#0d1633");return `<circle cx="${x}" cy="70" r="40" fill="${fill}" stroke="${empty?col:fill}" stroke-width="6"/>${empty?`<text x="${x}" y="80" text-anchor="middle" font-size="28" font-weight="800" fill="${col}">空</text>`:`<g transform="translate(${x-17} 52)"><path d="M3 18l4-11a4 4 0 0 1 4-3h12a4 4 0 0 1 4 3l4 11v11h-4v3a2 2 0 0 1-4 0v-3H11v3a2 2 0 0 1-4 0v-3H3z" fill="#fff"/></g>`}<text x="${x}" y="150" text-anchor="middle" font-size="27" font-weight="800" fill="${empty?col:"#0d1633"}">${a}</text><text x="${x}" y="186" text-anchor="middle" font-size="22" fill="#5b6480">${b}</text>`}).join("");
@@ -1185,12 +1196,12 @@ function renderAbout(){
   ${st(9,"予約","日時を決めて予約。予約でもお気に入りの業者が上に出ます。")}</ol>
 
   <h3>業者さんのメリット：降ろした先で、次のお客様</h3>
-  <p>運行中の車が目的地に近づくと、その近くで代行を探しているお客様に<b>「まもなく空く代行」</b>として表示されます。お客様を降ろしたら、そのエリアで次のお客様を乗せられるので、<b>空車で走る時間が減ります</b>。うまく続けば、空車の時間がほとんどなくなることもあります。</p>
+  <p>運行中の車が目的地に近づくと、その近くで代行を探しているお客様に<b>「まもなく空く代行」</b>として表示されます。お客様を送り届けたら、そのエリアで次のお客様の代行に向かえるので、<b>空車で走る時間が減ります</b>。うまく続けば、空車の時間がほとんどなくなることもあります。</p>
   <div class="lanes">${aboutLane(false)}${aboutLane(true)}</div>
 
   <h3>業者の使い方</h3><ol class="steps">
   ${st(1,"依頼が届く","お客様のお名前・迎え・行き先・お客様の車・料金の目安を見て「受ける」。お気に入り登録のお客様には印がつきます。")}
-  ${st(2,"続けて乗せる依頼","「降ろした先の近くのお客様です」と表示。受けると、今の運行のあと自動で次の迎えに切り替わります。実績で件数も確認できます。")}
+  ${st(2,"続けて受ける依頼","「降ろした先の近くのお客様です」と表示。受けると、今の運行のあと自動で次の迎えに切り替わります。実績で件数も確認できます。")}
   ${st(3,"ドライバーの画面","到着したら「到着した」、お客様と合流したら「運行を始める」。")}
   ${st(4,"加盟の申し込み","会社の情報・認定番号と保険・対応エリア・随伴車をアプリから入力します。")}</ol>
 
@@ -1240,12 +1251,12 @@ const ACT={
  cmAddrAdd:()=>{const me=myCust();readAddr("cm",me);readCars("cm",me);me.addrs.push({addr:"",area:"住吉"});renderCust()},
  cmAddrDel:e=>{const me=myCust();readAddr("cm",me);readCars("cm",me);me.addrs.splice(+e.dataset.k,1);save();renderCust()},
  cmHandle:e=>{const me=myCust();readAddr("cm",me);readCars("cm",me);me.cars[+e.dataset.i].handle=e.dataset.k;renderCust()},
- viaAsk:()=>{modal("pc",`<div class="ptitle">経由地を追加</div><div class="meta">同乗者を途中で降ろす場所です（3か所まで）。</div>
+ viaAsk:()=>{modal("pc",`<div class="ptitle">経由地を追加</div><div class="meta">同乗の方を途中で降ろす場所です（3か所まで）。同乗の方も、お客様の車に一緒に乗ります。</div>
    <label class="l">降ろす場所</label>${destSel("",VIEW.c.dest==="home"?"住吉":"",'id="m-via"')}<label class="l">降りる方のお名前（任意）</label><input id="m-who" placeholder="例：田中">
    <div class="btns"><button class="btn g" style="flex:1" data-a="close">やめる</button><button class="btn big" style="flex:2" data-a="viaAdd">追加する</button></div>`)},
  viaAdd:()=>{(VIEW.c.vias=VIEW.c.vias||[]).push({key:val("m-via"),who:val("m-who")});VIEW.c.sel=null;modal("pc");renderCust();updateMarkers()},
  viaDel:e=>{VIEW.c.vias.splice(+e.dataset.k,1);renderCust();updateMarkers()},
- parkAsk:()=>{modal("pc",`<div class="ptitle"><b class="pk">P</b> 本日の駐車場</div><div class="meta">車を停めている場所を書いておくと、ドライバーがすぐに見つけられます（任意）。</div>
+ parkAsk:()=>{modal("pc",`<div class="ptitle"><b class="pk">P</b> 本日の駐車場</div><div class="meta">車を停めている場所を書いておくと、ドライバーがすぐに見つけられます（任意）。駐車場までは、お客様ご自身で移動してください（随伴車には乗れません）。</div>
    <textarea id="m-park" rows="2" style="margin-top:10px" placeholder="例：〇〇ビル裏のコインパーキング 3番">${esc(VIEW.c.parking||"")}</textarea>
    <div class="btns">${VIEW.c.parking?`<button class="btn x" style="flex:1" data-a="parkClear">消す</button>`:`<button class="btn g" style="flex:1" data-a="close">やめる</button>`}<button class="btn big" style="flex:2" data-a="parkSave">保存</button></div>`)},
  parkSave:()=>{VIEW.c.parking=val("m-park");modal("pc");renderCust()},
@@ -1257,6 +1268,11 @@ const ACT={
  regDemo:()=>{let u=S.customers.find(c=>c.id==="u0");if(!u){u={id:"u0",name:"長崎 太郎",tel:"090-1234-5678",car:{model:"フィット",color:"白",plate:"長崎 500 な 12-34"},created:now(),stopped:false};S.customers.push(u)}if(!u.fav)u.fav=["co1","co2"];if(u.fav.length===1&&u.fav[0]==="co1")u.fav.push("co2");linkCars(u);if(u.cars.length<2)u.cars.push({model:"ハリアー",color:"黒",plate:"長崎 300 ほ 56-78",handle:"右"});
    if(!u.home){u.home={addr:"長崎市住吉町1-2-3",area:"住吉"};u.addrs=[{addr:"西彼杵郡時津町浦郷1-1",area:"時津町役場あたり"},{addr:"長崎市大黒町1-1",area:"長崎駅"}];u.car.handle="右"}
    S.me=u.id;VIEW.c.tab="home";VIEW.c.dest="home";save();renderAll()},
+ fareDoc:e=>{const co=coById(e.dataset.co),f=co.fare;modal("pc",`<div class="ptitle">${esc(co.name)}の料金表・約款</div>
+   <div class="meta">運転代行業者が定めて掲示している料金です。運行の前に、ドライバーから料金の概算と約款の説明があります。</div>
+   <table class="fee"><tr><td>基本料金（${f.incl}kmまで）</td><td class="n">${yen(f.base)}</td></tr><tr><td>以降1kmごと</td><td class="n">${yen(f.perKm)}</td></tr><tr><td>深夜（${S.settings.nightFrom}時〜${S.settings.nightTo}時）の加算</td><td class="n">${yen(f.night)}</td></tr><tr><td>待ち時間10分ごと</td><td class="n">${yen(f.wait)}</td></tr></table>
+   <div class="meta" style="margin-top:8px">約款：標準自動車運転代行業約款（国土交通省告示）にもとづきます。認定：${esc(co.license)}</div>${co.web?`<div class="meta">ホームページ：${esc(co.web)}</div>`:""}
+   <div class="btns"><button class="btn w" data-a="modalClose">閉じる</button></div>`)},
  doc:e=>{modal(e.dataset.ph||"pc",docHTML(e.dataset.k)+`<div class="btns"><button class="btn w" data-a="modalClose" data-ph="${e.dataset.ph||"pc"}">閉じる</button></div>`)},
  modalClose:e=>modal(e.dataset.ph||"pc",""),
  quitAsk:()=>modal("pc",`<div class="ptitle">退会しますか？</div><div class="meta">お名前・電話番号・住所・車の情報・お気に入りを削除します。元に戻せません。利用の記録からも、お客様が分かる情報を消します。</div><div class="btns"><button class="btn g" style="flex:1" data-a="modalClose">やめる</button><button class="btn x" style="flex:1" data-a="quit">退会する</button></div>`),
@@ -1294,7 +1310,7 @@ const ACT={
  acc:e=>{const r=rqById(e.dataset.r);const s=document.getElementById("sel-"+r.id);accept(r.id,s?s.value:r.car);toast("pd","受けました")},
  dec:e=>{decline(e.dataset.r);toast("pd","断りました")},
  sw:e=>{const c=carById(e.dataset.car);c.on=!c.on;if(c.state==="free"&&!c.on)c.state="off";else if(c.state==="off"&&c.on)c.state="free";save();renderAll()},
- adv:e=>advance(e.dataset.r),
+ adv:e=>{if(e.dataset.ex){const b=document.getElementById("ex-"+e.dataset.r);if(b&&!b.checked){toast("pd","運行の前に、料金の概算と約款を説明して、チェックしてください");return}}advance(e.dataset.r)},
  carActive:e=>{const c=carById(e.dataset.car);if(c.job){toast("pd","仕事中の車は外せません");return}c.active=!c.active;save();renderAll()},
  addCar:()=>{const co=coById(VIEW.d.co);if(!val("nc-model")){toast("pd","車種を入れてください");return}const n=Math.max(0,...S.cars.filter(c=>c.co===co.id).map(c=>c.no))+1;const base=S.cars.find(c=>c.co===co.id)||{lat:32.75,lng:129.87};
    S.cars.push({id:uid("c"),co:co.id,no:n,model:val("nc-model"),color:val("nc-color"),plate:val("nc-plate"),active:true,on:false,lat:base.lat+.003,lng:base.lng+.003,state:"off",job:null,queue:[],lastDone:0,atDest:false});save();renderAll();toast("pd","車を追加しました（受付は停止のまま）")},
@@ -1310,7 +1326,7 @@ const ACT={
  regAddCar:()=>{regRead();R().d.cars.push({model:"",color:"",plate:""});renderDrv()},
  regDelCar:e=>{regRead();R().d.cars.splice(+e.dataset.k,1);renderDrv()},
  regAgain:()=>{VIEW.d.reg=regInit();renderDrv()},
- regSample:()=>{const d=R().d;Object.assign(d,{name:"ながさき夜風代行",kana:"ナガサキヨカゼダイコウ",rep:"風間 光",addr:"長崎市銅座町1-1",tel:"095-000-0099",mail:"info@example.jp",staff:"配車担当 風間",license:"長崎県公安委員会 第00099号",licenseDate:"2020-04-01",insCo:"〇〇損害保険",insDetail:"対人・対物無制限",docs:{license:{name:"認定証.jpg"},ins:{name:"保険証券.jpg"}},areas:["長崎市","時津町","長与町"],cars:[{model:"プリウス",color:"白",plate:"長崎 500 ほ 99-01"},{model:"アクア",color:"黒",plate:"長崎 500 ほ 99-02"},{model:"ノート",color:"青",plate:"長崎 500 ほ 99-03"}]});renderDrv();toast("pd","入力例を入れました（全ページ）")},
+ regSample:()=>{const d=R().d;Object.assign(d,{name:"ながさき夜風代行",kana:"ナガサキヨカゼダイコウ",rep:"風間 光",addr:"長崎市銅座町1-1",tel:"095-000-0099",mail:"info@example.jp",staff:"配車担当 風間",license:"長崎県公安委員会 第00099号",licenseDate:"2020-04-01",insCo:"〇〇損害保険",insDetail:"対人・対物無制限",insUntil:"2027-09-30",web:"",law:Object.fromEntries(LAWCHK.map(([k])=>[k,true])),docs:{license:{name:"認定の標識.jpg"},ins:{name:"保険証券.jpg"}},areas:["長崎市","時津町","長与町"],cars:[{model:"プリウス",color:"白",plate:"長崎 500 ほ 99-01"},{model:"アクア",color:"黒",plate:"長崎 500 ほ 99-02"},{model:"ノート",color:"青",plate:"長崎 500 ほ 99-03"}]});renderDrv();toast("pd","入力例を入れました（全ページ）")},
  hqtab:e=>{VIEW.hq.tab=e.dataset.k;renderHQ()},
  hqApprove:e=>{const co=coById(e.dataset.co);co.status="approved";S.cars.filter(c=>c.co===co.id&&c.state==="off").forEach(c=>{c.on=true;c.state="free"});save();renderAll();renderHQ()},
  hqStop:e=>{const co=coById(e.dataset.co);co.status="stopped";S.cars.filter(c=>c.co===co.id&&c.state==="free").forEach(c=>{c.on=false;c.state="off"});save();renderAll();renderHQ()},
