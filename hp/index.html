@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MOVELIA｜運転代行マッチングアプリ DAIKO+｜長崎</title>
+<meta name="description" content="MOVELIAは長崎を拠点に、運転代行マッチングアプリ「DAIKO+」を運営しています。お酒を飲んだ帰りに、近くの認定運転代行業者をアプリで呼べます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --white:#ffffff;
+    --bg-soft:#f5f7fa;
+    --bg-soft-2:#eef2f6;
+    --ink:#10151c;
+    --ink-soft:#39424e;
+    --line:#e2e7ed;
+    --blue:#155EFF;
+    --blue-soft:#e8efff;
+    --green:#12A66E;
+    --green-soft:#e5f8ef;
+    --orange:#FF7A29;
+    --orange-soft:#fff0e4;
+    --navy:#0a1120;
+    --navy-2:#101a30;
+    --max:1160px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Noto Sans JP', sans-serif;
+    color:var(--ink);
+    background:var(--white);
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  .disp{ font-family:'Space Grotesk','Noto Sans JP',sans-serif; }
+  a{color:inherit; text-decoration:none;}
+  img{max-width:100%; display:block;}
+  .wrap{max-width:var(--max); margin:0 auto; padding:0 24px;}
+  @media(min-width:768px){ .wrap{padding:0 40px;} }
+
+  /* ---------- reveal on scroll ---------- */
+  .reveal{opacity:0; transform:translateY(18px); transition:opacity .8s ease, transform .8s ease;}
+  .reveal.in{opacity:1; transform:translateY(0);}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1; transform:none; transition:none;}
+    *{scroll-behavior:auto !important;}
+  }
+
+  /* ---------- header ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(255,255,255,.86);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid transparent;
+    transition:border-color .3s ease, box-shadow .3s ease;
+  }
+  header.scrolled{ border-bottom-color:var(--line); box-shadow:0 6px 24px rgba(16,21,28,.04); }
+  .nav{ display:flex; align-items:center; justify-content:space-between; height:76px; }
+  .logo{ font-size:22px; font-weight:700; letter-spacing:.02em; }
+  .logo span{ color:var(--blue); }
+  .nav-links{ display:none; align-items:center; gap:36px; font-size:14.5px; font-weight:500; color:var(--ink-soft); }
+  .nav-links a{ position:relative; padding:4px 0; transition:color .2s ease; }
+  .nav-links a:hover{ color:var(--ink); }
+  .nav-links a::after{
+    content:""; position:absolute; left:0; bottom:-2px; width:0; height:2px;
+    background:linear-gradient(90deg,var(--blue),var(--green),var(--orange));
+    transition:width .25s ease;
+  }
+  .nav-links a:hover::after{ width:100%; }
+  @media(min-width:900px){ .nav-links{ display:flex; } }
+
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    font-family:'Noto Sans JP',sans-serif; font-weight:700; font-size:14.5px;
+    padding:14px 26px; border-radius:100px; border:none; cursor:pointer;
+    transition:transform .2s ease, box-shadow .2s ease, background .2s ease;
+    white-space:nowrap;
+  }
+  .btn-primary{
+    background:var(--ink); color:var(--white);
+    box-shadow:0 6px 18px rgba(16,21,28,.18);
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 10px 24px rgba(16,21,28,.24); }
+  .btn-outline{
+    background:transparent; color:var(--ink); border:1.5px solid var(--line);
+  }
+  .btn-outline:hover{ border-color:var(--ink); }
+  .btn-ghost-disabled{
+    background:var(--bg-soft-2); color:var(--ink-soft); cursor:default;
+    border:1.5px dashed var(--line);
+  }
+  .nav-cta{ display:none; }
+  @media(min-width:900px){ .nav-cta{ display:inline-flex; } }
+
+  .burger{
+    display:flex; flex-direction:column; gap:5px; width:26px; background:none; border:none; cursor:pointer; padding:8px;
+  }
+  .burger span{ display:block; width:100%; height:2px; background:var(--ink); transition:transform .25s ease, opacity .25s ease; }
+  @media(min-width:900px){ .burger{ display:none; } }
+  .burger.open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+  .burger.open span:nth-child(2){ opacity:0; }
+  .burger.open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+
+  .mobile-menu{
+    position:fixed; inset:76px 0 0 0; background:var(--white); z-index:99;
+    display:flex; flex-direction:column; padding:32px 24px;
+    transform:translateY(-12px); opacity:0; pointer-events:none;
+    transition:transform .25s ease, opacity .25s ease;
+  }
+  .mobile-menu.open{ transform:translateY(0); opacity:1; pointer-events:auto; }
+  .mobile-menu a{ font-size:22px; font-weight:600; padding:16px 0; border-bottom:1px solid var(--line); }
+  .mobile-menu .btn{ margin-top:24px; }
+  @media(min-width:900px){ .mobile-menu{ display:none; } }
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative; padding:150px 0 90px; overflow:hidden;
+    background:
+      radial-gradient(60% 50% at 85% 8%, var(--blue-soft) 0%, transparent 60%),
+      radial-gradient(40% 40% at 6% 90%, var(--orange-soft) 0%, transparent 60%);
+  }
+  .hero-eyebrow{
+    display:inline-flex; align-items:center; gap:10px;
+    font-size:13px; font-weight:600; color:var(--ink-soft); letter-spacing:.04em;
+    margin-bottom:22px;
+  }
+  .hero-eyebrow .dot{ width:7px; height:7px; border-radius:50%; background:linear-gradient(135deg,var(--blue),var(--green)); }
+  .hero h1{
+    font-size:clamp(52px,11vw,118px); line-height:.94; font-weight:700; letter-spacing:-.02em;
+  }
+  .hero-formula{
+    display:flex; flex-wrap:wrap; gap:14px; align-items:baseline;
+    font-family:'Space Grotesk',sans-serif; font-weight:600;
+    font-size:clamp(18px,3.4vw,26px); margin-top:22px; color:var(--ink-soft);
+  }
+  .hero-formula b{ font-weight:700; }
+  .hero-formula .f-move{ color:var(--blue); }
+  .hero-formula .f-life{ color:var(--green); }
+  .hero-formula .f-ai{ color:var(--orange); }
+  .hero-sub{
+    margin-top:20px; font-size:clamp(16px,2.4vw,19px); font-weight:700; color:var(--ink);
+  }
+  .hero-copy{
+    margin-top:14px; font-size:17.5px; color:var(--ink-soft); max-width:46ch;
+  }
+  .hero-actions{ margin-top:34px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+  .hero-service-tag{
+    margin-top:56px; padding-top:28px; border-top:1px solid var(--line);
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+  }
+  .hero-service-tag .label{ font-size:12.5px; color:var(--ink-soft); font-weight:600; letter-spacing:.03em; }
+  .hero-service-tag .name{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:20px; }
+  .hero-service-tag .name span{ color:var(--blue); }
+  .service-sub{ margin-top:4px; font-size:12.5px; color:var(--ink-soft); }
+  .daiko-by{
+    margin-top:10px; font-size:14px; color:var(--ink-soft);
+    display:flex; align-items:center; gap:8px;
+  }
+  .daiko-by b{ color:var(--ink); font-weight:700; }
+
+  /* image placeholder component, used throughout */
+  .imgspace{
+    position:relative; border-radius:20px; overflow:hidden;
+    background:var(--bg-soft-2);
+    border:1px dashed #c9d2dc;
+    display:flex; align-items:center; justify-content:center;
+    min-height:220px;
+  }
+  .imgspace .tag{
+    position:absolute; top:14px; left:14px;
+    background:rgba(16,21,28,.72); color:#fff; font-size:11.5px; font-weight:600;
+    padding:6px 12px; border-radius:100px; letter-spacing:.02em;
+    display:flex; align-items:center; gap:6px;
+  }
+  .imgspace .tag svg{ width:13px; height:13px; }
+  .imgspace .art{ position:absolute; top:0; right:0; bottom:0; left:0; }
+  .imgspace .art-img{ position:absolute; top:0; right:0; bottom:0; left:0; width:100%; height:100%; object-fit:cover; display:block; }
+  .imgspace .cap{
+    position:absolute; bottom:14px; left:14px; right:14px;
+    font-size:12px; color:var(--ink-soft); background:rgba(255,255,255,.85);
+    padding:8px 12px; border-radius:10px; backdrop-filter:blur(4px);
+  }
+
+  .hero-visual{ margin-top:64px; }
+  .hero-visual .imgspace{ aspect-ratio:3/2; min-height:0; background:var(--navy); border-color:#1c2740; }
+  @media(min-width:560px){ .hero-visual .imgspace{ aspect-ratio:16/8; } }
+  @media(min-width:768px){ .hero-visual .imgspace{ aspect-ratio:21/8; } }
+  .hero-visual .art{
+    background:
+      radial-gradient(120% 100% at 20% 100%, #101c34 0%, var(--navy) 55%),
+      linear-gradient(180deg, #0a1120 0%, #0a1120 100%);
+  }
+  .hero-visual .imgspace .tag{ background:rgba(255,255,255,.12); }
+  .hero-visual .cap{ background:rgba(10,17,32,.65); color:#c7d1e0; }
+
+  /* ---------- section shell ---------- */
+  section{ padding:110px 0; }
+  .eyebrow{
+    font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600;
+    letter-spacing:.06em; color:var(--ink-soft); margin-bottom:16px;
+  }
+  h2{ font-size:clamp(32px,5vw,48px); font-weight:700; letter-spacing:-.01em; line-height:1.15; }
+  .lede{ font-size:18.5px; color:var(--ink-soft); max-width:52ch; margin-top:18px; }
+
+  .split{ display:grid; gap:48px; align-items:center; }
+  @media(min-width:900px){
+    .split{ grid-template-columns:1fr 1fr; gap:72px; }
+    .split.rev .imgspace{ order:2; }
+  }
+  .split .imgspace{ aspect-ratio:4/3; }
+
+  .body-text{ margin-top:26px; font-size:17px; color:var(--ink-soft); }
+  .body-text p + p{ margin-top:16px; }
+  .body-text strong{ color:var(--ink); font-weight:700; }
+
+  /* about section keywords */
+  .about-bg{ background:var(--bg-soft); }
+  .kw-line{
+    margin-top:30px; display:flex; flex-wrap:wrap; gap:10px;
+  }
+  .kw-line span{
+    font-size:13px; font-weight:600; padding:7px 14px; border-radius:100px;
+    background:var(--white); border:1px solid var(--line); color:var(--ink-soft);
+  }
+
+  /* daiko+ section */
+  .daiko{ position:relative; }
+  .daiko-badge{
+    display:inline-block; font-family:'Space Grotesk',sans-serif; font-weight:700;
+    font-size:14px; padding:8px 16px; border-radius:100px;
+    background:var(--blue-soft); color:var(--blue); margin-bottom:20px;
+  }
+
+  /* scenes */
+  .scene-grid{
+    margin-top:52px; display:grid; gap:20px;
+    grid-template-columns:repeat(2,1fr);
+  }
+  @media(min-width:900px){ .scene-grid{ grid-template-columns:repeat(4,1fr); } }
+  .scene-card{
+    background:var(--white); border:1px solid var(--line); border-radius:18px; padding:28px 22px;
+    transition:border-color .25s ease, transform .25s ease, box-shadow .25s ease;
+  }
+  .scene-card:hover{ border-color:#c9d2dc; transform:translateY(-4px); box-shadow:0 16px 32px rgba(16,21,28,.06); }
+  .scene-num{ font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:700; color:var(--ink-soft); }
+  .use-cases-head{ display:flex; align-items:center; gap:28px; }
+  .use-cases-logo{
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+    padding:14px 20px; border-radius:20px;
+    background:var(--bg-soft-2); border:1px solid var(--line);
+  }
+  .use-cases-logo img{ height:58px; width:auto; display:block; }
+  @media(min-width:640px){
+    .use-cases-logo{ padding:18px 26px; border-radius:24px; }
+    .use-cases-logo img{ height:72px; }
+  }
+  .partner-grid{ grid-template-columns:1fr; }
+  @media(min-width:640px){ .partner-grid{ grid-template-columns:repeat(3,1fr); } }
+  .scene-card h3{ margin-top:14px; font-size:16.5px; font-weight:700; line-height:1.4; }
+  .scene-card p{ margin-top:10px; font-size:15px; color:var(--ink-soft); line-height:1.7; }
+
+  /* features */
+  .feat-bg{ background:var(--ink); color:#fff; }
+  .feat-bg .eyebrow{ color:#8f98a6; }
+  .feat-bg h2{ color:#fff; }
+  .feat-grid{ margin-top:56px; display:grid; gap:1px; background:#242c37; border-radius:22px; overflow:hidden; }
+  @media(min-width:860px){ .feat-grid{ grid-template-columns:repeat(3,1fr); } }
+  .feat-card{ background:var(--ink); padding:44px 32px; }
+  .feat-card .fnum{ font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; color:#8f98a6; }
+  .feat-card .ftitle{
+    margin-top:18px; font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; letter-spacing:.01em;
+  }
+  .feat-card.c-blue .ftitle{ color:#6fa0ff; }
+  .feat-card.c-green .ftitle{ color:#5fd9a4; }
+  .feat-card.c-orange .ftitle{ color:#ffab6f; }
+  .feat-card p{ margin-top:14px; color:#c3cad6; font-size:16px; line-height:1.75; }
+  .feat-card .bar{ margin-top:26px; height:3px; width:44px; border-radius:2px; }
+  .feat-card.c-blue .bar{ background:var(--blue); }
+  .feat-card.c-green .bar{ background:var(--green); }
+  .feat-card.c-orange .bar{ background:var(--orange); }
+  .feat-note{ margin-top:28px; font-size:13px; color:#7a8391; }
+
+  /* nagasaki */
+  .nagasaki .imgspace{ aspect-ratio:5/4; }
+  .nagasaki .art{
+    background:
+      radial-gradient(70% 60% at 70% 20%, var(--orange-soft) 0%, transparent 60%),
+      radial-gradient(60% 50% at 20% 90%, var(--blue-soft) 0%, transparent 60%),
+      var(--bg-soft-2);
+  }
+
+  /* organization */
+  .org{ background:var(--bg-soft); }
+  .org-table{ margin-top:44px; border-top:1px solid var(--line); }
+  .org-row{
+    display:grid; grid-template-columns:1fr; gap:8px;
+    padding:22px 0; border-bottom:1px solid var(--line);
+  }
+  @media(min-width:640px){ .org-row{ grid-template-columns:200px 1fr; gap:24px; } }
+  .org-label{
+    font-family:'Space Grotesk',sans-serif; font-weight:600; font-size:13px;
+    color:var(--ink-soft); letter-spacing:.04em; padding-top:2px;
+  }
+  .org-value{ font-size:16.5px; font-weight:600; color:var(--ink); }
+  .org-note{ margin-top:24px; font-size:13px; color:var(--ink-soft); }
+
+  /* future */
+  .future{
+    position:relative; background:var(--navy); color:#fff; overflow:hidden;
+  }
+  .future::before{
+    content:""; position:absolute; top:0; right:0; bottom:0; left:0;
+    background:
+      radial-gradient(50% 60% at 15% 10%, rgba(21,94,255,.35), transparent 60%),
+      radial-gradient(50% 60% at 85% 90%, rgba(255,122,41,.28), transparent 60%),
+      radial-gradient(40% 40% at 85% 10%, rgba(18,166,110,.22), transparent 60%);
+  }
+  .future .wrap{ position:relative; }
+  .future .eyebrow{ color:#93a4c9; }
+  .future h2{ color:#fff; max-width:16ch; }
+  .future .lede{ color:#c3ccdd; }
+  .future-grid{ margin-top:60px; display:grid; gap:24px; }
+  @media(min-width:768px){ .future-grid{ grid-template-columns:repeat(4,1fr); } }
+  .future-item{
+    padding:26px 22px; border:1px solid rgba(255,255,255,.12); border-radius:16px;
+    background:rgba(255,255,255,.03);
+  }
+  .future-item .word{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:24px; }
+  .future-item p{ margin-top:12px; font-size:16px; font-weight:500; color:#dbe2f0; }
+  .future-tagline{
+    margin-top:64px; font-family:'Space Grotesk',sans-serif; font-weight:700;
+    font-size:clamp(22px,3.6vw,32px); letter-spacing:-.01em;
+  }
+  .future-tagline .fm{ color:#6fa0ff; }
+  .future-tagline .fl{ color:#5fd9a4; }
+  .future-tagline .fa{ color:#ffab6f; }
+
+  /* contact */
+  .contact-grid{ margin-top:52px; display:grid; gap:22px; }
+  @media(min-width:768px){ .contact-grid{ grid-template-columns:1fr 1fr; } }
+  .contact-card{
+    padding:36px 30px; border:1px solid var(--line); border-radius:20px; background:var(--bg-soft);
+  }
+  .contact-card .ctag{
+    display:inline-block; font-size:12px; font-weight:700; padding:5px 12px; border-radius:100px; margin-bottom:16px;
+  }
+  .contact-card.c1 .ctag{ background:var(--blue-soft); color:var(--blue); }
+  .contact-card.c2 .ctag{ background:var(--green-soft); color:var(--green); }
+  .contact-card h3{ font-size:20px; font-weight:700; }
+  .contact-card p{ margin-top:12px; font-size:15.5px; color:var(--ink-soft); }
+  .contact-card .btn{ margin-top:24px; width:100%; }
+  .contact-note{ margin-top:28px; font-size:13px; color:var(--ink-soft); }
+  .contact-hours{ margin-top:14px; font-size:13px; color:var(--ink-soft); text-align:center; }
+
+  /* footer */
+  footer{ background:var(--navy-2); color:#c3ccdd; padding:70px 0 32px; }
+  .foot-top{ display:grid; gap:40px; }
+  @media(min-width:768px){ .foot-top{ grid-template-columns:1.3fr 1fr 1fr; } }
+  .foot-logo{ font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:700; color:#fff; }
+  .foot-logo span{ color:#6fa0ff; }
+  .foot-formula{ margin-top:12px; font-size:13px; color:#93a4c9; }
+  .foot-msg{ margin-top:6px; font-size:13px; color:#93a4c9; }
+  .foot-col h4{ font-size:12.5px; font-weight:700; color:#7a8391; letter-spacing:.05em; margin-bottom:14px; }
+  .foot-col p, .foot-col a{ font-size:14px; color:#c3ccdd; display:block; margin-bottom:8px; }
+  .foot-bottom{
+    margin-top:56px; padding-top:24px; border-top:1px solid rgba(255,255,255,.08);
+    display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; font-size:12.5px; color:#7a8391;
+  }
+
+  .btn-phone{
+    background:var(--white); color:var(--ink); border:1.5px solid var(--ink);
+  }
+  .btn-phone:hover{ background:var(--ink); color:var(--white); }
+  .btn-phone svg{ width:16px; height:16px; }
+  .btn-phone .num{ font-family:'Noto Sans JP',sans-serif; font-weight:700; letter-spacing:.01em; }
+  .btn-phone-solid{
+    background:var(--blue); color:#fff; box-shadow:0 6px 18px rgba(21,94,255,.28);
+  }
+  .btn-phone-solid:hover{ transform:translateY(-2px); box-shadow:0 10px 24px rgba(21,94,255,.34); }
+  .btn-phone-solid svg{ width:16px; height:16px; }
+  .nav-cta.btn-phone{ padding:12px 18px; }
+  @media(max-width:1080px){ .nav-cta.btn-phone .num{ display:none; } }
+  .btn-phone-solid .num{ font-family:'Noto Sans JP',sans-serif; font-weight:700; letter-spacing:.01em; }
+
+  .brand-reading{
+    font-family:'Noto Sans JP',sans-serif; font-weight:500; letter-spacing:.08em;
+    color:var(--ink-soft); text-transform:none;
+  }
+  .hero .brand-reading{ font-size:14px; margin-top:10px; }
+  .foot-logo-row{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .foot-logo-row .brand-reading{ font-size:12.5px; color:#7a8391; }
+
+  .org-logo{ margin-top:10px; display:block; }
+  .org-logo img{ height:40px; width:auto; display:block; }
+  .org-value-with-logo{ display:flex; flex-direction:column; gap:4px; }
+  .org-value-with-logo .org-value{ flex:1 1 auto; min-width:0; }
+  .org-value-with-logo .org-logo{ flex:0 0 auto; }
+  @media(min-width:640px){ .org-value-with-logo{ flex-direction:row; align-items:center; gap:18px; flex-wrap:wrap; } .org-logo{ margin-top:0; } }
+
+  .heading-with-logo{ display:flex; align-items:center; flex-wrap:wrap; gap:14px; }
+  .section-logo{ height:30px; width:auto; display:block; }
+  @media(min-width:640px){ .section-logo{ height:36px; } }
+  .logo-badge{
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#fff; border-radius:10px; padding:8px 16px;
+  }
+  .logo-badge img{ height:22px; width:auto; display:block; }
+  @media(min-width:640px){ .logo-badge img{ height:26px; } }
+  .logo-badge-lg{ padding:10px 18px; }
+  .logo-badge-lg img{ height:52px; }
+  @media(min-width:640px){ .logo-badge-lg img{ height:60px; } }
+
+  /* icons */
+  .icn{ width:16px; height:16px; flex-shrink:0; }
+
+
+  /* ---- 2026-12 brush up ---- */
+  .points{margin-top:26px;display:grid;gap:12px}
+  .points li{list-style:none;display:flex;gap:12px;align-items:flex-start;font-size:16px;color:var(--ink-soft)}
+  .points li b{color:var(--ink)}
+  .points .ck{flex:0 0 24px;height:24px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-top:2px}
+  .store{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .store .soon{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;opacity:.9}
+  .store .soon small{font-weight:500;color:#aab3c2;font-size:11.5px}
+  .store-note{font-size:13px;color:var(--ink-soft)}
+  .how{background:var(--bg-soft)}
+  .steps-grid{margin-top:52px;display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
+  @media(max-width:639px){.step{padding:12px 12px 16px}.step h3{font-size:15px}.step p{font-size:13px}}
+  @media(min-width:1000px){.steps-grid{grid-template-columns:repeat(4,1fr)}}
+  .step{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px 18px 24px;display:flex;flex-direction:column}
+  .step .shot{border-radius:16px;overflow:hidden;background:var(--bg-soft-2);aspect-ratio:9/15;border:1px solid var(--line)}
+  .step .shot img{width:100%;height:100%;object-fit:cover;object-position:top}
+  .step .sn{margin-top:18px;font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--blue);font-size:13px}
+  .step h3{margin-top:4px;font-size:17px;line-height:1.45}
+  .step p{margin-top:8px;font-size:14.5px;color:var(--ink-soft);line-height:1.7}
+  .shot-note{margin-top:18px;font-size:12.5px;color:var(--ink-soft)}
+  .safe-list{margin-top:48px;display:grid;gap:1px;background:#242c37;border-radius:22px;overflow:hidden}
+  @media(min-width:760px){.safe-list{grid-template-columns:repeat(2,1fr)}}
+  .safe-list .feat-card h3{margin-top:14px;font-size:19px;color:#fff;line-height:1.45}
+  .notice{margin-top:28px;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:18px 22px;color:#dbe2f0;font-size:15px}
+  .notice b{color:#ffab6f}
+  .fee-box{margin-top:56px;display:grid;gap:22px}
+  @media(min-width:900px){.fee-box{grid-template-columns:1.1fr .9fr}}
+  .fee-card{border:1px solid var(--line);border-radius:22px;padding:30px 28px;background:#fff}
+  .fee-card h3{font-size:19px}
+  .fee-table{width:100%;border-collapse:collapse;margin-top:16px}
+  .fee-table td{padding:14px 4px;border-bottom:1px solid var(--line);font-size:15.5px}
+  .fee-table td.n{text-align:right;font-weight:700;font-size:20px;font-family:'Space Grotesk','Noto Sans JP',sans-serif;white-space:nowrap}
+  .fee-table td.n small{font-size:12px;color:var(--ink-soft);font-weight:500}
+  .camp{margin-top:18px;background:var(--orange-soft);color:#9a4300;border-radius:14px;padding:14px 16px;font-weight:700;font-size:15px}
+  .fee-small{margin-top:12px;font-size:13px;color:var(--ink-soft)}
+  .req-list{margin-top:14px;display:grid;gap:10px}
+  .req-list li{list-style:none;font-size:15px;color:var(--ink-soft);padding-left:22px;position:relative}
+  .req-list li::before{content:"";position:absolute;left:2px;top:9px;width:10px;height:10px;border-radius:3px;background:var(--green)}
+  .lane-fig{margin-top:22px;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+  .faq{background:var(--bg-soft)}
+  .faq-cols{margin-top:46px;display:grid;gap:34px}
+  @media(min-width:900px){.faq-cols{grid-template-columns:1fr 1fr}}
+  .faq h3.fh{font-size:15px;color:var(--ink-soft);margin-bottom:12px}
+  details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 20px;margin-bottom:10px}
+  details summary{cursor:pointer;list-style:none;padding:18px 26px 18px 0;font-weight:700;font-size:15.5px;position:relative}
+  details summary::-webkit-details-marker{display:none}
+  details summary::after{content:"+";position:absolute;right:0;top:14px;font-size:22px;color:var(--ink-soft)}
+  details[open] summary::after{content:"−"}
+  details p{padding:0 0 18px;font-size:15px;color:var(--ink-soft)}
+  .legal-links{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px}
+  .legal-links a{color:var(--blue);font-weight:600;text-decoration:underline}
+  .foot-col a.sm{font-size:13px}
+  .phones .ph1,.phones .ph2{position:absolute;width:40%;border-radius:22px;border:6px solid #0b0f18;box-shadow:0 24px 50px rgba(0,0,0,.45)}
+  .phones .ph1{left:9%;top:9%}
+  .phones .ph2{right:9%;top:20%}
+</style>
+</head>
+<body>
+<header id="siteHeader">
+  <div class="wrap nav">
+    <a href="#top" class="logo">MOVE<span>LIA</span></a>
+    <nav class="nav-links">
+      <a href="#daiko">DAIKO+</a>
+      <a href="#how">使い方</a>
+      <a href="#safety">安心の取り組み</a>
+      <a href="#partners">加盟店募集</a>
+      <a href="#faq">よくある質問</a>
+      <a href="#contact">お問い合わせ</a>
+    </nav>
+    <div style="display:flex; align-items:center; gap:10px;">
+      <a href="tel:09087730101" class="btn btn-phone nav-cta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span class="num">電話でお問い合わせ</span></a>
+      <button class="burger" id="burgerBtn" aria-label="メニューを開く"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#daiko">DAIKO+</a>
+    <a href="#how">使い方</a>
+    <a href="#safety">安心の取り組み</a>
+    <a href="#partners">加盟店募集</a>
+    <a href="#faq">よくある質問</a>
+    <a href="#contact">お問い合わせ</a>
+    <a href="tel:09087730101" class="btn btn-phone" style="margin-top:24px;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span class="num">電話でお問い合わせ</span></a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero" style="padding-top:150px;">
+    <div class="wrap">
+      <div class="hero-eyebrow"><span class="dot"></span>NAGASAKI / MOBILITY BRAND</div>
+      <h1 class="disp">MOVELIA</h1>
+      <p class="brand-reading">ムーヴェリア</p>
+      <div class="hero-formula"><b class="f-move">MOVE</b><span>+</span><b class="f-life">LIFE</b><span>+</span><b class="f-ai">AI</b></div>
+      <p class="hero-sub">ヒト・モノ・生活を動かすAI</p>
+      <p class="hero-copy">長崎から、毎日の移動と暮らしをもっと自由に。</p>
+      <div class="hero-actions">
+        <a href="#daiko" class="btn btn-primary">DAIKO+について</a>
+        <a href="#partners" class="btn btn-outline">運転代行業者様へ（加盟店募集）</a>
+      </div>
+      <div class="hero-service-tag">
+        <span class="label">CURRENT SERVICE</span>
+        <div>
+          <span class="name"><span>DAIKO+</span> ｜ 運転代行マッチングアプリ</span>
+          <p class="service-sub">MOVELIAが運営しています（2027年 長崎県内でスタート予定）</p>
+        </div>
+      </div>
+    </div>
+    <div class="wrap hero-visual reveal">
+      <div class="imgspace"><div class="art"><img class="art-img" src="img/hero-night.jpg" alt="夜の長崎の道路とヘッドライトの光跡"></div></div>
+    </div>
+  </section>
+
+  <section id="about" class="about-bg">
+    <div class="wrap split reveal">
+      <div>
+        <div class="eyebrow">MOVELIAとは</div>
+        <h2>MOVE + LIFE + AI</h2>
+        <div class="body-text">
+          <p>MOVELIAは、<strong>人・モノ・生活を動かすこと</strong>をテーマにしたブランドです。</p>
+          <p>移動は、ただ場所を変えることではありません。人に会う。仕事へ向かう。家に帰る。誰かを迎えに行く。その一つひとつの「移動」が、暮らしをつくっています。</p>
+          <p>MOVELIAは、運転代行マッチングアプリ「DAIKO+」を起点に、AIやテクノロジーを活用しながら、人々の生活をより便利に、より自由にしていくことを目指します。</p>
+        </div>
+        <div class="kw-line"><span>移動</span><span>暮らし</span><span>長崎</span><span>地域</span><span>安心</span><span>テクノロジー</span></div>
+      </div>
+      <div class="imgspace"><div class="art"><img class="art-img" src="img/about-city.jpg" alt="都市の道路と光"></div></div>
+    </div>
+  </section>
+
+  <section id="daiko" class="daiko">
+    <div class="wrap split rev reveal">
+      <div class="imgspace phones"><div class="art" style="background:radial-gradient(80% 80% at 30% 20%,#1b2c55 0%,var(--navy) 70%);"></div><img class="ph1" src="img/app-call.jpg" alt="近くの代行の一覧の画面"><img class="ph2" src="img/app-track.jpg" alt="代行車の現在地の画面"></div>
+      <div>
+        <span class="daiko-badge">DAIKO+</span>
+        <p class="daiko-by"><b>MOVELIA</b>が運営する運転代行マッチングアプリです。</p>
+        <h2>あなたと、<br>あなたの車を安全に。</h2>
+        <div class="body-text">
+          <p>お酒を飲んだ日は、運転せずにDAIKO+へ。アプリから、近くの運転代行業者をすぐに呼べます。</p>
+          <p>ドライバーがお客様の車を運転し、ご自宅など目的地までお送りします。翌日に車を取りに行く手間もありません。</p>
+        </div>
+        <ul class="points">
+          <li><span class="ck">✓</span><span><b>近い順に、距離と料金の目安</b>がわかる</span></li>
+          <li><span class="ck">✓</span><span>迎えに来る<b>代行車の現在地</b>を地図で見られる</span></li>
+          <li><span class="ck">✓</span><span>電話で<b>住所や車を説明しなくていい</b></span></li>
+          <li><span class="ck">✓</span><span>いつもの代行は<b>お気に入り</b>に。次から上に表示</span></li>
+        </ul>
+        <div class="store">
+          <span class="soon">App Store <small>準備中</small></span>
+          <span class="soon">Google Play <small>準備中</small></span>
+          <span class="store-note">アプリは2027年に長崎県内で公開予定です。</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap reveal" style="margin-top:130px;">
+      <div class="use-cases-head">
+        <span class="use-cases-logo"><img src="img/daiko-logo.png" alt="DAIKO+"></span>
+        <div><div class="eyebrow">USE CASES</div><h2>こんなときに、DAIKO+</h2></div>
+      </div>
+      <div class="scene-grid">
+        <div class="scene-card"><div class="scene-num">01</div><h3>飲み会の帰りに</h3><p>お酒を飲んだ日は、無理に運転せずDAIKO+へ。</p></div>
+        <div class="scene-card"><div class="scene-num">02</div><h3>接待・会食の帰りに</h3><p>大切なお客様との会食後にも。</p></div>
+        <div class="scene-card"><div class="scene-num">03</div><h3>愛車で帰宅したいときに</h3><p>翌日に車を取りに行く手間を減らせます。</p></div>
+        <div class="scene-card"><div class="scene-num">04</div><h3>お連れの方と一緒に</h3><p>同乗の方を途中で降ろす経由地も設定できます。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="how">
+    <div class="wrap reveal">
+      <div class="eyebrow">HOW IT WORKS</div>
+      <h2>呼んでから、帰るまで。</h2>
+      <p class="lede">はじめに、お名前・電話番号・ご自宅・車を登録するだけ。あとはボタンひとつで呼べます。</p>
+      <div class="steps-grid">
+        <div class="step"><div class="shot"><img src="img/app-call.jpg" alt="近くの代行の一覧の画面" loading="lazy"></div><div class="sn">STEP 1</div><h3>近くの代行を選んで呼ぶ</h3><p>迎えの場所と行き先を選ぶと、近い順に代行が並びます。距離と料金の目安を見て、ボタンを押すだけ。</p></div>
+        <div class="step"><div class="shot"><img src="img/app-track.jpg" alt="代行車の現在地の画面" loading="lazy"></div><div class="sn">STEP 2</div><h3>代行車の位置を地図で確認</h3><p>業者が依頼を受けると、迎えに来る代行車の場所が地図に表示されます。</p></div>
+        <div class="step"><div class="shot"><img src="img/app-rate.jpg" alt="評価の画面" loading="lazy"></div><div class="sn">STEP 3</div><h3>お客様の車でご自宅へ</h3><p>料金の概算と約款の説明を受けてから出発。料金は、着いたあと業者へ直接お支払いください。</p></div>
+        <div class="step"><div class="shot"><img src="img/app-fav.jpg" alt="お気に入りの画面" loading="lazy"></div><div class="sn">STEP 4</div><h3>評価とお気に入り</h3><p>ご利用後に評価をお願いします。気に入った代行はお気に入りにすると、次から上に表示されます。</p></div>
+      </div>
+      <p class="shot-note">※画面は開発中のものです。実際のアプリとは異なる場合があります。</p>
+    </div>
+  </section>
+
+  <section id="safety" class="feat-bg">
+    <div class="wrap reveal">
+      <div class="eyebrow">SAFETY</div>
+      <h2>安心してご利用いただくために</h2>
+      <div class="safe-list">
+        <div class="feat-card c-blue"><div class="fnum">01</div><div class="ftitle">CERTIFIED</div><h3>公安委員会の認定を受けた業者だけ</h3><p>加盟の前に、運営が認定と損害賠償保険を確認します。保険の期限が切れた業者は、自動で受付を止めます。</p><div class="bar"></div></div>
+        <div class="feat-card c-green"><div class="fnum">02</div><div class="ftitle">CLEAR PRICE</div><h3>料金は、業者が掲示している料金表どおり</h3><p>アプリには料金の目安を表示。出発の前に、ドライバーが料金の概算と約款をご説明します。</p><div class="bar"></div></div>
+        <div class="feat-card c-orange"><div class="fnum">03</div><div class="ftitle">PRIVACY</div><h3>個人情報は、依頼を受けた業者にだけ</h3><p>お名前や行き先は、依頼を受けた業者にだけ伝わります。退会すると、アプリの中で情報を削除できます。</p><div class="bar"></div></div>
+        <div class="feat-card c-blue"><div class="fnum">04</div><div class="ftitle">LOCAL</div><h3>長崎の運転代行業者と一緒に</h3><p>地域の業者と一緒に、長崎の夜の「帰る」を支えます。</p><div class="bar"></div></div>
+      </div>
+      <p class="notice"><b>ご注意</b>：運転代行では、お客様と同乗の方は<b>お客様の車</b>で移動します。業者の随伴車（ついてくる車）には乗れません。飲食店から駐車場までの移動も同じです。</p>
+    </div>
+  </section>
+
+  <section id="partners">
+    <div class="wrap reveal">
+      <div class="eyebrow">FOR PARTNERS</div>
+      <h2>運転代行業者様の業務を、もっと楽に。</h2>
+      <p class="lede">DAIKO+は、お客様と運転代行業者様をつなぐアプリです。ご依頼の受付から配車までをアプリにおまかせいただくことで、現場の負担を減らします。</p>
+      <div class="scene-grid">
+        <div class="scene-card"><div class="scene-num">01</div><h3>電話受付がなくなる</h3><p>ご依頼の受付はアプリが行います。運転中や接客中に電話を取る必要がなくなります。</p></div>
+        <div class="scene-card"><div class="scene-num">02</div><h3>お客様を取りこぼさない</h3><p>電話に出られずお断りしていたご依頼も、アプリなら受け取れます。</p></div>
+        <div class="scene-card"><div class="scene-num">03</div><h3>送り届けた先で、次のお客様</h3><p>運行中の車は、目的地の近くのお客様に「まもなく空く代行」として表示。空車で戻る時間が減ります。</p></div>
+        <div class="scene-card"><div class="scene-num">04</div><h3>常連のお客様に喜ばれる</h3><p>お客様の住所や車は登録済み。お気に入り登録のお客様は、依頼の画面でわかります。</p></div>
+      </div>
+      <div class="fee-box">
+        <div class="fee-card">
+          <h3>月額料金（税別）</h3>
+          <table class="fee-table">
+            <tr><td>1台目・2台目</td><td class="n">8,000円 <small>／台・月</small></td></tr>
+            <tr><td>3台目〜8台目</td><td class="n">9,800円 <small>／台・月</small></td></tr>
+            <tr><td>お客様からの手数料</td><td class="n">0円</td></tr>
+          </table>
+          <div class="camp">加盟キャンペーン：初月は登録台数分すべて無料（最大8台まで）</div>
+          <p class="fee-small">※台数は、アプリに登録する代行車（随伴車）の数です。9台目以降はご相談ください。代行料金は、これまでどおりお客様から業者様へ直接お支払いいただきます。月額料金は、加盟店契約にもとづき請求書でお支払いいただきます。</p>
+        </div>
+        <div class="fee-card">
+          <h3>加盟の条件</h3>
+          <ul class="req-list">
+            <li>公安委員会の運転代行業の認定を受けていること</li>
+            <li>決められた補償額以上の損害賠償保険に加入していること</li>
+            <li>ドライバーが第二種運転免許を持っていること</li>
+            <li>安全運転管理者を選任していること</li>
+            <li>料金表・約款・標識を掲示していること</li>
+          </ul>
+          <a href="tel:09087730101" class="btn btn-phone-solid" style="margin-top:26px; width:100%;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span class="num">加盟のご相談（お電話）</span></a>
+          <p class="contact-hours">受付時間：平日 9:00〜18:00　<a href="partner-terms.html" style="text-decoration:underline">加盟店規約</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <div class="wrap reveal">
+      <div class="eyebrow">FAQ</div>
+      <h2>よくある質問</h2>
+      <div class="faq-cols">
+        <div>
+          <h3 class="fh">ご利用のお客様</h3>
+          <details><summary>アプリの利用料はかかりますか？</summary><p>アプリは無料です。お支払いは、運転代行の料金だけです。料金は、着いたあと業者へ直接お支払いください。</p></details>
+          <details><summary>表示される料金は確定ですか？</summary><p>アプリの料金は、業者の料金表から出した目安です。実際の料金は、業者が掲示している料金表にもとづき、出発の前にドライバーがご説明します。</p></details>
+          <details><summary>友人も一緒に乗れますか？</summary><p>同乗の方は、お客様の車に一緒に乗れます。途中で降ろす場所（経由地）も設定できます。業者の随伴車には乗れません。</p></details>
+          <details><summary>予約はできますか？</summary><p>日時を決めて予約できます。業者が受けると、アプリでお知らせします。</p></details>
+          <details><summary>退会したいときは？</summary><p>アプリのマイページの「退会する」から手続きできます。アプリを消してしまった場合は、<a href="delete-account.html" style="text-decoration:underline">アカウント削除の申し込み</a>からご連絡ください。</p></details>
+        </div>
+        <div>
+          <h3 class="fh">運転代行業者様</h3>
+          <details><summary>今のお客様の電話受付も続けられますか？</summary><p>はい。これまでの電話受付と並行してお使いいただけます。アプリの「受付」をオフにすると、アプリからの依頼は届きません。</p></details>
+          <details><summary>料金は自分で決められますか？</summary><p>はい。料金は業者様が決めて登録します。アプリの目安は、その料金表から計算します。運営が料金を決めることはありません。</p></details>
+          <details><summary>依頼は断ることもできますか？</summary><p>はい。受けるかどうかは業者様が決めます。受けられない依頼は、ほかの業者に回ります。</p></details>
+          <details><summary>スマホは何台必要ですか？</summary><p>配車担当の方のスマホと、ドライバーごとのスマホでお使いいただけます。くわしくはお問い合わせください。</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="nagasaki">
+    <div class="wrap split reveal">
+      <div>
+        <div class="eyebrow">FROM NAGASAKI</div>
+        <h2>長崎から、<br>未来の移動と暮らしを。</h2>
+        <div class="body-text">
+          <p>地域に根ざしながら、新しい技術を取り入れる。ローカルだからこそ見える課題を、テクノロジーで変えていく。</p>
+          <p>MOVELIAは、長崎から新しい価値を生み出していきます。</p>
+        </div>
+      </div>
+      <div class="imgspace"><div class="art"><img class="art-img" src="img/nagasaki.jpg" alt="長崎の夜景と街並み" loading="lazy"></div></div>
+    </div>
+  </section>
+
+  <section id="organization" class="org">
+    <div class="wrap reveal">
+      <div class="eyebrow">ORGANIZATION</div>
+      <h2>運営者情報</h2>
+      <div class="org-table">
+        <div class="org-row"><span class="org-label">運営</span><span class="org-value">MOVELIA</span></div>
+        <div class="org-row"><span class="org-label">事業内容</span><span class="org-value">運転代行マッチングアプリ「DAIKO+」の運営、その他移動・生活領域におけるサービスの企画・開発</span></div>
+        <div class="org-row"><span class="org-label">責任者</span><span class="org-value">舘 拓也</span></div>
+        <div class="org-row"><span class="org-label">所在地</span><span class="org-value">長崎県長崎市中里町893-1</span></div>
+        <div class="org-row"><span class="org-label">協力企業</span><span class="org-value">株式会社新道工業運輸</span></div>
+      </div>
+      <p class="org-note">MOVELIAは運転代行を行いません。運転代行は、公安委員会の認定を受けた加盟業者が、各業者の約款にもとづいて行います。</p>
+    </div>
+  </section>
+
+  <section id="future" class="future">
+    <div class="wrap reveal">
+      <div class="eyebrow">MOVE THE FUTURE</div>
+      <h2>未来の暮らしを、動かす。</h2>
+      <p class="lede">MOVELIAは、運転代行だけで終わるブランドではありません。AIとテクノロジーを活用し、これからの生活を支えるサービスを生み出していきます。</p>
+      <div class="future-grid">
+        <div class="future-item"><div class="word" style="color:#4f8cff;">移動</div><p>人の移動を、もっと便利に。</p></div>
+        <div class="future-item"><div class="word" style="color:#1fd695;">暮らし</div><p>日々の生活を、もっと自由に。</p></div>
+        <div class="future-item"><div class="word" style="color:#ff8f3d;">仕事</div><p>働く時間を、もっとスマートに。</p></div>
+        <div class="future-item"><div class="word" style="color:#d3ddf5;">地域</div><p>長崎の街を、もっと元気に。</p></div>
+      </div>
+      <p class="future-tagline"><span class="fm">MOVE</span> + <span class="fl">LIFE</span> + <span class="fa">AI</span><br>それが、MOVELIAの考える新しい暮らしのかたち。</p>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap reveal">
+      <div class="eyebrow">CONTACT</div>
+      <h2>お問い合わせ</h2>
+      <p class="lede">お電話・メールにてお問い合わせを承っております。</p>
+      <div class="contact-grid">
+        <div class="contact-card c1">
+          <span class="ctag">DAIKO+ 加盟</span>
+          <h3>DAIKO+の導入を検討している運転代行業者様</h3>
+          <p>加盟のご相談・お申し込みは、お電話で承っております。</p>
+          <a href="tel:09087730101" class="btn btn-phone-solid" style="margin-top:24px; width:100%;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span class="num">電話でお問い合わせ</span></a>
+          <p class="contact-hours">受付時間：平日 9:00〜18:00</p>
+        </div>
+        <div class="contact-card c2">
+          <span class="ctag">お客様・その他</span>
+          <h3>アプリのご利用・MOVELIAについて</h3>
+          <p>アプリの使い方、個人情報、退会などのお問い合わせは、メールで承っております。</p>
+          <a href="mailto:daiko-plus@outlook.jp" class="btn btn-phone-solid" style="margin-top:24px; width:100%;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg><span class="num">daiko-plus@outlook.jp</span></a>
+          <p class="contact-hours"><a href="support.html" style="text-decoration:underline">サポートページ</a></p>
+        </div>
+      </div>
+      <p class="contact-note">※お電話は受付時間内のみ対応となります。メールでのお問い合わせは24時間受け付けております（お返事は受付時間内）。</p>
+      <div class="legal-links">
+        <a href="support.html">サポート</a><a href="terms.html">利用規約</a><a href="privacy.html">プライバシーポリシー</a><a href="partner-terms.html">加盟店規約</a><a href="delete-account.html">アカウント削除の申し込み</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <div class="foot-logo-row"><div class="foot-logo">MOVE<span>LIA</span></div><span class="brand-reading" style="font-size:12.5px; color:#7a8391;">ムーヴェリア</span></div>
+        <p class="foot-formula">MOVE + LIFE + AI</p>
+        <p class="foot-msg">ヒト・モノ・生活を動かすAI</p>
+      </div>
+      <div class="foot-col">
+        <h4>DAIKO+</h4>
+        <a href="index.html#daiko">DAIKO+について</a>
+        <a href="index.html#partners">加盟店募集</a>
+        <a href="support.html">サポート</a>
+        <a href="delete-account.html">アカウント削除の申し込み</a>
+      </div>
+      <div class="foot-col">
+        <h4>規約・運営者</h4>
+        <a href="terms.html">利用規約</a>
+        <a href="privacy.html">プライバシーポリシー</a>
+        <a href="partner-terms.html">加盟店規約</a>
+        <p>MOVELIA　長崎県長崎市中里町893-1</p>
+      </div>
+    </div>
+    <div class="foot-bottom"><span>© MOVELIA</span><span>Nagasaki, Japan</span></div>
+  </div>
+</footer>
+<script>
+  // header scroll style
+  const header = document.getElementById('siteHeader');
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 8);
+  }, { passive:true });
+
+  // mobile menu
+  const burger = document.getElementById('burgerBtn');
+  const menu = document.getElementById('mobileMenu');
+  burger.addEventListener('click', () => {
+    burger.classList.toggle('open');
+    menu.classList.toggle('open');
+  });
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    burger.classList.remove('open');
+    menu.classList.remove('open');
+  }));
+
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+</script>
+</body>
+</html>
