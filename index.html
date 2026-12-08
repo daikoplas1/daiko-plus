@@ -152,6 +152,15 @@ td.n,th.n{text-align:right}
 .opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border:2px solid transparent;border-radius:14px;cursor:pointer;margin-bottom:4px}
 .opt:hover{background:#f6f8fb}
 .opt.on{border-color:var(--navy);background:#f6f8fb}
+.opt{gap:10px}.opt .on2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.opt .om{flex:1;min-width:0}
+.fav{flex:none;width:32px;height:36px;margin-left:-4px;border:0;border-radius:50%;background:transparent;color:#b7bfd0;display:grid;place-items:center;cursor:pointer;padding:0}
+.fav.on{color:#e0457b}.fav:hover{background:#eef1f7}
+.tag.fv{background:#fde7ef;color:#c2185b}
+.lsub{font-size:12px;font-weight:700;color:#c2185b;margin:10px 4px 6px;display:flex;align-items:center;gap:5px}
+.lsub.n{color:var(--mut,#6b7490)}
+.optx{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:14px;background:#fafbfd;margin-bottom:4px;color:#6b7490;font-size:13px}
+.favbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:6px 0 2px;padding:11px;border-radius:12px;border:1.5px solid #f2b8cc;background:#fff;color:#c2185b;font-weight:700;font-size:14px;cursor:pointer}
+.favbtn.on{background:#fde7ef}
 .oic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
 .om{flex:1;min-width:0}
 .on1{font-weight:800;font-size:14.5px;color:var(--navy);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
@@ -718,27 +727,41 @@ function custSearch(){
    <div class="pills">${vs.length<3?`<button class="pill" data-a="viaAsk">＋ 経由地（同乗者）</button>`:""}<button class="pill ${VIEW.c.parking?"on":""}" data-a="parkAsk"><b>P</b> ${VIEW.c.parking?esc(VIEW.c.parking.length>12?VIEW.c.parking.slice(0,12)+"…":VIEW.c.parking):"本日の駐車場"}</button></div>`;
 }
 function custHome(){
-  const P=curPick(),D=curDest(),list=nearby(P,D,curVias());
+  const P=curPick(),D=curDest(),list=favSort(nearby(P,D,curVias()));
   if(VIEW.c.sel&&!list.some(x=>x.car.id===VIEW.c.sel))VIEW.c.sel=null;
   const sel=VIEW.c.sel||(list[0]&&list[0].car.id);const x=list.find(y=>y.car.id===sel);
   return `<div class="grab"></div><div id="c-list">${custList(list,sel)}</div>
    ${x?`<div class="cta"><button class="btn w big" data-a="call" data-car="${x.car.id}" data-soon="${x.soon?1:""}">${esc(x.co.name)}を呼ぶ</button>
    <div class="ctan">料金は目安です。お支払いは乗ったあと業者へ直接。</div></div>`:""}`;
 }
+const HEART=(on,sz)=>`<svg width="${sz||20}" height="${sz||20}" viewBox="0 0 24 24" fill="${on?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>`;
+function favs(){const me=myCust();return me?(me.fav||(me.fav=[])):[]}
+const isFav=id=>favs().includes(id);
+function favSort(list){const f=favs();return list.slice().sort((a,b)=>(f.includes(b.co.id)-f.includes(a.co.id))||(a.dist-b.dist))}
 function custList(list,sel){
   if(!list.length)return `<div class="ptitle">近くに代行がいません</div><div class="note">いま${S.settings.nearKm}km以内に受付中の代行がありません。少し待つか、<b>予約</b>をご利用ください。</div>`;
-  sel=sel||VIEW.c.sel||list[0].car.id;
-  return `<div class="lhead"><b>近くの代行</b><span>来られる順・${list.length}台</span></div>`+list.map((x,i)=>{const dr=driversOf(x.car)[0];return `<div class="opt ${x.car.id===sel?"on":""}" data-a="pick" data-car="${x.car.id}">
+  const near0=list.reduce((m,x)=>x.dist<m.dist?x:m,list[0]).car.id;
+  list=favSort(list);sel=sel||VIEW.c.sel||list[0].car.id;
+  const fl=list.filter(x=>isFav(x.co.id)),ol=list.filter(x=>!isFav(x.co.id));
+  const away=favs().filter(id=>!fl.some(x=>x.co.id===id)).map(coById).filter(Boolean);
+  const row=(x)=>{return `<div class="opt ${x.car.id===sel?"on":""}" data-a="pick" data-car="${x.car.id}">
    <div class="oic" style="background:${x.co.color}1f">${CAR_SVG(x.co.color).replace('width="22" height="40"','width="15" height="27"')}</div>
-   <div class="om"><div class="on1">${esc(x.co.name)}${i===0?'<span class="tag b">いちばん近い</span>':""}${x.soon?'<span class="tag a">まもなく空く</span>':""}</div>
-    <div class="on2">お客様まで <b>${km(x.dist)}</b>　${ic("star",11)}${coRating(x.co.id)}${x.soon?"　今の運行のあと":""}</div></div>
-   <div class="op"><div class="opv">約${yen(x.est)}</div><div class="opl">料金の目安</div></div></div>`}).join("");
+   <div class="om"><div class="on1">${esc(x.co.name)}${x.car.id===near0?'<span class="tag b">いちばん近い</span>':""}${x.soon?'<span class="tag a">まもなく空く</span>':""}</div>
+    <div class="on2">お客様まで <b>${km(x.dist)}</b> ${ic("star",11)}${coRating(x.co.id)}${x.soon?"　今の運行のあと":""}</div></div>
+   <div class="op"><div class="opv">約${yen(x.est)}</div><div class="opl">料金の目安</div></div>
+   <button class="fav ${isFav(x.co.id)?"on":""}" data-a="favT" data-co="${x.co.id}" aria-label="お気に入り">${HEART(isFav(x.co.id))}</button></div>`};
+  const head=`<div class="lhead"><b>近くの代行</b><span>${fl.length?"お気に入りを先に表示":"来られる順"}・${list.length}台</span></div>`;
+  if(!favs().length)return head+ol.map(row).join("")+`<div class="note" style="margin-top:6px">${HEART(false,13)} を押すと、いつも使う代行を<b>お気に入り</b>にできます。お気に入りは一覧の上に出ます。</div>`;
+  return head+`<div class="lsub">${HEART(true,13)} お気に入り</div>`+fl.map(row).join("")
+   +away.map(co=>`<div class="optx"><span class="dot" style="background:${co.color}"></span><span style="flex:1"><b style="color:#3a4566">${esc(co.name)}</b>　いま近くに空いている車がありません</span><button class="btn s g" data-a="ctab" data-k="resv">予約</button></div>`).join("")
+   +(ol.length?`<div class="lsub n">そのほかの代行（近い順）</div>`+ol.map(row).join(""):"");
 }
 function custActive(a){
   const co=coById(a.co),c=a.car&&carById(a.car);
   if(a.status==="done")return `<div class="grab"></div><div class="ptitle">ご利用ありがとうございました</div>${route2(a.pick.name,placeLabel(a.dest),a.vias)}
    <div class="rate"><div class="meta">${esc(co.name)}はいかがでしたか？</div><div class="stars">${[1,2,3,4,5].map(i=>`<button data-a="star" data-k="${i}" class="${VIEW.c.rate>=i?"on":""}">${IC.star}</button>`).join("")}</div></div>
    <textarea id="c-cmt" rows="2" placeholder="ひとこと（任意）"></textarea>
+   <button class="favbtn ${isFav(co.id)?"on":""}" data-a="favT" data-co="${co.id}">${HEART(isFav(co.id),18)} ${isFav(co.id)?`${esc(co.name)}はお気に入りです`:`${esc(co.name)}をお気に入りに追加`}</button>
    <div class="btns"><button class="btn w big" data-a="rate" data-r="${a.id}">評価を送る</button><button class="btn g w" data-a="rateSkip" data-r="${a.id}">あとで</button></div>
    <div class="ctan">料金の目安 約${yen(a.est)}。お支払いは業者へ直接どうぞ。</div>`;
   const order=["sent","accepted","toPickup","arrived","driving"];const idx=order.indexOf(a.status);
@@ -749,7 +772,7 @@ function custActive(a){
   const canCancel=["sent","accepted","toPickup"].includes(a.status);
   return `<div class="grab"></div><div class="sthead"><div><div class="ptitle" style="margin:0">${head}</div><div class="meta">${sub}</div></div>${dist!=null?`<div class="dist"><b id="c-dist">${km(dist)}</b><span>お客様まで</span></div>`:""}</div>
    <div class="prog">${order.map((_,i)=>`<i class="${i<=idx?"on":""}"></i>`).join("")}</div>
-   ${c?`<div class="drv"><span class="av big" style="background:${co.color}">${esc((dr[0]||{name:"ド"}).name.slice(0,1))}</span><div class="om"><div class="on1">${esc((dr[0]||{name:"-"}).name.replace(/（.*）/,""))}</div><div class="on2">${esc(co.name)}　${ic("star",11)}${coRating(co.id)}</div></div>
+   ${c?`<div class="drv"><span class="av big" style="background:${co.color}">${esc((dr[0]||{name:"ド"}).name.slice(0,1))}</span><div class="om"><div class="on1">${esc((dr[0]||{name:"-"}).name.replace(/（.*）/,""))}</div><div class="on2">${esc(co.name)}　${ic("star",11)}${coRating(co.id)}${isFav(co.id)?'　<span class="tag fv">お気に入り</span>':""}</div></div>
     <div style="text-align:right">${plate(c.plate)}<div class="on2">${esc(c.color)}の${esc(c.model)}（随伴車）</div></div></div>`:""}
    ${route2(a.pick.name,placeLabel(a.dest),a.vias)}${parkRow(a.parking)}<div class="frow"><span>料金の目安</span><b>約${yen(a.est)}</b></div>
    <div class="btns"><a class="btn g" style="flex:1" href="tel:${esc(co.tel)}">${ic("phone",16)} 業者に電話</a>${canCancel?`<button class="btn x" style="flex:1" data-a="cancelAsk" data-r="${a.id}">取り消す</button>`:""}</div>`;
@@ -759,14 +782,14 @@ function custResv(){
   const P=curPick(),D=curDest(),d=tripDist(P,curVias(),D);
   const min=new Date(now()+S.settings.reserveDeadlineMin*60000+5*60000),max=new Date(now()+S.settings.reserveDays*86400000);
   const loc=t=>{const z=new Date(t.getTime()-t.getTimezoneOffset()*60000);return z.toISOString().slice(0,16)};
-  const cos=S.companies.filter(c=>coUsable(c)&&S.cars.some(x=>x.co===c.id&&x.active)).map(co=>{const near=Math.min(...S.cars.filter(x=>x.co===co.id&&x.active).map(x=>road(x,P)));return {co,near,est:fare(co,d,new Date(VIEW.c.resvAt||min).getTime())}}).filter(x=>x.near<=S.settings.nearKm*1.5).sort((a,b)=>a.near-b.near);
+  const cos=S.companies.filter(c=>coUsable(c)&&S.cars.some(x=>x.co===c.id&&x.active)).map(co=>{const near=Math.min(...S.cars.filter(x=>x.co===co.id&&x.active).map(x=>road(x,P)));return {co,near,est:fare(co,d,new Date(VIEW.c.resvAt||min).getTime())}}).filter(x=>x.near<=S.settings.nearKm*1.5).sort((a,b)=>(isFav(b.co.id)-isFav(a.co.id))||(a.near-b.near));
   return `<div class="sec"><h3>予約する</h3>
    <label class="l">日時（${S.settings.reserveDays}日先まで。${S.settings.reserveDeadlineMin}分以上先）</label><input type="datetime-local" id="c-at" data-ch="resvAt" value="${esc(VIEW.c.resvAt||loc(min))}" min="${loc(min)}" max="${loc(max)}">
    <div class="search" style="box-shadow:none;border:1px solid var(--line);margin-top:10px"><div class="srow"><i class="rd p"></i><div class="sl">迎え</div>${placeSel("pick",VIEW.c.pick,true)}</div>
    ${(VIEW.c.vias||[]).map((v,i)=>`<div class="sdiv"></div><div class="srow"><i class="rd v">${i+1}</i><div class="sl">経由</div><div class="sv">${esc(resolveKey(v.key).name)}${v.who?`<small>${esc(v.who)}さん</small>`:""}</div><button class="xb" data-a="viaDel" data-k="${i}">×</button></div>`).join("")}
    <div class="sdiv"></div><div class="srow"><i class="rd d"></i><div class="sl">行き先</div>${destSel("dest",VIEW.c.dest)}</div></div>
    <div class="pills" style="margin-top:8px">${(VIEW.c.vias||[]).length<3?`<button class="pill" data-a="viaAsk">＋ 経由地（同乗者）</button>`:""}<button class="pill ${VIEW.c.parking?"on":""}" data-a="parkAsk"><b>P</b> ${VIEW.c.parking?esc(VIEW.c.parking):"当日の駐車場"}</button></div></div>
-   <div class="sec"><h3>予約できる業者</h3>${cos.length?cos.map(x=>`<div class="card"><div class="row"><span class="dot" style="background:${x.co.color}"></span><span class="co">${esc(x.co.name)}</span><span class="meta" style="margin:0 0 0 auto">${esc(x.co.area)}</span></div>
+   <div class="sec"><h3>予約できる業者</h3>${cos.length?cos.map(x=>`<div class="card"><div class="row"><span class="dot" style="background:${x.co.color}"></span><span class="co">${esc(x.co.name)}</span>${isFav(x.co.id)?'<span class="tag fv">お気に入り</span>':""}<span class="meta" style="margin:0 0 0 auto">${esc(x.co.area)}</span></div>
      <div class="row" style="margin-top:6px"><div><div class="meta">行き先までの料金の目安</div><div class="big">約${yen(x.est)}</div></div><button class="btn s" style="margin-left:auto" data-a="resv" data-co="${x.co.id}">この業者に予約</button></div></div>`).join(""):`<div class="note">この場所を受け持つ業者がまだいません。</div>`}</div>
    <div class="sec"><h3>予約中</h3>${my.length?my.map(r=>`<div class="card"><div class="row"><b>${fmtDT(r.at)}</b><span class="tag ${r.status==="accepted"?"g":""}" style="margin-left:auto">${r.status==="accepted"?"引き受け済み":"業者が確認中"}</span></div>
      <div class="meta">${esc(coById(r.co).name)}　📍${esc(r.pick.name)} → 🏁${esc(r.dest.name)}</div><div class="meta">料金の目安：約${yen(r.est)}</div>
@@ -783,6 +806,7 @@ function custMe(me){
   const hq=S.notices.filter(n=>n.to==="customers").slice(0,5);
   if(!me.home)me.home={addr:"",area:"住吉"};if(!me.addrs)me.addrs=[];if(!me.car.handle)me.car.handle="右";
   return `<div class="drv" style="border-top:0"><span class="av big">${esc(me.name.slice(0,1))}</span><div class="om"><div class="on1">${esc(me.name)}</div><div class="on2">${esc(me.tel)}</div></div></div>
+   <div class="sec"><h3>お気に入りの代行</h3>${favs().length?favs().map(coById).filter(Boolean).map(co=>`<div class="card"><div class="row"><span class="dot" style="background:${co.color}"></span><span class="co">${esc(co.name)}</span><span class="meta" style="margin:0 6px 0 auto">${ic("star",11)}${coRating(co.id)}</span><button class="fav on" data-a="favT" data-co="${co.id}" aria-label="お気に入りから外す">${HEART(true)}</button></div></div>`).join("")+`<div class="meta">お気に入りは、呼ぶ画面と予約で上に表示されます。</div>`:`<div class="meta">まだありません。呼ぶ画面や、利用後の画面の ${HEART(false,12)} で追加できます。</div>`}</div>
    <div class="sec"><h3>住所</h3>${addrForm("cm",me)}</div>
    <div class="sec"><h3>あなたの車</h3>${carForm("cm",me.car)}</div>
    <button class="btn w big" data-a="saveMe">保存する</button>
@@ -816,7 +840,7 @@ function rqCard(r,withCarSel,co){
   const cars=S.cars.filter(x=>x.co===co.id&&x.active);const pct=Math.round(left/S.settings.responseSec*100);
   return `<div class="inc"><div class="row"><span class="tag a">${r.type==="resv"?"予約の依頼":"新しい依頼"}</span>${r.type==="now"?`<span class="incl" data-left="${r.id}">あと${left}秒</span>`:`<b style="margin-left:auto">${fmtDT(r.at)}</b>`}</div>
    ${r.type==="now"?`<div class="bar"><i data-bar="${r.id}" style="width:${pct}%"></i></div>`:""}
-   <div class="incn">${esc(cu.name)} 様</div>
+   <div class="incn">${esc(cu.name)} 様${(cu.fav||[]).includes(co.id)?' <span class="tag fv" style="font-size:11px;vertical-align:middle">お気に入り登録のお客様</span>':""}</div>
    ${route2(r.pick.name,placeLabel(r.dest),r.vias)}
    ${parkRow(r.parking)}<div class="incg"><div><span>お客様の車</span><b>${esc(cu.car.color)}の${esc(cu.car.model)}</b>${plate(cu.car.plate)}${handleTag(cu.car.handle)}</div><div><span>料金の目安</span><b class="yen">約${yen(r.est)}</b>${c?`<span>${esc(c.no)}号車を指名</span>`:""}</div></div>
    ${r.afterCurrent?`<div class="incw">この車が今の運行を終えてから迎えに向かいます</div>`:""}
@@ -1145,7 +1169,7 @@ const ACT={
  reg2:()=>{if(val("r-code")!=="1234"){toast("pc","コードがちがいます（練習は1234）");return}VIEW.c.reg=2;renderCust()},
  reg3:()=>{const R=VIEW.c.regData;readCar("cr",R.car);if(!R.car.plate||!R.car.model||!R.car.color){toast("pc","ナンバー・車種・色を入れてください");return}if(!R.car.handle){toast("pc","右ハンドルか左ハンドルかを選んでください");return}
    const u={id:uid("u"),name:R.name,tel:R.tel,home:{...R.home},addrs:R.addrs.map(a=>({...a})),car:{...R.car},created:now(),stopped:false};S.customers.push(u);S.me=u.id;VIEW.c.reg=0;VIEW.c.regData=regBlank();VIEW.c.tab="home";VIEW.c.dest="home";save();renderAll();toast("pc","登録しました")},
- regDemo:()=>{let u=S.customers.find(c=>c.id==="u0");if(!u){u={id:"u0",name:"長崎 太郎",tel:"090-1234-5678",car:{model:"フィット",color:"白",plate:"長崎 500 な 12-34"},created:now(),stopped:false};S.customers.push(u)}
+ regDemo:()=>{let u=S.customers.find(c=>c.id==="u0");if(!u){u={id:"u0",name:"長崎 太郎",tel:"090-1234-5678",car:{model:"フィット",color:"白",plate:"長崎 500 な 12-34"},created:now(),stopped:false};S.customers.push(u)}if(!u.fav)u.fav=["co1"];
    if(!u.home){u.home={addr:"長崎市住吉町1-2-3",area:"住吉"};u.addrs=[{addr:"西彼杵郡時津町浦郷1-1",area:"時津町役場あたり"},{addr:"長崎市大黒町1-1",area:"長崎駅"}];u.car.handle="右"}
    S.me=u.id;VIEW.c.tab="home";VIEW.c.dest="home";save();renderAll()},
  logout:()=>{S.me=null;VIEW.c.reg=0;save();renderAll()},
@@ -1163,6 +1187,9 @@ const ACT={
    <div class="btns"><button class="btn x w" data-a="cancel" data-r="${r.id}">取り消す</button><button class="btn g w" data-a="close">やめる</button></div>`)},
  cancel:e=>{modal("pc");const r=rqById(e.dataset.r);cancelRq(r.id);toast("pc","取り消しました");if(r.co===VIEW.d.co)toast("pd",`${custById(r.cust).name}様が取り消しました`)},
  star:e=>{VIEW.c.rate=+e.dataset.k;renderCust()},
+ favT:e=>{const me=myCust();if(!me)return;const f=favs(),k=e.dataset.co,i=f.indexOf(k);const cmt=document.getElementById("c-cmt");const keep=cmt?cmt.value:null;
+   if(i>=0)f.splice(i,1);else f.push(k);save();renderAll();const c2=document.getElementById("c-cmt");if(c2&&keep!=null)c2.value=keep;
+   toast("pc",i>=0?`${coById(k).name}をお気に入りから外しました`:`${coById(k).name}をお気に入りにしました`)},
  rate:e=>{if(!VIEW.c.rate){toast("pc","星をえらんでください");return}const r=rqById(e.dataset.r);r.rating={score:VIEW.c.rate,comment:val("c-cmt")};VIEW.c.rate=0;save();renderAll();toast("pc","評価を送りました。ありがとうございました")},
  rateSkip:e=>{rqById(e.dataset.r).rateSkip=true;save();renderAll()},
  resv:e=>{const at=new Date(val("c-at")).getTime(),st=S.settings;
