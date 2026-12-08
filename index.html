@@ -352,11 +352,11 @@ function seed(){
   const P=n=>({lat:PL(n).lat,lng:PL(n).lng});
   const off=(p,a,b)=>({lat:p.lat+a,lng:p.lng+b});
   const companies=[
-   {id:"co1",name:"でじま代行",color:"#e4572e",rep:"出島 一郎",addr:"長崎市大黒町",tel:"095-000-0001",license:"長崎県公安委員会 第00001号",insurance:"対人・対物無制限（〇〇損保）",area:"長崎市",fare:{base:2000,incl:3,perKm:300,night:500,wait:500},status:"approved",created:now()-86400000*40},
-   {id:"co2",name:"みなと代行",color:"#2e86de",rep:"港 二郎",addr:"長崎市元船町",tel:"095-000-0002",license:"長崎県公安委員会 第00002号",insurance:"対人・対物無制限（〇〇損保）",area:"長崎市",fare:{base:2200,incl:4,perKm:280,night:0,wait:500},status:"approved",created:now()-86400000*35},
-   {id:"co3",name:"ときつ代行",color:"#20a464",rep:"時津 三郎",addr:"西彼杵郡時津町",tel:"095-000-0003",license:"長崎県公安委員会 第00003号",insurance:"対人・対物無制限（〇〇損保）",area:"時津町・長与町・長崎市北部",fare:{base:1800,incl:2,perKm:320,night:300,wait:500},status:"approved",created:now()-86400000*30},
-   {id:"co4",name:"いさはや代行",color:"#8e44ad",rep:"諫早 四郎",addr:"諫早市栄町",tel:"0957-00-0004",license:"長崎県公安委員会 第00004号",insurance:"対人・対物無制限（〇〇損保）",area:"諫早市",fare:{base:2000,incl:3,perKm:300,night:500,wait:500},status:"approved",created:now()-86400000*20},
-   {id:"co5",name:"おおむら代行",color:"#c0392b",rep:"大村 五郎",addr:"大村市本町",tel:"0957-00-0005",license:"長崎県公安委員会 第00005号",insurance:"対人・対物無制限（〇〇損保）",area:"大村市",fare:{base:2100,incl:3,perKm:300,night:500,wait:500},status:"pending",created:now()-86400000*2}
+   {id:"co1",name:"つきあかり代行",color:"#e4572e",rep:"月野 一郎",addr:"長崎市大黒町",tel:"095-000-0001",license:"長崎県公安委員会 第00001号",insurance:"対人・対物無制限（〇〇損保）",area:"長崎市",fare:{base:2000,incl:3,perKm:300,night:500,wait:500},status:"approved",created:now()-86400000*40},
+   {id:"co2",name:"ほしぞら代行",color:"#2e86de",rep:"星野 二郎",addr:"長崎市元船町",tel:"095-000-0002",license:"長崎県公安委員会 第00002号",insurance:"対人・対物無制限（〇〇損保）",area:"長崎市",fare:{base:2200,incl:4,perKm:280,night:0,wait:500},status:"approved",created:now()-86400000*35},
+   {id:"co3",name:"さざなみ代行",color:"#20a464",rep:"波多 三郎",addr:"西彼杵郡時津町",tel:"095-000-0003",license:"長崎県公安委員会 第00003号",insurance:"対人・対物無制限（〇〇損保）",area:"時津町・長与町・長崎市北部",fare:{base:1800,incl:2,perKm:320,night:300,wait:500},status:"approved",created:now()-86400000*30},
+   {id:"co4",name:"ともしび代行",color:"#8e44ad",rep:"火野 四郎",addr:"諫早市栄町",tel:"0957-00-0004",license:"長崎県公安委員会 第00004号",insurance:"対人・対物無制限（〇〇損保）",area:"諫早市",fare:{base:2000,incl:3,perKm:300,night:500,wait:500},status:"approved",created:now()-86400000*20},
+   {id:"co5",name:"こもれび代行",color:"#c0392b",rep:"木村 五郎",addr:"大村市本町",tel:"0957-00-0005",license:"長崎県公安委員会 第00005号",insurance:"対人・対物無制限（〇〇損保）",area:"大村市",fare:{base:2100,incl:3,perKm:300,night:500,wait:500},status:"pending",created:now()-86400000*2}
   ];
   const car=(id,co,no,model,color,plate,pos,state)=>({id,co,no,model,color,plate,active:true,on:state!=="off",lat:pos.lat,lng:pos.lng,state:state||"free",job:null,queue:[],lastDone:0,atDest:false});
   const cars=[
@@ -396,7 +396,7 @@ function seed(){
   requests.forEach(q=>{const co=companies.find(c=>c.id===q.co);q.est=fare(co,hav(q.pick,q.dest)*1.3,q.at,DEF_SET)});
   return {v:1,settings:{...DEF_SET},companies,cars,drivers,customers,me:null,requests,notices:[{id:uid("n"),to:"companies",text:"テスト期間は2027年1月15日ごろ開始予定です（練習用のお知らせ）",at:now()-86400000}],custNotes:[],paid:{},ghostN:0};
 }
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){s.settings={...DEF_SET,...s.settings};return s}}catch(e){}return seed()}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){s.settings={...DEF_SET,...s.settings};const RN={"でじま代行":"つきあかり代行","出島 一郎":"月野 一郎","みなと代行":"ほしぞら代行","港 二郎":"星野 二郎","ときつ代行":"さざなみ代行","時津 三郎":"波多 三郎","いさはや代行":"ともしび代行","諫早 四郎":"火野 四郎","おおむら代行":"こもれび代行","大村 五郎":"木村 五郎"};(s.companies||[]).forEach(c=>{if(RN[c.name])c.name=RN[c.name];if(RN[c.rep])c.rep=RN[c.rep]});return s}}catch(e){}return seed()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 S=load();
 
@@ -1111,10 +1111,10 @@ function renderAbout(){
   <h3>ためし方（3分）</h3><ol>
   <li>左の「お客様の画面」で <b>練習用のお客様ですぐに始める</b> を押す</li>
   <li>迎えの場所（思案橋）と行き先を選ぶ → 近くの代行が「来られる順」に、距離と料金の目安つきで出ます</li>
-  <li><b>でじま代行</b>の車に「依頼する」→ 右の業者の画面（でじま代行）に依頼が届きます → 「受ける」</li>
+  <li><b>つきあかり代行</b>の車に「依頼する」→ 右の業者の画面（つきあかり代行）に依頼が届きます → 「受ける」</li>
   <li>地図で代行車が近づくのを見る → 到着 → 業者側で「運行を始める」→「完了」→ お客様が評価</li>
   <li>しばらくすると、オレンジの枠の<b>「まもなく空く代行」</b>が一覧に出ます（運行中で、目的地がお客様の近くの車）</li>
-  <li>上の「本部の管理画面」で、審査待ちの <b>おおむら代行</b> を承認、月額の請求、利用状況、仮の決まりを確認</li></ol>
+  <li>上の「本部の管理画面」で、審査待ちの <b>こもれび代行</b> を承認、月額の請求、利用状況、仮の決まりを確認</li></ol>
   <h3>練習用のしくみ（本番とちがう点）</h3><ul>
   <li>代行車は自動で動きます（時速30km×${S.settings.simSpeed}倍の速さ）。本番は、ドライバーのスマホの位置を使います</li>
   <li>右の業者の画面に出していない業者は、自動で依頼を受けて進みます</li>
@@ -1216,7 +1216,7 @@ const ACT={
  regAddCar:()=>{regRead();R().d.cars.push({model:"",color:"",plate:""});renderDrv()},
  regDelCar:e=>{regRead();R().d.cars.splice(+e.dataset.k,1);renderDrv()},
  regAgain:()=>{VIEW.d.reg=regInit();renderDrv()},
- regSample:()=>{const d=R().d;Object.assign(d,{name:"ながさき星空代行",kana:"ナガサキホシゾラダイコウ",rep:"星野 光",addr:"長崎市銅座町1-1",tel:"095-000-0099",mail:"info@example.jp",staff:"配車担当 星野",license:"長崎県公安委員会 第00099号",licenseDate:"2020-04-01",insCo:"〇〇損害保険",insDetail:"対人・対物無制限",docs:{license:{name:"認定証.jpg"},ins:{name:"保険証券.jpg"}},areas:["長崎市","時津町","長与町"],cars:[{model:"プリウス",color:"白",plate:"長崎 500 ほ 99-01"},{model:"アクア",color:"黒",plate:"長崎 500 ほ 99-02"},{model:"ノート",color:"青",plate:"長崎 500 ほ 99-03"}]});renderDrv();toast("pd","入力例を入れました（全ページ）")},
+ regSample:()=>{const d=R().d;Object.assign(d,{name:"ながさき夜風代行",kana:"ナガサキヨカゼダイコウ",rep:"風間 光",addr:"長崎市銅座町1-1",tel:"095-000-0099",mail:"info@example.jp",staff:"配車担当 風間",license:"長崎県公安委員会 第00099号",licenseDate:"2020-04-01",insCo:"〇〇損害保険",insDetail:"対人・対物無制限",docs:{license:{name:"認定証.jpg"},ins:{name:"保険証券.jpg"}},areas:["長崎市","時津町","長与町"],cars:[{model:"プリウス",color:"白",plate:"長崎 500 ほ 99-01"},{model:"アクア",color:"黒",plate:"長崎 500 ほ 99-02"},{model:"ノート",color:"青",plate:"長崎 500 ほ 99-03"}]});renderDrv();toast("pd","入力例を入れました（全ページ）")},
  hqtab:e=>{VIEW.hq.tab=e.dataset.k;renderHQ()},
  hqApprove:e=>{const co=coById(e.dataset.co);co.status="approved";S.cars.filter(c=>c.co===co.id&&c.state==="off").forEach(c=>{c.on=true;c.state="free"});save();renderAll();renderHQ()},
  hqStop:e=>{const co=coById(e.dataset.co);co.status="stopped";S.cars.filter(c=>c.co===co.id&&c.state==="free").forEach(c=>{c.on=false;c.state="off"});save();renderAll();renderHQ()},
@@ -1245,7 +1245,7 @@ document.addEventListener("change",ev=>{
 document.addEventListener("click",ev=>{if(ev.target.classList&&ev.target.classList.contains("modal"))ev.target.classList.remove("on")});
 
 /* ===== 開始 ===== */
-/* 練習：始めた直後から「まもなく空く代行」が見えるよう、みなと代行1号車を運行中にしておく */
+/* 練習：始めた直後から「まもなく空く代行」が見えるよう、ほしぞら代行1号車を運行中にしておく */
 (function startScene(){
   const c=carById("c21");if(c&&c.state==="free"&&!c.job&&!S.requests.some(r=>r.ghost&&r.car==="c21"&&r.status==="driving")){
     const de=PL("浜町アーケード"),t=now();
