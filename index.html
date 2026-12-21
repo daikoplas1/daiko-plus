@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#0d1633">
@@ -327,7 +326,8 @@ function logo(kind){
 }
 
 /* ===== 基本データ ===== */
-const KEY="daiko-plus-v1";
+const LIVE=(()=>{const q=new URLSearchParams(location.search).get("live");return q?(q==="1"?"nagasaki1":q.replace(/[^a-z0-9]/gi,"").slice(0,24)||"nagasaki1"):null})();
+const KEY=LIVE?"daiko-plus-live-"+LIVE:"daiko-plus-v1";
 const PLACES=[
  {n:"思案橋（銅座）",c:"長崎市",lat:32.7438,lng:129.8790},
  {n:"浜町アーケード",c:"長崎市",lat:32.7448,lng:129.8812},
@@ -360,7 +360,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const yen=n=>Math.round(n).toLocaleString("ja-JP")+"円";
 const km=n=>n<1?(Math.round(n*10)/10||0.1)+"km":(Math.round(n*10)/10)+"km";
 function hav(a,b){const R=6371,t=Math.PI/180,dl=(b.lat-a.lat)*t,dn=(b.lng-a.lng)*t;const x=Math.sin(dl/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-const road=(a,b)=>hav(a,b)*S.settings.roadFactor;
+let road=(a,b)=>hav(a,b)*S.settings.roadFactor;
 const fmtDT=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
 const ym=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 const ymd=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -414,8 +414,8 @@ function seed(){
   requests.forEach(q=>{const co=companies.find(c=>c.id===q.co);q.est=fare(co,hav(q.pick,q.dest)*1.3,q.at,DEF_SET)});
   return {v:1,settings:{...DEF_SET},companies,cars,drivers,customers,me:null,requests,notices:[{id:uid("n"),to:"companies",text:"テスト期間は2027年1月15日ごろ開始予定です（練習用のお知らせ）",at:now()-86400000}],custNotes:[],paid:{},ghostN:0};
 }
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){s.settings={...DEF_SET,...s.settings};const RN={"でじま代行":"つきあかり代行","出島 一郎":"月野 一郎","みなと代行":"ほしぞら代行","港 二郎":"星野 二郎","ときつ代行":"さざなみ代行","時津 三郎":"波多 三郎","いさはや代行":"ともしび代行","諫早 四郎":"火野 四郎","おおむら代行":"こもれび代行","大村 五郎":"木村 五郎"};(s.companies||[]).forEach(c=>{if(RN[c.name])c.name=RN[c.name];if(RN[c.rep])c.rep=RN[c.rep]});return s}}catch(e){}return seed()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){s.settings={...DEF_SET,...s.settings};const RN={"でじま代行":"つきあかり代行","出島 一郎":"月野 一郎","みなと代行":"ほしぞら代行","港 二郎":"星野 二郎","ときつ代行":"さざなみ代行","時津 三郎":"波多 三郎","いさはや代行":"ともしび代行","諫早 四郎":"火野 四郎","おおむら代行":"こもれび代行","大村 五郎":"木村 五郎"};(s.companies||[]).forEach(c=>{if(RN[c.name])c.name=RN[c.name];if(RN[c.rep])c.rep=RN[c.rep]});return s}}catch(e){}return LIVE?liveSeed():seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(LIVE&&typeof liveSync==="function")liveSync()}
 S=load();
 
 /* ===== 計算 ===== */
@@ -507,14 +507,14 @@ function cancelRq(rid){
 function advance(rid){
   const r=rqById(rid);if(!r)return;const c=carById(r.car);
   if(r.status==="accepted"&&r.type==="resv"){if(c.state!=="free"&&c.state!=="off"){c.queue.push(r.id);r.afterCurrent=true}else startPickup(r,c)}
-  else if(r.status==="toPickup"){c.lat=r.pick.lat;c.lng=r.pick.lng;arrive(r,c)}
+  else if(r.status==="toPickup"){if(!LIVE){c.lat=r.pick.lat;c.lng=r.pick.lng}arrive(r,c)}
   else if(r.status==="arrived"){r.status="driving";r.times.driving=now();c.state="driving";c.atDest=false;notifyCust(r.cust,"運行を始めました。お気をつけてお帰りください")}
   else if(r.status==="driving"){finish(r,c)}
   save();renderAll();
 }
 function arrive(r,c){r.status="arrived";r.times.arrived=now();r.waitMin=Math.max(1,Math.round((now()-(r.times.accepted||r.times.sent))*S.settings.simSpeed/60000));c.state="arrived";notifyCust(r.cust,"代行が到着しました。ドライバーと合流してください")}
 function finish(r,c){
-  r.status="done";r.times.done=now();c.lat=r.dest.lat;c.lng=r.dest.lng;c.job=null;c.atDest=false;c.lastDone=now();
+  r.status="done";r.times.done=now();if(!LIVE){c.lat=r.dest.lat;c.lng=r.dest.lng}c.job=null;c.atDest=false;c.lastDone=now();
   if(r.cust!=="ghost")notifyCust(r.cust,"到着しました。ご利用ありがとうございました。評価をお願いします");
   const nx=c.queue.shift();
   if(nx){const n=rqById(nx);if(n&&n.status==="accepted"){startPickup(n,c);notifyCust(n.cust,`${coById(c.co).name}が迎えに向かっています`)}else c.state=c.on?"free":"off"}
@@ -528,6 +528,7 @@ function tick(){
   const st=S.settings,step=30/3600*st.simSpeed*dt; // km
   let changed=false;
   S.cars.forEach(c=>{
+    if(LIVE)return;
     const j=c.job&&rqById(c.job);if(!j)return;
     let tgt=null;if(c.state==="toPickup")tgt=j.pick;else if(c.state==="driving")tgt=j.dest;if(!tgt)return;
     const key=j.id+c.state;
@@ -549,6 +550,7 @@ function tick(){
   });
   /* 画面に出していない業者は自動で動く（練習用） */
   S.requests.forEach(r=>{
+    if(LIVE)return;
     const auto=r.ghost||r.co!==VIEW.d.co||st.autoViewed||!coUsable(coById(VIEW.d.co));
     if(!auto)return;const c=r.car&&carById(r.car);
     const last=Math.max(...Object.values(r.times));
@@ -766,7 +768,7 @@ function custReg(){
   return `${prog}<div class="ptitle">あなたの車</div><div class="meta">ドライバーがお客様の車を見つけるために使います。</div>${carsForm("cr",R)}
    <div class="btns"><button class="btn g" style="flex:1" data-a="regBackC">戻る</button><button class="btn big" style="flex:2" data-a="reg3">登録して始める</button></div>`;
 }
-function placeSel(id,val,withMap){return `<select data-ch="${id}">${withMap&&VIEW.c.custom?`<option value="__map" ${val==="__map"?"selected":""}>地図で選んだ場所</option>`:""}${PLACES.map(p=>`<option ${p.n===val?"selected":""}>${esc(p.n)}</option>`).join("")}</select>`}
+function placeSel(id,val,withMap){return `<select data-ch="${id}">${withMap&&VIEW.c.custom?`<option value="__map" ${val==="__map"?"selected":""}>${esc(VIEW.c.custom.name||"地図で選んだ場所")}</option>`:""}${PLACES.map(p=>`<option ${p.n===val?"selected":""}>${esc(p.n)}</option>`).join("")}</select>`}
 function destSel(id,val,extra){const me=myCust();const mine=[];if(me&&me.home)mine.push(["home","自宅"]);(me&&me.addrs||[]).forEach((a,i)=>mine.push(["a"+i,a.addr||"登録した住所"]));
   return `<select ${extra||""} ${id?`data-ch="${id}"`:""}>${mine.length?`<optgroup label="登録した住所">${mine.map(([k,n])=>`<option value="${k}" ${k===val?"selected":""}>${esc(n)}</option>`).join("")}</optgroup>`:""}<optgroup label="そのほかの場所">${PLACES.map(p=>`<option ${p.n===val?"selected":""}>${esc(p.n)}</option>`).join("")}</optgroup></select>`}
 function carRow(){const me=myCust();if(!me||me.cars.length<2)return "";return `<div class="sdiv"></div><div class="srow"><i class="rd c">${ic("car",12)}</i><div class="sl">車</div><select data-ch="ccar">${me.cars.map((c,i)=>`<option value="${i}" ${i===me.ci?"selected":""}>${esc(carLabel(c))}（${esc(c.plate)}）</option>`).join("")}</select></div>`}
@@ -1353,6 +1355,146 @@ document.addEventListener("change",ev=>{
   ev.target.blur();renderAll();
 });
 document.addEventListener("click",ev=>{if(ev.target.classList&&ev.target.classList.contains("modal"))ev.target.classList.remove("on")});
+
+/* ===== 2台モード（業者用URL・お客様用URLを連動。本物のGPS） =====
+   ?live=1&role=co … 業者（ドライバー）用　／　?live=1&role=cu … お客様用
+   2台のやりとり：公開の練習用サーバー（MQTT・無料・登録不要）。テスト用の架空データだけを使う */
+function liveSeed(){const s=seed();s.companies=[];s.cars=[];s.drivers=[];s.customers=[];s.requests=[];s.notices=[];s.settings={...s.settings,ghost:false,responseSec:180,nearKm:60};s.liveCreated=now();return s}
+const LV={cli:null,ready:false,sent:{},role:"",watch:null,pos:null,myco:"",rtimer:null,kinds:{}};
+if(LIVE){
+  const q=new URLSearchParams(location.search);
+  LV.role=q.get("role")==="co"?"co":q.get("role")==="cu"?"cu":(localStorage.getItem(KEY+"-role")||"");
+  if(LV.role)localStorage.setItem(KEY+"-role",LV.role);
+  LV.myco=localStorage.getItem(KEY+"-myco")||"";
+  S.settings.ghost=false;S.settings.autoViewed=false;if(S.settings.responseSec<180)S.settings.responseSec=180;if(S.settings.nearKm<60)S.settings.nearKm=60;
+  if(!S.liveCreated)S.liveCreated=now();
+  S.requests=S.requests.filter(r=>!r.ghost);
+  if(!coById(VIEW.d.co))VIEW.d.co=(LV.myco&&coById(LV.myco))?LV.myco:"__new";
+  VIEW.c.pick="__map";VIEW.c.custom={name:"現在地（GPS取得中）",lat:32.7438,lng:129.8790,gps:true};
+}
+const LV_KINDS=["companies","cars","drivers","customers","requests"];
+const LV_SKIP=new Set(["path","pathFor","_rt","_u"]);
+const lvJSON=o=>JSON.stringify(o,(k,v)=>LV_SKIP.has(k)?undefined:v);
+const lvBase=()=>"daikoplus-live/"+LIVE+"/";
+function liveSync(){
+  if(!LIVE||!LV.ready||!LV.cli||!LV.cli.connected)return;
+  LV_KINDS.forEach(kind=>(S[kind]||[]).forEach(o=>{
+    if(o.ghost||o.past||!o.id)return;const k=kind+"/"+o.id;const j=lvJSON(o);
+    if(LV.sent[k]===j)return;LV.sent[k]=j;o._u=now();
+    LV.cli.publish(lvBase()+k,JSON.stringify({...JSON.parse(j),_u:o._u}),{retain:true,qos:1});
+  }));
+}
+const LV_MSG={accepted:co=>`${co}が引き受けました`,toPickup:co=>`${co}が迎えに向かっています`,arrived:()=>"代行が到着しました。ドライバーと合流してください",driving:()=>"運行を始めました",done:()=>"行き先に着きました。ご利用ありがとうございました",declined:()=>"選んだ代行は受けられませんでした。ほかの代行を選んでください",expired:()=>"業者から返事がありませんでした"};
+function buzz(){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function lvReceive(topic,buf){
+  const rest=topic.slice(lvBase().length);const tx=buf.toString();
+  if(rest==="ctl/reset"){if(!tx)return;try{const m=JSON.parse(tx);if(m.at>(S.liveCreated||0)){lvWipe();location.reload()}}catch(e){}return}
+  if(!tx)return;const [kind,id]=rest.split("/");if(!LV_KINDS.includes(kind)||!id)return;
+  let o;try{o=JSON.parse(tx)}catch(e){return}
+  const arr=S[kind];const i=arr.findIndex(x=>x.id===id);const old=i>=0?arr[i]:null;
+  if(old&&(old._u||0)>=(o._u||0))return;
+  if(kind==="cars"&&old){o.path=old.path;o.pathFor=old.pathFor;o._rt=old._rt;
+    if(lvMyCar()&&lvMyCar().id===id&&(old.gpsAt||0)>(o.gpsAt||0)){o.lat=old.lat;o.lng=old.lng;o.gpsAt=old.gpsAt;o.acc=old.acc;o.hd=old.hd}}
+  if(i>=0)arr[i]=o;else arr.push(o);
+  LV.sent[kind+"/"+id]=lvJSON(o);
+  if(kind==="requests"){
+    if(o.cust===S.me&&LV.role!=="co"&&(!old||old.status!==o.status)&&LV_MSG[o.status]&&old){toast("pc",LV_MSG[o.status]((coById(o.co)||{}).name||"業者"));buzz()}
+    if(o.co===VIEW.d.co&&LV.role!=="cu"&&o.status==="sent"&&!old){toast("pd",o.type==="resv"?"予約の依頼が届きました":"🔔 新しい依頼が届きました");buzz()}
+    if(o.co===VIEW.d.co&&old&&old.status!==o.status&&o.status==="cancelled"){toast("pd","お客様が依頼を取り消しました");buzz()}
+  }
+  LV.kinds[kind]=1;clearTimeout(LV.rtimer);LV.rtimer=setTimeout(lvRender,250);
+}
+function lvRender(){
+  const k=LV.kinds;LV.kinds={};
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(LV.role==="co"&&LV.myco&&VIEW.d.co==="__new"&&coUsable(coById(LV.myco))){VIEW.d.co=LV.myco;VIEW.d.tab="req";toast("pd","本部の承認が終わりました。受付を始められます")}
+  if(LV.role==="cu"&&S.me&&!S.customers.some(c=>c.id===S.me)){}
+  const onlyCars=Object.keys(k).every(x=>x==="cars");
+  if(onlyCars||busy()){updateMarkers();softRender();lvDrvDist();return}
+  if(S.me)renderCust();
+  if(VIEW.d.co!=="__new"&&VIEW.d.tab!=="info")renderDrv();
+  {const n=S.requests.filter(r=>r.co===VIEW.d.co&&r.status==="sent").length;const b=document.getElementById("m-bdg");if(b)b.textContent=n||""}
+  if(document.getElementById("v-hq").classList.contains("on"))renderHQ();
+  updateMarkers();lvDrvDist();
+}
+function lvWipe(){localStorage.removeItem(KEY);localStorage.removeItem(KEY+"-myco")}
+function lvResetAll(){
+  if(!confirm("2台モードのテストデータを、2台ともすべて消して最初からにしますか？"))return;
+  if(LV.cli&&LV.cli.connected){Object.keys(LV.sent).forEach(k=>LV.cli.publish(lvBase()+k,"",{retain:true,qos:1}));LV.cli.publish(lvBase()+"ctl/reset",JSON.stringify({at:now()}),{retain:true,qos:1})}
+  setTimeout(()=>{lvWipe();location.reload()},1200);
+}
+function lvConnect(){
+  const urls=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];let bi=0;
+  const go=()=>{const cli=mqtt.connect(urls[bi%urls.length],{clientId:"dpl_"+Math.random().toString(36).slice(2,10),clean:true,connectTimeout:8000,reconnectPeriod:3000});LV.cli=cli;let ok=false;
+    cli.on("connect",()=>{ok=true;lvNet(true);cli.subscribe(lvBase()+"#",{qos:1});if(!LV.ready)setTimeout(()=>{LV.ready=true;liveSync();lvRender()},2500);else liveSync()});
+    cli.on("close",()=>{lvNet(false);if(!ok){cli.end(true);bi++;setTimeout(go,500)}});
+    cli.on("message",lvReceive)};
+  go();
+}
+function lvNet(on){const el=document.getElementById("lv-net");if(el){el.className=on?"on":"ng";el.lastChild.textContent=on?" 接続OK":" 接続中…"}}
+/* --- 自分の車（業者用URL） --- */
+function lvMyCar(){if(LV.role!=="co")return null;const coId=VIEW.d.co!=="__new"?VIEW.d.co:LV.myco;const cars=S.cars.filter(c=>c.co===coId&&c.active);if(!cars.length)return null;return (VIEW.d.mode==="driver"&&cars.find(c=>c.id===VIEW.d.car))||cars.find(c=>c.job)||cars[0]}
+/* --- GPS --- */
+let lvLastMk=0;
+function lvGPS(){
+  if(LV.watch!=null||!navigator.geolocation)return;
+  LV.watch=navigator.geolocation.watchPosition(p=>{
+    const P={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),hd:p.coords.heading,t:now()};const prev=LV.pos;LV.pos=P;lvInfo();
+    if(LV.role==="co"){const c=lvMyCar();if(c){if(P.hd!=null&&!isNaN(P.hd))c.hd=P.hd;else if(prev&&hav(prev,P)>0.01)c.hd=Math.atan2((P.lng-prev.lng)*Math.cos(P.lat*Math.PI/180),P.lat-prev.lat)*180/Math.PI;c.lat=P.lat;c.lng=P.lng;c.acc=P.acc;c.gpsAt=P.t}}
+    else if(LV.role==="cu"){if(!VIEW.c.custom||VIEW.c.custom.gps){VIEW.c.custom={name:`現在地（誤差 約${P.acc}m）`,lat:P.lat,lng:P.lng,gps:true};if(!prev){VIEW.c.pick="__map";if(S.me)renderCust()}else{const o=document.querySelector('select[data-ch="pick"] option[value="__map"]');if(o)o.textContent=VIEW.c.custom.name}}}
+    if(now()-lvLastMk>2000){lvLastMk=now();updateMarkers();softRender();lvDrvDist()}
+  },e=>{const el=document.getElementById("lv-gps");if(el)el.innerHTML='<b style="color:#ffb4ab">位置情報が取れません</b>（設定で位置情報を「許可」にしてください）'},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+  try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>LV.wake=w).catch(()=>{})}catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(LIVE&&document.visibilityState==="visible"&&LV.wake)try{navigator.wakeLock.request("screen").then(w=>LV.wake=w)}catch(e){}});
+function lvInfo(){const el=document.getElementById("lv-gps");if(!el)return;const P=LV.pos;el.textContent=P?`GPS 誤差 約${P.acc}m`:"GPS 取得中…"}
+/* --- 本物の道のり（OSRM・練習用。本番は Google Maps） --- */
+const LV_RD={};let lvRdBusy=0;
+if(LIVE){road=(a,b)=>{
+  const k=[a.lat,a.lng,b.lat,b.lng].map(v=>(+v).toFixed(3)).join(",");const v=LV_RD[k];if(v&&v.km!=null)return v.km;
+  if(!v&&lvRdBusy<2){LV_RD[k]={};lvRdBusy++;fetch(`https://router.project-osrm.org/route/v1/driving/${(+a.lng).toFixed(5)},${(+a.lat).toFixed(5)};${(+b.lng).toFixed(5)},${(+b.lat).toFixed(5)}?overview=false`).then(r=>r.json()).then(j=>{if(j.routes&&j.routes[0])LV_RD[k].km=j.routes[0].distance/1000;else delete LV_RD[k]}).catch(()=>{delete LV_RD[k]}).finally(()=>{lvRdBusy--;setTimeout(()=>{softRender();lvDrvDist()},50)})}
+  return hav(a,b)*S.settings.roadFactor}}
+/* 代行車から目的地までの道順の線（8秒ごとに引き直す） */
+function lvRoutes(){
+  S.cars.forEach(c=>{const j=c.job&&rqById(c.job);if(!j)return;const tgt=c.state==="toPickup"?j.pick:c.state==="driving"?j.dest:null;if(!tgt){c.path=null;return}
+    if(now()-(c._rt||0)<8000)return;c._rt=now();const pts=c.state==="driving"?[c,...(j.vias||[]),tgt]:[c,tgt];
+    fetch(`https://router.project-osrm.org/route/v1/driving/${pts.map(q=>(+q.lng).toFixed(5)+","+(+q.lat).toFixed(5)).join(";")}?overview=full&geometries=geojson`).then(r=>r.json()).then(x=>{const co=x.routes&&x.routes[0]&&x.routes[0].geometry.coordinates.map(p=>[p[1],p[0]]);if(co){c.path=co.slice(1);updateMarkers()}}).catch(()=>{})});
+}
+/* 業者の画面に「お客様まで／行き先まで」の距離を出す */
+function lvDrvDist(){
+  if(!LIVE)return;const box=document.getElementById("lv-dd");const c=lvMyCar();const j=c&&c.job&&rqById(c.job);
+  const tgt=j&&(c.state==="toPickup"?j.pick:c.state==="driving"?j.dest:null);
+  if(!box)return;if(!tgt||LV.role!=="co"){box.style.display="none";return}
+  box.style.display="block";box.innerHTML=`<span>${c.state==="toPickup"?"お客様まで":"行き先まで"}</span><b>道のり ${km(road(c,tgt))}</b><span>まっすぐ ${km(hav(c,tgt))}</span>`;
+}
+function lvBar(){
+  const nm=LV.role==="co"?"業者用":"お客様用";
+  const bar=document.createElement("div");bar.id="lv-bar";
+  bar.innerHTML=`<b>2台モード</b><span class="lvr ${LV.role}">${LV.role?nm:"役割未選択"}</span><span id="lv-net"><i></i> 接続中…</span><span id="lv-gps">GPS 取得中…</span><button onclick="lvResetAll()">データを消す</button>`;
+  document.querySelector("header.top").after(bar);
+  const dd=document.createElement("div");dd.id="lv-dd";document.getElementById("pd").querySelector(".ph-body").appendChild(dd);
+  const pr=document.querySelector("header.top .practice");if(pr)pr.textContent="2台モード（実地テスト）";
+  const st=document.createElement("style");st.textContent=`#lv-bar{background:#13204a;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:7px 14px;font-size:12.5px;position:sticky;top:0;z-index:999}
+  #lv-bar .lvr{background:#f2b705;color:#0d1633;border-radius:20px;padding:1px 9px;font-weight:700}#lv-bar .lvr.cu{background:#33a3dc;color:#fff}
+  #lv-net i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#999}#lv-net.on i{background:#3ddc84}#lv-net.ng i{background:#ff6b5e}
+  #lv-bar button{margin-left:auto;background:transparent;border:1px solid #4a5a88;color:#cfd6e6;border-radius:8px;padding:3px 8px;font-size:11.5px}
+  #lv-dd{display:none;position:absolute;left:10px;top:10px;z-index:600;background:#0d1633;color:#fff;border-radius:12px;padding:8px 12px;box-shadow:0 4px 14px rgba(0,0,0,.3);font-size:12px}
+  #lv-dd b{display:block;font-size:20px;color:#f2b705}#lv-dd span{display:block;color:#cfd6e6}
+  body.lv-co .mview[data-ph="pc"],body.lv-cu .mview[data-ph="pd"]{display:none}
+  @media(min-width:821px){body.lv-co .pwrap:has(#pc),body.lv-cu .pwrap:has(#pd){display:none}}`;
+  document.head.appendChild(st);
+  if(LV.role)document.body.classList.add("lv-"+LV.role);
+}
+if(LIVE){
+  const _rs=regSubmit;regSubmit=function(){_rs();const id=R().coId;if(id){LV.myco=id;localStorage.setItem(KEY+"-myco",id)}};
+  const _ct=ACT.ctab;
+  document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset&&t.dataset.ch==="pick"&&t.value==="__map"&&LV.pos&&LV.role==="cu"){VIEW.c.custom={name:`現在地（誤差 約${LV.pos.acc}m）`,lat:LV.pos.lat,lng:LV.pos.lng,gps:true}}},true);
+  lvBar();
+  setInterval(()=>{lvRoutes();lvDrvDist()},2000);
+  const sc=document.createElement("script");sc.src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";sc.onload=lvConnect;sc.onerror=()=>{const el=document.getElementById("lv-net");if(el)el.lastChild.textContent=" 通信の部品を読み込めません"};document.head.appendChild(sc);
+  if(LV.role)lvGPS();
+  setTimeout(()=>{if(innerWidth<=820&&LV.role){const b=document.querySelector(`nav.tabs button[data-ph="${LV.role==="co"?"pd":"pc"}"]`);if(b)b.click()}},300);
+}
 
 /* ===== 開始 ===== */
 /* 練習：始めた直後から「まもなく空く代行」が見えるよう、ほしぞら代行1号車を運行中にしておく */
