@@ -66,7 +66,7 @@ a.btn{text-align:center;text-decoration:none}
 </head>
 <body class="full">
 <header><span class="t">DAIKO<b>+</b></span><span class="tag">実走テスト</span><span id="net"><i></i><span id="netT">接続中</span></span></header>
-<div id="map"></div>
+<div id="map"></div><button id="fitBtn" onclick="refit()" style="display:none;position:fixed;right:12px;top:calc(64px + env(safe-area-inset-top));z-index:600;background:#fff;border:0;border-radius:20px;padding:8px 12px;font-weight:700;color:#0d1633;box-shadow:0 2px 8px rgba(0,0,0,.25)">⤢ 全体を見る</button>
 <div class="sheet" id="sheet"></div>
 
 <script>
@@ -106,11 +106,12 @@ let onConnect=null;
 
 /* ---------- 地図 ---------- */
 let map=null;const mk={};let routeLine=null,straightLine=null;
-function showMap(on){$('map').classList.toggle('on',on);document.body.classList.toggle('full',!on);if(on){if(!map){map=L.map('map',{zoomControl:false,attributionControl:true}).setView([32.75,129.87],13);L.tileLayer('https://tile.openstreetmap.jp/styles/osm-bright-ja/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);}setTimeout(()=>map.invalidateSize(),60);}}
+function showMap(on){$('map').classList.toggle('on',on);$('fitBtn').style.display=on?'block':'none';document.body.classList.toggle('full',!on);if(on){if(!map){map=L.map('map',{zoomControl:false,attributionControl:true}).setView([32.75,129.87],13);L.tileLayer('https://tile.openstreetmap.jp/styles/osm-bright-ja/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);}setTimeout(()=>map.invalidateSize(),60);}}
 function icon(cls,html=''){return L.divIcon({className:'',html:`<div class="${cls}">${html}</div>`,iconSize:[34,34],iconAnchor:[17,17]});}
 function setMk(key,pos,cls,html,pop){if(!pos){if(mk[key]){map.removeLayer(mk[key]);delete mk[key];}return;}if(!mk[key]){mk[key]=L.marker([pos.lat,pos.lng],{icon:icon(cls,html)}).addTo(map);if(pop)mk[key].bindPopup(pop);}else mk[key].setLatLng([pos.lat,pos.lng]);}
 function clearMk(){Object.keys(mk).forEach(k=>setMk(k,null));if(routeLine){map.removeLayer(routeLine);routeLine=null;}if(straightLine){map.removeLayer(straightLine);straightLine=null;}}
-let fitted='';function fit(pts,key){if(!map)return;const p=pts.filter(Boolean);if(!p.length)return;if(fitted===key)return;fitted=key;if(p.length===1)map.setView([p[0].lat,p[0].lng],16);else map.fitBounds(L.latLngBounds(p.map(q=>[q.lat,q.lng])),{padding:[50,50],maxZoom:17});}
+let fitted='';function fit(pts,key){if(!map)return;const p=pts.filter(Boolean);if(!p.length)return;if(fitted===key)return;fitted=key;lastFit=p;setTimeout(()=>{map.invalidateSize();if(p.length===1)map.setView([p[0].lat,p[0].lng],16);else map.fitBounds(L.latLngBounds(p.map(q=>[q.lat,q.lng])),{padding:[50,50],maxZoom:17});},0);}
+let lastFit=null;function refit(){fitted='';if(lastFit)fit(lastFit,'manual'+Date.now());}
 /* 道のり（OSRM・練習用。本番はGoogle Maps） */
 const rcache={};let lastRouteAt=0;
 async function road(a,b){const key=[a.lat.toFixed(4),a.lng.toFixed(4),b.lat.toFixed(4),b.lng.toFixed(4)].join(',');if(rcache[key])return rcache[key];
