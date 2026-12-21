@@ -550,6 +550,7 @@ const INFO={
  "株式会社長崎運転代行センター":{fare:"2kmまで1,000円、以降1kmごとに250円",other:"日曜・祝日は300円増し",src:"http://www.nagasaki-daikou.co.jp/price.html"},
  "ピース運転代行":{hours:"平日 20時〜深夜2時／週末 20時〜朝4時",fare:"3kmまで1,200円、以降500mごとに100円",other:"ポイントカードで10%引き",src:"https://www.peace-driving.com/info.php"},
  "タイムリー":{hours:"日 19:00〜翌1:00／月〜木 20:00〜翌2:00／金・土 20:00〜翌3:00",pay:"現金・PayPay",other:"待ち時間は到着後5分まで無料、その後1分ごとに100円",src:"https://nagasaki-daikou-timely.com/"},
+ "オレンジ運転代行":{hours:"平日 20:00〜翌3:00／金・土・祝前 20:00〜翌4:00／祝日 20:00〜",fare:"初乗り1,500円、以降1kmごとに200円",by:"DAIKO+で確認した情報"},
  "アンクル運転代行":{hours:"月〜土 18:00〜翌3:00／日・祝 18:00〜翌1:00（12/31・1/1休み）",fare:"6kmまで2,500円、9kmまで2,900円、以降1kmごとに300円",pay:"現金（一部の車でカード・QR決済）",other:"高速道路を使うと別料金",src:"http://www.uncle-daiko.com/"}
 };
 /* ===== 計算 ===== */
@@ -590,7 +591,7 @@ function infoLis(c){
   return (i.hours?`<li>🕗<span>${i.hours}</span></li>`:'<li>🕗<span class="mute">営業時間：未確認</span></li>')+
     (i.fare?`<li>💴<span>${i.fare}</span></li>`:'<li>💴<span class="mute">料金：未確認</span></li>')+
     (i.pay?`<li>💳<span>${i.pay}</span></li>`:'')+
-    `<li class="srcl">公式サイトの情報（12/21確認）</li>`;
+    `<li class="srcl">${i.by||"公式サイトの情報"}（12/21確認）</li>`;
 }
 function card(c){
   return `<article class="card">
@@ -644,7 +645,7 @@ function openM(id){
   const same=CO.filter(x=>x.no===c.no&&x.id!==c.id);
   const rows=[["事業所名",esc(c.name)],["営業所",esc(c.addr)],["電話番号",c.rest?c.tel+"（休業中）":c.tel],["認定",`長崎県公安委員会 第${c.no}号<br><small>認定日：${dateText(c.date)}</small>`],
     ...(same.length?[["同じ会社の営業所",same.map(x=>esc(x.name)+"（"+esc(x.addr)+"）").join("<br>")]]:[]),
-    ...(INFO[c.name]?(i=>[["料金",i.fare||"未確認"],["営業時間",i.hours||"未確認"],["支払い方法",i.pay||"未確認"],...(i.other?[["その他",i.other]]:[]),["情報の出どころ",`<a href="${i.src}" target="_blank" rel="noopener nofollow">会社の公式サイト</a>（12/21確認）`]])(INFO[c.name]):[["料金","まだ登録がありません"],["営業時間","まだ登録がありません"],["支払い方法","まだ登録がありません"]])];
+    ...(INFO[c.name]?(i=>[["料金",i.fare||"未確認"],["営業時間",i.hours||"未確認"],["支払い方法",i.pay||"未確認"],...(i.other?[["その他",i.other]]:[]),["情報の出どころ",i.src?`<a href="${i.src}" target="_blank" rel="noopener nofollow">会社の公式サイト</a>（12/21確認）`:(i.by||"")+"（12/21確認）"]])(INFO[c.name]):[["料金","まだ登録がありません"],["営業時間","まだ登録がありません"],["支払い方法","まだ登録がありません"]])];
   $("mbox").innerHTML=`<div class="m-top"><div><span class="pill ${c.rest?"closed":"ok"}"><i></i>${c.rest?"休業中":"公安委員会 認定"}</span><h3>${esc(c.name)}</h3></div><button class="x" onclick="closeM()" aria-label="閉じる">✕</button></div>
    <div style="padding:0 18px 16px">
      <table>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table>
