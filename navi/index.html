@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAIKO+ナビ 長崎｜長崎県の運転代行を探す（サンプル）</title>
+<meta name="description" content="長崎県の運転代行を、エリア・料金・営業時間・支払い方法から探せるDAIKO+ナビ（確認用サンプル）。">
+<link rel="icon" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<style>
+:root{
+  --navy:#0e1a33;--navy2:#1b2d52;--blue:#1e90d6;--blue-d:#0f6fae;--blue-s:#eaf6fd;
+  --ink:#111827;--ink2:#4b5563;--ink3:#6b7280;--line:#e5e7eb;--bg:#f3f6f9;--white:#fff;
+  --red:#d9412a;--green:#0e9f6e;--green-d:#057a55;--green-s:#e7f7f0;--amber:#c27803;--amber-s:#fff6e5;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;font-size:15px;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* ヘッダー */
+header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:8px}
+.brand img{width:40px;height:40px;border-radius:10px;border:1px solid var(--line)}
+.brand b{font-size:19px;font-weight:800;letter-spacing:.02em}
+.brand b span{color:var(--blue)}
+.brand small{display:block;font-size:11px;color:var(--ink3);line-height:1.1}
+.hd nav{margin-left:auto;display:flex;gap:2px}
+.hd nav a{padding:8px 12px;border-radius:8px;font-size:14px;font-weight:700;color:var(--ink2)}
+.hd nav a:hover{background:var(--bg);color:var(--ink)}
+.hd .cta{border:2px solid var(--navy);color:var(--navy);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:800}
+
+/* ヒーロー（短く） */
+.hero{position:relative;color:#fff;background:#0b1220 url(img/hero-night.jpg) center 60%/cover no-repeat}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,14,28,.94) 0%,rgba(8,14,28,.75) 50%,rgba(8,14,28,.3) 100%)}
+.hero .wrap{position:relative;padding:40px 20px 44px}
+.hero h1{font-size:clamp(26px,3.6vw,38px);line-height:1.35;letter-spacing:.01em}
+.hero h1 em{font-style:normal;color:#7fd0f6}
+.hero p{color:#d1d9e6;margin-top:8px;font-size:15px}
+.quick{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px;max-width:760px}
+.quick button{background:#fff;color:var(--navy);border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:15px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.quick button small{display:block;font-size:11px;color:var(--ink3);font-weight:600;line-height:1.2}
+.quick button:hover{background:var(--blue-s)}
+.quick .now{background:var(--green);color:#fff}
+.quick .now small{color:#d1fae5}
+.hero .stat{margin-top:16px;font-size:13px;color:#c9d3e2}
+.hero .stat b{color:#fff;font-size:16px;margin:0 2px}
+
+/* 本体：左に絞り込み、右に一覧 */
+.main{display:grid;grid-template-columns:272px minmax(0,1fr);gap:24px;padding:28px 0 40px;align-items:start}
+.main>div{min-width:0}
+.side{position:sticky;top:76px;background:#fff;border-radius:var(--r);border:1px solid var(--line);padding:18px}
+.side h3{font-size:16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.side h3 button{font-size:12px;font-weight:700;color:var(--blue-d);background:none;border:0}
+.grp{padding:12px 0;border-top:1px solid var(--line)}
+.grp:first-of-type{border-top:0;padding-top:0}
+.grp > p{display:block;font-size:13px;font-weight:800;margin-bottom:8px;color:var(--ink)}
+.side label.switch{display:flex}
+.grp > p.hint{font-size:12px;font-weight:500;color:var(--ink3);margin:6px 0 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 6px;font-size:13px;font-weight:700;color:var(--ink2)}
+.seg button.on{border-color:var(--navy);background:var(--navy);color:#fff}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:700;padding:4px 0;cursor:pointer}
+.switch input{appearance:none;width:44px;height:26px;border-radius:999px;background:#d1d5db;position:relative;flex:none;cursor:pointer;transition:background .2s}
+.switch input:before{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch input:checked{background:var(--green)}
+.switch input:checked:before{left:21px}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stepper button{width:48px;height:44px;border:0;background:var(--bg);font-size:20px;font-weight:800}
+.stepper output{flex:1;text-align:center;font-size:20px;font-weight:900}
+.stepper output small{font-size:13px;margin-left:2px}
+.hint{font-size:12px;color:var(--ink3);margin-top:6px}
+
+/* 一覧の上 */
+.list-h{display:flex;align-items:end;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.list-h h2{font-size:22px;line-height:1.3}
+.list-h .cnt{font-size:14px;color:var(--ink2)}
+.list-h .cnt b{font-size:20px;color:var(--ink)}
+.list-h select{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;font-weight:700;font-size:14px}
+.active-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.active-tags span{font-size:12px;font-weight:700;background:var(--blue-s);color:var(--blue-d);border-radius:999px;padding:3px 10px}
+
+/* カード（見やすく・短く） */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;overflow:hidden;transition:box-shadow .15s,border-color .15s}
+.card:hover{box-shadow:0 8px 24px rgba(17,24,39,.08);border-color:#cfd6df}
+.c-head{padding:14px 16px 0}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.open{background:var(--green-s);color:var(--green-d)}
+.pill.soon{background:var(--amber-s);color:var(--amber)}
+.pill.closed{background:#f1f3f5;color:var(--ink3)}
+.c-name{display:flex;align-items:center;gap:8px;margin-top:6px}
+.c-name h3{font-size:19px;line-height:1.35}
+.c-name .app{margin-left:auto;flex:none;font-size:11px;font-weight:800;color:var(--blue-d);border:1px solid #b6dcf3;background:var(--blue-s);border-radius:6px;padding:1px 7px}
+.c-area{font-size:13px;color:var(--ink3)}
+.c-price{margin:12px 16px 0;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.c-price .lb{font-size:13px;color:var(--ink2);font-weight:700}
+.c-price b{font-size:28px;font-weight:900;letter-spacing:-.01em;line-height:1.1}
+.c-price .sub{font-size:12px;color:var(--ink3)}
+.c-facts{list-style:none;margin:12px 16px 0;display:grid;gap:6px;font-size:14px}
+.c-facts li{display:grid;grid-template-columns:22px 1fr;align-items:start}
+.c-facts li span{color:var(--ink2)}
+.c-point{margin:10px 16px 0;font-size:13px;font-weight:700;color:var(--red);background:#fdf0ee;border-radius:8px;padding:5px 10px}
+.c-foot{margin-top:auto;padding:14px 16px 16px;display:grid;grid-template-columns:1fr auto;gap:8px}
+.btn-tel{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--green);color:#fff;font-weight:800;font-size:16px;border-radius:12px;padding:12px;border:0}
+.btn-tel.off{background:#fff;color:var(--ink2);border:1px solid var(--line);font-size:14px}
+.btn-more{border:1px solid var(--line);background:#fff;border-radius:12px;padding:0 16px;font-weight:800;font-size:14px;color:var(--blue-d)}
+.empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--ink2);background:#fff;border-radius:var(--r);border:1px dashed #cfd6df}
+.empty button{margin-top:10px;border:0;background:var(--navy);color:#fff;border-radius:10px;padding:9px 16px;font-weight:800}
+
+/* アプリ案内 */
+.app-box{background:linear-gradient(135deg,#0e1a33,#123a63);color:#fff;border-radius:18px;padding:26px 28px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:22px}
+.app-box h3{font-size:20px;line-height:1.45}
+.app-box h3 span{color:#7fd0f6}
+.app-box p{color:#c9d3e2;font-size:14px;margin-top:4px}
+.app-box a{background:#fff;color:var(--navy);font-weight:800;padding:12px 20px;border-radius:999px;white-space:nowrap}
+
+/* 白いセクション */
+.band{background:#fff;padding:52px 0;border-top:1px solid var(--line)}
+.sec-h{margin-bottom:20px}
+.sec-h small{display:block;color:var(--blue-d);font-weight:800;font-size:12px;letter-spacing:.12em}
+.sec-h h2{font-size:clamp(22px,2.8vw,28px);line-height:1.35}
+.sec-h p{color:var(--ink2);margin-top:4px}
+
+/* 料金のめやす */
+.calc{display:grid;grid-template-columns:1fr 1.1fr;gap:22px;align-items:start}
+.calc-box{background:var(--bg);border-radius:18px;padding:22px}
+.calc-box .km{font-size:34px;font-weight:900;line-height:1.2}
+.calc-box .km small{font-size:14px;margin-left:4px}
+.calc-box input[type=range]{width:100%;margin:12px 0 4px;accent-color:var(--blue);height:28px}
+.calc-box .res{margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.calc-box .res div{background:#fff;border-radius:12px;padding:10px 6px;font-size:12px;color:var(--ink2)}
+.calc-box .res b{display:block;font-size:20px;color:var(--ink)}
+.howto{display:grid;gap:10px}
+.howto div{border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.howto h4{font-size:15px}
+.howto p{font-size:14px;color:var(--ink2)}
+.note{font-size:12px;color:var(--ink3);margin-top:10px}
+
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:s}
+.steps div{background:var(--bg);border-radius:14px;padding:16px}
+.steps div:before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-weight:900;margin-bottom:6px;font-size:14px}
+.steps h4{font-size:15px}
+.steps p{font-size:14px;color:var(--ink2)}
+
+.faq{max-width:860px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:15px 36px 15px 0;font-weight:700;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:before{content:"Q";color:var(--blue);font-weight:900;margin-right:10px}
+.faq summary:after{content:"＋";position:absolute;right:6px;top:14px;color:var(--ink3)}
+.faq details[open] summary:after{content:"－"}
+.faq details p{padding:0 0 16px 26px;color:var(--ink2)}
+
+.join{background:var(--navy);color:#fff;border-radius:18px;padding:28px;display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.join h3{font-size:20px}
+.join p{color:#c9d3e2;font-size:14px}
+.join a{background:var(--blue);color:#fff;font-weight:800;padding:12px 22px;border-radius:999px;white-space:nowrap}
+
+footer{background:#0a1120;color:#9aa6b8;font-size:13px;padding:30px 0 96px}
+footer b{color:#fff}
+footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;margin-top:12px}
+
+/* スマホ用 */
+.mbar,.fixbar,.sheet-bg{display:none}
+
+/* 詳細 */
+.modal{position:fixed;inset:0;background:rgba(10,17,32,.55);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:18px;max-width:540px;width:100%;max-height:90vh;overflow:auto}
+.m-top{display:flex;align-items:flex-start;gap:10px;padding:18px 18px 4px}
+.m-top h3{font-size:21px;line-height:1.35}
+.m-top .x{margin-left:auto;border:0;background:var(--bg);border-radius:10px;width:38px;height:38px;font-size:18px;flex:none}
+.modal table{width:100%;border-collapse:collapse;font-size:14px}
+.modal th{width:108px;text-align:left;font-size:13px;color:var(--ink3);font-weight:700;padding:10px 0;vertical-align:top;border-bottom:1px solid var(--line)}
+.modal td{padding:10px 0;border-bottom:1px solid var(--line)}
+.ftbl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.ftbl div{background:var(--bg);border-radius:10px;text-align:center;padding:8px 4px;font-size:12px;color:var(--ink2)}
+.ftbl b{display:block;font-size:16px;color:var(--ink)}
+.news{font-size:13px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:8px 12px;margin-top:12px}
+.news time{font-weight:800;color:var(--navy);margin-right:6px}
+.m-acts{position:sticky;bottom:0;background:#fff;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 18px;border-top:1px solid var(--line)}
+.m-acts a{text-align:center;padding:13px;border-radius:12px;font-weight:800}
+
+@media (max-width:980px){
+  .main{grid-template-columns:minmax(0,1fr)}
+  .side{display:none}
+  .mbar{display:block;position:sticky;top:60px;z-index:30;background:#fff;border-bottom:1px solid var(--line);margin:0 -20px 14px;padding:10px 20px}
+  .mbar .row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+  .mbar .row::-webkit-scrollbar{display:none}
+  .mbar button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700;color:var(--ink2)}
+  .mbar button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .mbar button.open-on{background:var(--green);border-color:var(--green);color:#fff}
+  .mbar .filter{border-color:var(--navy);color:var(--navy)}
+  .side.sheet{display:block;position:fixed;left:0;right:0;bottom:0;top:auto;z-index:120;border-radius:18px 18px 0 0;max-height:85vh;overflow:auto;padding:20px 20px calc(20px + env(safe-area-inset-bottom))}
+  .sheet-bg.on{display:block;position:fixed;inset:0;background:rgba(10,17,32,.5);z-index:110}
+  .side .done{display:block}
+  .calc{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr 1fr}
+}
+.side.sheet .done{position:sticky;bottom:0;box-shadow:0 -8px 16px #fff}
+.side .done{display:none;width:100%;margin-top:12px;border:0;background:var(--navy);color:#fff;border-radius:12px;padding:13px;font-weight:800;font-size:15px}
+@media (max-width:760px){
+  .hd nav,.hd .cta{display:none}
+  .hero .wrap{padding:28px 20px 30px}
+  .hero:before{background:linear-gradient(180deg,rgba(8,14,28,.8),rgba(8,14,28,.94))}
+  .quick button{flex:1 1 calc(50% - 8px);padding:11px 10px}
+  .grid{grid-template-columns:1fr}
+  .list-h h2{font-size:19px}
+  .band{padding:40px 0}
+  .fixbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  .fixbar a{text-align:center;padding:12px;border-radius:12px;font-weight:800;font-size:15px}
+  .modal{align-items:flex-end;padding:0}
+  .modal .box{border-radius:18px 18px 0 0;max-height:92vh}
+}
+@media (max-width:480px){
+  .steps{grid-template-columns:1fr}
+  .ftbl{grid-template-columns:1fr 1fr}
+  .calc-box .res b{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap hd">
+    <a class="brand" href="#top"><img src="img/apple-touch-icon.png" alt=""><div><b>DAIKO<span>+</span> ナビ</b><small>長崎県の運転代行さがし</small></div></a>
+    <nav>
+      <a href="#list">代行を探す</a>
+      <a href="#price">料金のめやす</a>
+      <a href="#about">代行とは</a>
+      <a href="#faq">よくある質問</a>
+    </nav>
+    <a class="cta" href="#join">掲載したい業者さま</a>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div class="wrap">
+    <h1>飲んだあとの帰り道、<br><em>近くの代行</em>がすぐ見つかる。</h1>
+    <p>長崎県の運転代行を、料金・営業時間・支払い方法でくらべて、そのまま電話できます。</p>
+    <div class="quick" id="quick">
+      <button class="now" data-q="now">いま営業中の代行<small>すぐ呼べる会社だけ</small></button>
+      <button data-q="nagasaki">長崎市<small>浜町・思案橋・駅前</small></button>
+      <button data-q="sasebo">佐世保市<small>駅前・四ヶ町</small></button>
+      <button data-q="isahaya">諫早・大村<small>駅・空港</small></button>
+      <button data-q="all">すべてのエリア<small>長崎県全体</small></button>
+    </div>
+    <p class="stat">掲載中 <b id="sAll">0</b>社 ／ いま営業中 <b id="sOpen">0</b>社 ／ 5kmの最安めやす <b id="sCheap">¥0</b></p>
+  </div>
+</div>
+
+<div class="wrap" id="list">
+  <div class="main">
+    <aside class="side" id="side">
+      <h3>条件でしぼりこむ <button onclick="resetAll()">リセット</button></h3>
+      <div class="grp">
+        <label class="switch">いま営業中だけ<input type="checkbox" id="oOpen"></label>
+      </div>
+      <div class="grp">
+        <p>エリア</p>
+        <div class="seg" id="segArea"></div>
+      </div>
+      <div class="grp">
+        <p>行き先までのきょり</p>
+        <div class="stepper"><button onclick="setKm(S.km-1)" aria-label="へらす">－</button><output id="kmOut">5<small>km</small></output><button onclick="setKm(S.km+1)" aria-label="ふやす">＋</button></div>
+        <p class="hint">料金のめやすを、このきょりで計算します。</p>
+      </div>
+      <div class="grp">
+        <p>支払い方法</p>
+        <label class="switch">カードが使える<input type="checkbox" id="oCard"></label>
+        <label class="switch">QR決済が使える<input type="checkbox" id="oQR"></label>
+        <label class="switch">予約できる<input type="checkbox" id="oRes"></label>
+      </div>
+      <button class="done" onclick="closeSheet()">この条件で見る（<span id="doneCnt">0</span>件）</button>
+    </aside>
+
+    <div>
+      <div class="mbar">
+        <div class="row" id="mrow"></div>
+      </div>
+      <div class="list-h">
+        <div><h2 id="listTitle">長崎県の運転代行</h2><div class="cnt"><b id="cnt">0</b> 件見つかりました</div></div>
+        <select id="sortSel" aria-label="並びかえ">
+          <option value="rec">おすすめ順</option>
+          <option value="cheap">安い順</option>
+          <option value="open">営業中を先に</option>
+          <option value="late">遅くまで営業</option>
+        </select>
+      </div>
+      <div class="active-tags" id="tags"></div>
+      <div class="grid" id="grid"></div>
+
+      <div class="app-box">
+        <div><h3>電話しなくても呼べる。<span>DAIKO+アプリ</span></h3><p>代行車が地図で見える・料金のめやすが呼ぶ前にわかる・お気に入り登録</p></div>
+        <a href="../" target="_blank" rel="noopener">アプリの試作を見る →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="band" id="price">
+  <div class="wrap">
+    <div class="sec-h"><small>PRICE</small><h2>運転代行の料金のめやす</h2><p>きょりを動かすと、掲載中の代行の料金がすぐわかります。</p></div>
+    <div class="calc">
+      <div class="calc-box">
+        <div class="km"><span id="kmV">5</span><small>km</small></div>
+        <input type="range" id="kmR" min="1" max="40" value="5" aria-label="きょり">
+        <div class="res">
+          <div>いちばん安い<b id="rMin">-</b></div>
+          <div>平均<b id="rAvg">-</b></div>
+          <div>いちばん高い<b id="rMax">-</b></div>
+        </div>
+        <p class="note">初乗り＋きょりの加算で計算しためやすです。深夜料金・待ち時間・立ち寄りの料金は入っていません。</p>
+      </div>
+      <div class="howto">
+        <div><h4>初乗り料金</h4><p>乗ってから決まったきょり（2〜3kmが多い）までの料金です。長崎では1,000〜2,000円ぐらいが中心です。</p></div>
+        <div><h4>きょりの加算</h4><p>初乗りのきょりをこえると、1kmごと（会社によっては0.5kmごと）に料金が上がります。</p></div>
+        <div><h4>そのほかの料金</h4><p>待ち時間、コンビニへの立ち寄り、同乗者を途中で降ろすときなどに、追加の料金がかかることがあります。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="about">
+  <div class="wrap">
+    <div class="sec-h"><small>ABOUT</small><h2>運転代行とは？</h2><p>お酒を飲んだときなどに、<b>あなたの車をあなたの代わりに運転して</b>家まで送るサービスです。</p></div>
+    <div class="steps">
+      <div><h4>電話・アプリで呼ぶ</h4><p>いる場所と行き先、車の種類を伝えます。</p></div>
+      <div><h4>2人で到着</h4><p>運転する人と、帰りに乗る車（随伴車）の2台で来ます。</p></div>
+      <div><h4>あなたの車で帰る</h4><p>あなたは助手席や後ろの席へ。運転は代行の人がします。</p></div>
+      <div><h4>到着したら支払い</h4><p>料金は代行会社へ直接払います。カード・QRが使える会社もあります。</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="wrap">
+    <div class="sec-h"><small>FAQ</small><h2>よくある質問</h2></div>
+    <div class="faq">
+      <details><summary>タクシーとくらべて高いですか？</summary><p>同じきょりなら、タクシー代とあまり変わらないか、少し高いぐらいが多いです。そのかわり、次の日に車を取りに行く手間がなくなります。</p></details>
+      <details><summary>予約はできますか？</summary><p>予約できる代行会社もあります。左の「予約できる」で絞りこむか、電話で聞いてください。</p></details>
+      <details><summary>同乗者も一緒に乗れますか？</summary><p>あなたの車の定員の中で乗れます。途中で同乗者を降ろすときは、追加の料金がかかることがあります。</p></details>
+      <details><summary>代行会社がちゃんと認定されているか心配です。</summary><p>運転代行は、都道府県の公安委員会の認定が必要です。DAIKO+ナビでは、掲載のときに認定番号と保険の期限を確認します（このサンプルでは仮の番号です）。</p></details>
+      <details><summary>金曜・土曜の夜は来るまで時間がかかりますか？</summary><p>金曜・土曜の夜や雨の日は混みやすくなります。早めに連絡するか、予約できる会社を選ぶと安心です。</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="join" style="padding-top:0;border-top:0">
+  <div class="wrap">
+    <div class="join">
+      <div><h3>運転代行会社さま、DAIKO+ナビに掲載しませんか？</h3><p>料金表・営業時間・お知らせは、会社さまがご自分で更新できます。アプリからの依頼も受けられます。</p></div>
+      <a href="../lp/" target="_blank" rel="noopener">加盟・掲載のご案内 →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <b>DAIKO+ ナビ</b>　運営：MOVELIA（サンプル表示）
+    <p class="sample">これは制作の確認用サンプルです。掲載している代行会社・電話番号・料金・認定番号はすべて架空です。電話ボタンを押しても発信されません。</p>
+  </div>
+</footer>
+
+<div class="fixbar">
+  <a href="#list" onclick="openSheet();return false" style="background:var(--navy);color:#fff">条件でしぼる</a>
+  <a href="../" target="_blank" rel="noopener" style="background:var(--blue);color:#fff">アプリで呼ぶ</a>
+</div>
+<div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
+<div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="mbox"></div></div>
+
+<script>
+
+/* ===== 架空の代行会社（サンプル） ===== */
+const AREAS={
+  "nagasaki":{name:"長崎市",sub:["浜町","思案橋","長崎駅","住吉","浦上","新地"]},
+  "togitsu":{name:"時津・長与",sub:["時津","長与"]},
+  "isahaya":{name:"諫早市",sub:["諫早駅","栄町","多良見"]},
+  "omura":{name:"大村市",sub:["大村駅","新大村駅","空港"]},
+  "sasebo":{name:"佐世保市",sub:["佐世保駅","四ヶ町","早岐"]},
+  "shimabara":{name:"島原・雲仙",sub:["島原","小浜"]}
+};
+// open/close は 24時をこえる場合 26 など。closedは休みの曜日（0=日）
+const CO=[
+ {id:1,name:"つきあかり代行",areas:["nagasaki","togitsu"],spots:["浜町","思案橋","長崎駅","住吉"],open:20,close:27,closed:[],tel:"090-0000-0101",base:1500,baseKm:3,addKm:1,add:300,other:"待ち時間5分ごと300円",pay:["現金","カード","PayPay"],inv:true,point:"DAIKO+ナビを見たで100円引き",news:["12/21","本日も4台で営業しています。"],cars:4,reserve:true,plus:true,rank:1},
+ {id:2,name:"ほしぞら代行",areas:["nagasaki"],spots:["浜町","思案橋","新地","浦上"],open:19,close:26,closed:[],tel:"090-0000-0102",base:1200,baseKm:2,addKm:1,add:300,other:"経由1か所につき200円",pay:["現金","PayPay","楽天ペイ","d払い"],inv:true,point:"女性ドライバー在籍",news:["12/20","年末は混み合います。お早めにお電話ください。"],cars:3,reserve:true,plus:true,rank:2},
+ {id:3,name:"さざなみ運転代行",areas:["nagasaki","togitsu"],spots:["時津","長与","住吉","浦上"],open:20,close:26,closed:[1],tel:"090-0000-0103",base:1800,baseKm:3,addKm:1,add:250,other:"長距離（20km以上）は割引あり",pay:["現金","カード"],inv:false,point:"長距離がお得",news:["12/19","月曜日は定休日です。"],cars:2,reserve:false,plus:false,rank:4},
+ {id:4,name:"ともしび代行",areas:["isahaya","omura","nagasaki"],spots:["諫早駅","栄町","大村駅","多良見"],open:18.5,close:26,closed:[],tel:"090-0000-0104",base:1500,baseKm:3,addKm:1,add:300,other:"予約は18:30から受付",pay:["現金","PayPay","au PAY"],inv:true,point:"諫早⇔長崎の長距離も対応",news:["12/21","本日営業中です。"],cars:3,reserve:true,plus:true,rank:3},
+ {id:5,name:"こもれび代行",areas:["sasebo"],spots:["佐世保駅","四ヶ町","早岐"],open:20,close:27,closed:[0],tel:"090-0000-0105",base:1300,baseKm:2,addKm:1,add:300,other:"待ち時間10分まで無料",pay:["現金","カード","PayPay","LINE Pay"],inv:true,point:"リピーターは100円引き",news:["12/18","日曜日はお休みです。"],cars:3,reserve:true,plus:true,rank:5},
+ {id:6,name:"みなと運転代行",areas:["nagasaki"],spots:["長崎駅","新地","浜町"],open:21,close:26,closed:[0],tel:"090-0000-0106",base:1000,baseKm:2,addKm:0.5,add:150,other:"コンビニ立ち寄り1回100円",pay:["現金"],inv:false,point:"初乗り1,000円",news:["12/15","金・土は3時まで営業します。"],cars:2,reserve:false,plus:false,rank:6},
+ {id:7,name:"おおむら代行サービス",areas:["omura","isahaya"],spots:["大村駅","新大村駅","空港","諫早駅"],open:19,close:25,closed:[],tel:"090-0000-0107",base:1600,baseKm:3,addKm:1,add:300,other:"空港からの送りも予約OK",pay:["現金","カード","PayPay"],inv:true,point:"空港・新幹線の駅から対応",news:["12/20","新大村駅からのご利用が増えています。"],cars:2,reserve:true,plus:true,rank:7},
+ {id:8,name:"くじら代行",areas:["sasebo"],spots:["佐世保駅","四ヶ町"],open:20,close:26,closed:[],tel:"090-0000-0108",base:1500,baseKm:3,addKm:1,add:350,other:"深夜1時以降は200円増し",pay:["現金","PayPay"],inv:false,point:"",news:["12/16","本日営業中です。"],cars:2,reserve:false,plus:false,rank:8},
+ {id:9,name:"うんぜん代行",areas:["shimabara"],spots:["島原","小浜"],open:19,close:25,closed:[3],tel:"090-0000-0109",base:2000,baseKm:4,addKm:1,add:300,other:"旅館・ホテルからのお迎えもOK",pay:["現金","カード"],inv:true,point:"温泉街からの送りに対応",news:["12/14","水曜日は定休日です。"],cars:2,reserve:true,plus:false,rank:9},
+ {id:10,name:"いなさ代行",areas:["nagasaki"],spots:["思案橋","浦上","住吉"],open:20,close:28,closed:[],tel:"090-0000-0110",base:1400,baseKm:2.5,addKm:1,add:300,other:"朝4時まで営業",pay:["現金","PayPay","d払い"],inv:true,point:"朝4時まで営業",news:["12/21","今夜も朝4時まで走ります。"],cars:3,reserve:false,plus:true,rank:10}
+];
+
+/* ===== 計算 ===== */
+const yen=n=>"¥"+Math.round(n).toLocaleString();
+function fareAt(c,km){ if(km<=c.baseKm)return c.base; return c.base+Math.ceil((km-c.baseKm)/c.addKm)*c.add; }
+function hhmm(h){const H=Math.floor(h),M=Math.round((h-H)*60);return (H%24)+":"+String(M).padStart(2,"0")}
+function nowJST(){const d=new Date(Date.now()+(new Date().getTimezoneOffset()+540)*60000);return d}
+function statusOf(c){
+  const d=nowJST(); let h=d.getHours()+d.getMinutes()/60, dow=d.getDay();
+  // 深夜（0〜6時）は前日の営業として見る
+  if(h<6){h+=24;dow=(dow+6)%7}
+  if(c.closed.includes(dow))return {k:"closed",t:"本日定休日"};
+  if(h>=c.open&&h<c.close)return {k:"open",t:"いま営業中"};
+  if(h<c.open&&c.open-h<=2)return {k:"soon",t:"まもなく営業（"+hhmm(c.open)+"〜）"};
+  if(h<c.open)return {k:"closed",t:"本日 "+hhmm(c.open)+" から営業"};
+  return {k:"closed",t:"本日の営業は終了"};
+}
+const DOW="日月火水木金土";
+const hoursText=c=>hhmm(c.open)+"〜"+(c.close>=24?"翌":"")+hhmm(c.close)+(c.closed.length?"（"+c.closed.map(i=>DOW[i]).join("・")+"曜休み）":"（年中無休）");
+const isCard=c=>c.pay.includes("カード");
+const isQR=c=>c.pay.some(p=>!["現金","カード"].includes(p));
+
+/* ===== 状態 ===== */
+const S={area:"",sort:"rec",km:5,open:false,card:false,qr:false,res:false};
+const $=id=>document.getElementById(id);
+
+function filtered(){
+  let L=CO.filter(c=>!S.area||c.areas.includes(S.area));
+  if(S.open)L=L.filter(c=>statusOf(c).k==="open");
+  if(S.card)L=L.filter(isCard);
+  if(S.qr)L=L.filter(isQR);
+  if(S.res)L=L.filter(c=>c.reserve);
+  const ord={open:0,soon:1,closed:2};
+  if(S.sort==="rec")L.sort((a,b)=>ord[statusOf(a).k]-ord[statusOf(b).k]||a.rank-b.rank);
+  if(S.sort==="cheap")L.sort((a,b)=>fareAt(a,S.km)-fareAt(b,S.km));
+  if(S.sort==="open")L.sort((a,b)=>ord[statusOf(a).k]-ord[statusOf(b).k]||a.rank-b.rank);
+  if(S.sort==="late")L.sort((a,b)=>b.close-a.close);
+  return L;
+}
+
+function card(c){
+  const st=statusOf(c), f=fareAt(c,S.km);
+  return `<article class="card">
+    <div class="c-head">
+      <span class="pill ${st.k}"><i></i>${st.t}</span>
+      <div class="c-name"><h3>${c.name}</h3>${c.plus?'<span class="app">アプリ対応</span>':""}</div>
+      <div class="c-area">${c.areas.map(a=>AREAS[a].name).join("・")}</div>
+    </div>
+    <div class="c-price"><span class="lb">${S.km}kmで</span><b>約${yen(f)}</b><span class="sub">（初乗り ${yen(c.base)}）</span></div>
+    <ul class="c-facts">
+      <li>🕗<span>${hoursText(c)}</span></li>
+      <li>📍<span>${c.spots.join("・")}</span></li>
+      <li>💳<span>${c.pay.join("・")}${c.reserve?"　／　予約OK":""}</span></li>
+    </ul>
+    ${c.point?`<div class="c-point">${c.point}</div>`:""}
+    <div class="c-foot">
+      <a class="btn-tel ${st.k==="open"?"":"off"}" href="tel:${c.tel.replace(/-/g,"")}" onclick="return sampleTel(event)">📞 ${st.k==="open"?"電話する":"電話する（営業時間外）"}</a>
+      <button class="btn-more" onclick="openM(${c.id})">くわしく</button>
+    </div>
+  </article>`;
+}
+
+function render(){
+  const L=filtered();
+  $("grid").innerHTML=L.length?L.map(card).join(""):'<div class="empty">条件に合う代行が見つかりませんでした。<br><button onclick="resetAll()">条件をリセットする</button></div>';
+  $("cnt").textContent=L.length; $("doneCnt").textContent=L.length;
+  $("listTitle").textContent=(S.area?AREAS[S.area].name:"長崎県")+"の運転代行";
+  const tags=[S.open&&"いま営業中",S.card&&"カードOK",S.qr&&"QR決済OK",S.res&&"予約OK",S.km+"kmで計算"].filter(Boolean);
+  $("tags").innerHTML=tags.map(t=>`<span>${t}</span>`).join("");
+  // 左の絞り込み
+  document.querySelectorAll("#segArea button").forEach(b=>b.classList.toggle("on",b.dataset.a===S.area));
+  $("oOpen").checked=S.open;$("oCard").checked=S.card;$("oQR").checked=S.qr;$("oRes").checked=S.res;
+  $("kmOut").innerHTML=S.km+"<small>km</small>";
+  $("sortSel").value=S.sort;
+  // スマホの上の列
+  $("mrow").innerHTML=`<button class="filter" onclick="openSheet()">⚙ しぼりこみ</button><button class="${S.open?"open-on":""}" onclick="S.open=!S.open;render()">いま営業中</button>`+
+    `<button data-a="" class="${S.area===""?"on":""}">すべて</button>`+Object.entries(AREAS).map(([k,a])=>`<button data-a="${k}" class="${S.area===k?"on":""}">${a.name}</button>`).join("");
+  // 数字
+  $("sAll").textContent=CO.length;
+  $("sOpen").textContent=CO.filter(c=>statusOf(c).k==="open").length;
+  $("sCheap").textContent=yen(Math.min(...CO.map(c=>fareAt(c,5))));
+}
+
+function setKm(k){S.km=Math.max(1,Math.min(40,k));$("kmR").value=S.km;calc();render()}
+function resetAll(){Object.assign(S,{area:"",sort:"rec",km:5,open:false,card:false,qr:false,res:false});$("kmR").value=5;calc();render()}
+function openSheet(){$("side").classList.add("sheet");$("sheetBg").classList.add("on")}
+function closeSheet(){$("side").classList.remove("sheet");$("sheetBg").classList.remove("on");$("list").scrollIntoView({behavior:"smooth"})}
+
+function calc(){
+  const km=+$("kmR").value; $("kmV").textContent=km;
+  const fs=CO.map(c=>fareAt(c,km));
+  $("rMin").textContent=yen(Math.min(...fs));
+  $("rAvg").textContent=yen(Math.round(fs.reduce((a,b)=>a+b,0)/fs.length/10)*10);
+  $("rMax").textContent=yen(Math.max(...fs));
+}
+
+function sampleTel(e){e.preventDefault();toast("サンプルのため電話はかかりません（仮の番号です）");return false}
+function toast(t){let d=$("toast");if(!d){d=document.createElement("div");d.id="toast";d.style.cssText="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#0e1a33;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:200;max-width:92%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)";document.body.appendChild(d)}d.textContent=t;d.style.display="block";clearTimeout(d._t);d._t=setTimeout(()=>d.style.display="none",2600)}
+
+function openM(id){
+  const c=CO.find(x=>x.id===id), st=statusOf(c);
+  const rows=[["営業時間",hoursText(c)],["対応エリア",c.areas.map(a=>AREAS[a].name).join("・")],["よく行く場所",c.spots.join("・")],["初乗り",c.baseKm+"kmまで "+yen(c.base)],["加算",c.addKm+"kmごとに "+yen(c.add)],["その他",c.other],["支払い",c.pay.join("・")+(c.inv?"（インボイス対応）":"")],["予約",c.reserve?"できます":"当日のみ"],["台数",c.cars+"台"],["電話番号",c.tel+"（仮）"],["認定番号","長崎県公安委員会 第00000"+c.id+"号（仮）"]];
+  $("mbox").innerHTML=`<div class="m-top"><div><span class="pill ${st.k}"><i></i>${st.t}</span><h3>${c.name}</h3></div><button class="x" onclick="closeM()" aria-label="閉じる">✕</button></div>
+   <div style="padding:0 18px 16px">
+     <div class="ftbl">${[3,5,10,20].map(k=>`<div>${k}kmで<b>${yen(fareAt(c,k))}</b></div>`).join("")}</div>
+     ${c.point?`<div class="c-point" style="margin:0 0 6px">${c.point}</div>`:""}
+     <table>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table>
+     <p class="news"><time>${c.news[0]}</time>${c.news[1]}</p>
+   </div>
+   <div class="m-acts"><a href="tel:${c.tel.replace(/-/g,"")}" onclick="return sampleTel(event)" style="background:var(--green);color:#fff">📞 電話する</a>
+   ${c.plus?`<a href="../" target="_blank" rel="noopener" style="background:var(--blue);color:#fff">アプリで呼ぶ</a>`:`<a style="background:#f1f3f5;color:var(--ink3)">アプリ未対応</a>`}</div>`;
+  $("modal").classList.add("on");
+}
+function closeM(){$("modal").classList.remove("on")}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeM();closeSheet()}});
+
+/* ===== つなぎこみ ===== */
+$("segArea").innerHTML='<button data-a="">すべて</button>'+Object.entries(AREAS).map(([k,a])=>`<button data-a="${k}">${a.name}</button>`).join("");
+$("segArea").onclick=e=>{const b=e.target.closest("button");if(b){S.area=b.dataset.a;render()}};
+$("mrow").onclick=e=>{const b=e.target.closest("button[data-a]");if(b){S.area=b.dataset.a;render()}};
+$("oOpen").onchange=e=>{S.open=e.target.checked;render()};
+$("oCard").onchange=e=>{S.card=e.target.checked;render()};
+$("oQR").onchange=e=>{S.qr=e.target.checked;render()};
+$("oRes").onchange=e=>{S.res=e.target.checked;render()};
+$("sortSel").onchange=e=>{S.sort=e.target.value;render()};
+$("kmR").oninput=e=>setKm(+e.target.value);
+$("quick").onclick=e=>{const b=e.target.closest("button");if(!b)return;const q=b.dataset.q;
+  if(q==="now"){S.open=true;S.area=""}else if(q==="all"){S.area="";S.open=false}else S.area=q;
+  render();$("list").scrollIntoView({behavior:"smooth"})};
+
+render();calc();
+setInterval(render,60000);
+</script>
+</body>
+</html>
