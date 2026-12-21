@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DAIKO+ナビ 長崎｜長崎県の運転代行を探す（サンプル）</title>
-<meta name="description" content="長崎県の運転代行を、エリア・料金・営業時間・支払い方法から探せるDAIKO+ナビ（確認用サンプル）。">
+<title>DAIKO+ナビ 長崎｜長崎県の運転代行を探す</title>
+<meta name="description" content="長崎県公安委員会の認定を受けた運転代行を、エリアや名前から探せるDAIKO+ナビ（確認用）。">
 <link rel="icon" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <style>
@@ -97,6 +97,15 @@ header{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid 
 .pill.open{background:var(--green-s);color:var(--green-d)}
 .pill.soon{background:var(--amber-s);color:var(--amber)}
 .pill.closed{background:#f1f3f5;color:var(--ink3)}
+.pill.ok{background:#e8effc;color:var(--navy)}
+.c-facts .mute{color:var(--ink3)}
+.qin{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;font-family:inherit}
+.src-note{background:#f4f7fb;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--ink2);margin:0 0 12px;line-height:1.7}
+.cin{display:grid;gap:8px;margin-top:12px}
+.cin label{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;color:var(--ink2)}
+.cin input{width:80px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:16px;text-align:right;margin:0 4px;font-family:inherit}
+.res1{margin-top:12px;background:#fff;border-radius:12px;padding:12px;text-align:center;font-size:13px;color:var(--ink2)}
+.res1 b{display:block;font-size:30px;color:var(--ink);font-weight:900}
 .c-name{display:flex;align-items:center;gap:8px;margin-top:6px}
 .c-name h3{font-size:19px;line-height:1.35}
 .c-name .app{margin-left:auto;flex:none;font-size:11px;font-weight:800;color:var(--blue-d);border:1px solid #b6dcf3;background:var(--blue-s);border-radius:6px;padding:1px 7px}
@@ -252,15 +261,15 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
   <div class="hero-img" role="img" aria-label="DAIKO+の代行車（夜）"></div>
   <div class="wrap">
     <h1>飲んだあとの帰り道、<br><em>近くの代行</em>がすぐ見つかる。</h1>
-    <p>長崎県の運転代行を、料金・営業時間・支払い方法でくらべて、そのまま電話できます。</p>
+    <p>長崎県公安委員会の認定を受けた運転代行を、エリアや名前から探して、そのまま電話できます。</p>
     <div class="quick" id="quick">
-      <button class="now" data-q="now">いま営業中の代行<small>すぐ呼べる会社だけ</small></button>
-      <button data-q="nagasaki">長崎市<small>浜町・思案橋・駅前</small></button>
-      <button data-q="sasebo">佐世保市<small>駅前・四ヶ町</small></button>
-      <button data-q="isahaya">諫早・大村<small>駅・空港</small></button>
+      <button class="now" data-q="nagasaki">長崎市<small>浜町・思案橋・駅前</small></button>
+      <button data-q="sasebo">佐世保市<small>県北の中心</small></button>
+      <button data-q="isahaya">諫早市<small>諫早・多良見</small></button>
+      <button data-q="omura">大村市<small>新大村駅・空港</small></button>
       <button data-q="all">すべてのエリア<small>長崎県全体</small></button>
     </div>
-    <p class="stat">掲載中 <b id="sAll">0</b>社 ／ いま営業中 <b id="sOpen">0</b>社 ／ 5kmの最安めやす <b id="sCheap">¥0</b></p>
+    <p class="stat">掲載 <b id="sAll">0</b>社（営業所 <b id="sOff">0</b>か所）／ 長崎県公安委員会の公表情報（令和8年12月16日現在）</p>
   </div>
 </div>
 
@@ -269,23 +278,14 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
     <aside class="side" id="side">
       <h3>条件でしぼりこむ <button onclick="resetAll()">リセット</button></h3>
       <div class="grp">
-        <label class="switch">いま営業中だけ<input type="checkbox" id="oOpen"></label>
+        <p>名前・地名でさがす</p>
+        <input class="qin" id="qIn" type="search" placeholder="例：昴、思案橋、時津" autocomplete="off">
       </div>
       <div class="grp">
         <p>エリア</p>
         <div class="seg" id="segArea"></div>
       </div>
-      <div class="grp">
-        <p>行き先までのきょり</p>
-        <div class="stepper"><button onclick="setKm(S.km-1)" aria-label="へらす">－</button><output id="kmOut">5<small>km</small></output><button onclick="setKm(S.km+1)" aria-label="ふやす">＋</button></div>
-        <p class="hint">料金のめやすを、このきょりで計算します。</p>
-      </div>
-      <div class="grp">
-        <p>支払い方法</p>
-        <label class="switch">カードが使える<input type="checkbox" id="oCard"></label>
-        <label class="switch">QR決済が使える<input type="checkbox" id="oQR"></label>
-        <label class="switch">予約できる<input type="checkbox" id="oRes"></label>
-      </div>
+      <p class="hint">料金・営業時間・支払い方法でのしぼりこみは、業者さまの登録がそろったら使えるようになります。</p>
       <button class="done" onclick="closeSheet()">この条件で見る（<span id="doneCnt">0</span>件）</button>
     </aside>
 
@@ -296,12 +296,12 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
       <div class="list-h">
         <div><h2 id="listTitle">長崎県の運転代行</h2><div class="cnt"><b id="cnt">0</b> 件見つかりました</div></div>
         <select id="sortSel" aria-label="並びかえ">
-          <option value="rec">おすすめ順</option>
-          <option value="cheap">安い順</option>
-          <option value="open">営業中を先に</option>
-          <option value="late">遅くまで営業</option>
+          <option value="area">エリア順</option>
+          <option value="new">認定が新しい順</option>
+          <option value="old">認定が古い順（長く営業）</option>
         </select>
       </div>
+      <div class="src-note">ここに載っている会社は、<b>長崎県公安委員会が公表している認定業者一覧（令和8年12月16日現在）</b>をもとに掲載しています。料金・営業時間はまだ登録がないため、お電話で確認してください。</div>
       <div class="active-tags" id="tags"></div>
       <div class="grid" id="grid"></div>
 
@@ -315,20 +315,21 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
 
 <section class="band" id="price">
   <div class="wrap">
-    <div class="sec-h"><small>PRICE</small><h2>運転代行の料金のめやす</h2><p>きょりを動かすと、掲載中の代行の料金がすぐわかります。</p></div>
+    <div class="sec-h"><small>PRICE</small><h2>運転代行の料金のめやす</h2><p>料金は会社ごとに違います。電話で聞いた料金を入れると、だいたいの金額を計算できます。</p></div>
     <div class="calc">
       <div class="calc-box">
         <div class="km"><span id="kmV">5</span><small>km</small></div>
         <input type="range" id="kmR" min="1" max="40" value="5" aria-label="きょり">
-        <div class="res">
-          <div>いちばん安い<b id="rMin">-</b></div>
-          <div>平均<b id="rAvg">-</b></div>
-          <div>いちばん高い<b id="rMax">-</b></div>
+        <div class="cin">
+          <label>初乗り料金<span><input id="cBase" type="number" value="1500" min="0" step="100">円</span></label>
+          <label>初乗りのきょり<span><input id="cBkm" type="number" value="3" min="0" step="0.5">km まで</span></label>
+          <label>加算<span>1kmごとに<input id="cAdd" type="number" value="300" min="0" step="10">円</span></label>
         </div>
-        <p class="note">初乗り＋きょりの加算で計算しためやすです。深夜料金・待ち時間・立ち寄りの料金は入っていません。</p>
+        <div class="res1">だいたい<b id="rFare">-</b></div>
+        <p class="note">入っている数字は計算の例です（実在の会社の料金ではありません）。深夜料金・待ち時間・立ち寄りの料金は入っていません。</p>
       </div>
       <div class="howto">
-        <div><h4>初乗り料金</h4><p>乗ってから決まったきょり（2〜3kmが多い）までの料金です。長崎では1,000〜2,000円ぐらいが中心です。</p></div>
+        <div><h4>初乗り料金</h4><p>乗ってから決まったきょり（2〜3kmが多い）までの料金です。金額は会社ごとに違うので、呼ぶときに確認しましょう。</p></div>
         <div><h4>きょりの加算</h4><p>初乗りのきょりをこえると、1kmごと（会社によっては0.5kmごと）に料金が上がります。</p></div>
         <div><h4>そのほかの料金</h4><p>待ち時間、コンビニへの立ち寄り、同乗者を途中で降ろすときなどに、追加の料金がかかることがあります。</p></div>
       </div>
@@ -353,9 +354,10 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
     <div class="sec-h"><small>FAQ</small><h2>よくある質問</h2></div>
     <div class="faq">
       <details><summary>タクシーとくらべて高いですか？</summary><p>同じきょりなら、タクシー代とあまり変わらないか、少し高いぐらいが多いです。そのかわり、次の日に車を取りに行く手間がなくなります。</p></details>
-      <details><summary>予約はできますか？</summary><p>予約できる代行会社もあります。左の「予約できる」で絞りこむか、電話で聞いてください。</p></details>
+      <details><summary>予約はできますか？</summary><p>予約できる代行会社もあります。電話で聞いてください。</p></details>
       <details><summary>同乗者も一緒に乗れますか？</summary><p>あなたの車の定員の中で乗れます。途中で同乗者を降ろすときは、追加の料金がかかることがあります。</p></details>
-      <details><summary>代行会社がちゃんと認定されているか心配です。</summary><p>運転代行は、都道府県の公安委員会の認定が必要です。DAIKO+ナビでは、掲載のときに認定番号と保険の期限を確認します（このサンプルでは仮の番号です）。</p></details>
+      <details><summary>代行会社がちゃんと認定されているか心配です。</summary><p>運転代行は、都道府県の公安委員会の認定が必要です。DAIKO+ナビに載っている会社は、すべて長崎県公安委員会が公表している認定業者一覧（令和8年12月16日現在）に載っている会社です。それぞれの認定番号は「くわしく」で見られます。</p></details>
+      <details><summary>料金や営業時間がのっていないのはなぜ？</summary><p>公安委員会の一覧には、会社の名前・営業所・電話番号・認定番号だけが載っています。料金や営業時間は、業者さまがDAIKO+ナビに登録すると表示されます。</p></details>
       <details><summary>金曜・土曜の夜は来るまで時間がかかりますか？</summary><p>金曜・土曜の夜や雨の日は混みやすくなります。早めに連絡するか、予約できる会社を選ぶと安心です。</p></details>
     </div>
   </div>
@@ -364,7 +366,7 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
 <section class="band" id="join" style="padding-top:0;border-top:0">
   <div class="wrap">
     <div class="join">
-      <div><h3>運転代行会社さま、DAIKO+ナビに掲載しませんか？</h3><p>料金表・営業時間・お知らせは、会社さまがご自分で更新できます。アプリからの依頼も受けられます。</p></div>
+      <div><h3>掲載中の運転代行会社さまへ</h3><p>料金表・営業時間・お知らせを登録すると、お客さまに伝わりやすくなります。掲載内容の修正・掲載の取りやめのご依頼もこちらから受け付けます。</p></div>
       <a href="../lp/" target="_blank" rel="noopener">加盟・掲載のご案内 →</a>
     </div>
   </div>
@@ -373,12 +375,12 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
 <footer>
   <div class="wrap">
     <b>DAIKO+ ナビ</b>　運営：MOVELIA（サンプル表示）
-    <p class="sample">これは制作の確認用サンプルです。掲載している代行会社・電話番号・料金・認定番号はすべて架空です。電話ボタンを押しても発信されません。</p>
+    <p class="sample">これは制作中の確認用ページです。代行会社の名前・営業所・電話番号・認定番号は、長崎県公安委員会が公表している「自動車運転代行業認定状況一覧表」（令和8年12月16日現在・長崎県警察ホームページ）をもとにしています。最新の認定状況は長崎県警察ホームページでご確認ください。電話ボタンを押すと、その会社に実際に電話がかかります。</p>
   </div>
 </footer>
 
 <div class="fixbar">
-  <a href="#list" onclick="openSheet();return false" style="background:var(--navy);color:#fff">条件でしぼる</a>
+  <a href="#list" onclick="openSheet();return false" style="background:var(--navy);color:#fff">エリア・名前でさがす</a>
   <a href="../" target="_blank" rel="noopener" style="background:var(--blue);color:#fff">アプリで呼ぶ</a>
 </div>
 <div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
@@ -386,84 +388,201 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
 
 <script>
 
-/* ===== 架空の代行会社（サンプル） ===== */
+/* ===== 掲載データ：長崎県公安委員会「自動車運転代行業認定状況一覧表」（令和8年12月16日現在）より =====
+   出典：長崎県警察 https://www.police.pref.nagasaki.jp/police/kotsu-anzen/kotsuanzenjoho/untendaikou-joukyou/ */
+const SRC_DATE="令和8年12月16日";
 const AREAS={
-  "nagasaki":{name:"長崎市",sub:["浜町","思案橋","長崎駅","住吉","浦上","新地"]},
-  "togitsu":{name:"時津・長与",sub:["時津","長与"]},
-  "isahaya":{name:"諫早市",sub:["諫早駅","栄町","多良見"]},
-  "omura":{name:"大村市",sub:["大村駅","新大村駅","空港"]},
-  "sasebo":{name:"佐世保市",sub:["佐世保駅","四ヶ町","早岐"]},
-  "shimabara":{name:"島原・雲仙",sub:["島原","小浜"]}
+  "nagasaki":{name:"長崎市"},
+  "togitsu":{name:"時津・長与"},
+  "isahaya":{name:"諫早市"},
+  "omura":{name:"大村市"},
+  "sasebo":{name:"佐世保市"},
+  "higashi":{name:"川棚・波佐見・東彼杵"},
+  "kenpoku":{name:"平戸・松浦・佐々"},
+  "shimabara":{name:"島原・雲仙・南島原"},
+  "ritou":{name:"五島・壱岐・対馬"}
 };
-// open/close は 24時をこえる場合 26 など。closedは休みの曜日（0=日）
+const hw=t=>t.replace(/[Ａ-Ｚａ-ｚ０-９]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0xFEE0)).replace(/　/g," ");
 const CO=[
- {id:1,name:"つきあかり代行",areas:["nagasaki","togitsu"],spots:["浜町","思案橋","長崎駅","住吉"],open:20,close:27,closed:[],tel:"090-0000-0101",base:1500,baseKm:3,addKm:1,add:300,other:"待ち時間5分ごと300円",pay:["現金","カード","PayPay"],inv:true,point:"DAIKO+ナビを見たで100円引き",news:["12/21","本日も4台で営業しています。"],cars:4,reserve:true,plus:true,rank:1},
- {id:2,name:"ほしぞら代行",areas:["nagasaki"],spots:["浜町","思案橋","新地","浦上"],open:19,close:26,closed:[],tel:"090-0000-0102",base:1200,baseKm:2,addKm:1,add:300,other:"経由1か所につき200円",pay:["現金","PayPay","楽天ペイ","d払い"],inv:true,point:"女性ドライバー在籍",news:["12/20","年末は混み合います。お早めにお電話ください。"],cars:3,reserve:true,plus:true,rank:2},
- {id:3,name:"さざなみ運転代行",areas:["nagasaki","togitsu"],spots:["時津","長与","住吉","浦上"],open:20,close:26,closed:[1],tel:"090-0000-0103",base:1800,baseKm:3,addKm:1,add:250,other:"長距離（20km以上）は割引あり",pay:["現金","カード"],inv:false,point:"長距離がお得",news:["12/19","月曜日は定休日です。"],cars:2,reserve:false,plus:false,rank:4},
- {id:4,name:"ともしび代行",areas:["isahaya","omura","nagasaki"],spots:["諫早駅","栄町","大村駅","多良見"],open:18.5,close:26,closed:[],tel:"090-0000-0104",base:1500,baseKm:3,addKm:1,add:300,other:"予約は18:30から受付",pay:["現金","PayPay","au PAY"],inv:true,point:"諫早⇔長崎の長距離も対応",news:["12/21","本日営業中です。"],cars:3,reserve:true,plus:true,rank:3},
- {id:5,name:"こもれび代行",areas:["sasebo"],spots:["佐世保駅","四ヶ町","早岐"],open:20,close:27,closed:[0],tel:"090-0000-0105",base:1300,baseKm:2,addKm:1,add:300,other:"待ち時間10分まで無料",pay:["現金","カード","PayPay","LINE Pay"],inv:true,point:"リピーターは100円引き",news:["12/18","日曜日はお休みです。"],cars:3,reserve:true,plus:true,rank:5},
- {id:6,name:"みなと運転代行",areas:["nagasaki"],spots:["長崎駅","新地","浜町"],open:21,close:26,closed:[0],tel:"090-0000-0106",base:1000,baseKm:2,addKm:0.5,add:150,other:"コンビニ立ち寄り1回100円",pay:["現金"],inv:false,point:"初乗り1,000円",news:["12/15","金・土は3時まで営業します。"],cars:2,reserve:false,plus:false,rank:6},
- {id:7,name:"おおむら代行サービス",areas:["omura","isahaya"],spots:["大村駅","新大村駅","空港","諫早駅"],open:19,close:25,closed:[],tel:"090-0000-0107",base:1600,baseKm:3,addKm:1,add:300,other:"空港からの送りも予約OK",pay:["現金","カード","PayPay"],inv:true,point:"空港・新幹線の駅から対応",news:["12/20","新大村駅からのご利用が増えています。"],cars:2,reserve:true,plus:true,rank:7},
- {id:8,name:"くじら代行",areas:["sasebo"],spots:["佐世保駅","四ヶ町"],open:20,close:26,closed:[],tel:"090-0000-0108",base:1500,baseKm:3,addKm:1,add:350,other:"深夜1時以降は200円増し",pay:["現金","PayPay"],inv:false,point:"",news:["12/16","本日営業中です。"],cars:2,reserve:false,plus:false,rank:8},
- {id:9,name:"うんぜん代行",areas:["shimabara"],spots:["島原","小浜"],open:19,close:25,closed:[3],tel:"090-0000-0109",base:2000,baseKm:4,addKm:1,add:300,other:"旅館・ホテルからのお迎えもOK",pay:["現金","カード"],inv:true,point:"温泉街からの送りに対応",news:["12/14","水曜日は定休日です。"],cars:2,reserve:true,plus:false,rank:9},
- {id:10,name:"いなさ代行",areas:["nagasaki"],spots:["思案橋","浦上","住吉"],open:20,close:28,closed:[],tel:"090-0000-0110",base:1400,baseKm:2.5,addKm:1,add:300,other:"朝4時まで営業",pay:["現金","PayPay","d払い"],inv:true,point:"朝4時まで営業",news:["12/21","今夜も朝4時まで走ります。"],cars:3,reserve:false,plus:true,rank:10}
-];
+["株式会社長崎運転代行センター", "長崎市出島町", "095-827-6733", "H14.8.22", 2, "nagasaki", 0],
+["セブンネッツ代行サービス", "長崎市東町", "095-838-2226", "H22.11.26", 247, "nagasaki", 0],
+["アーティー運転代行", "長崎市大井手町", "095-895-8095", "H25.5.21", 303, "nagasaki", 0],
+["Ａｎｏｔｈｅｒ運転代行", "長崎市大井手町", "095-823-8900", "H25.5.21", 303, "nagasaki", 0],
+["マッシュ代行", "長崎市矢上町", "090-4776-8649", "H27.10.6", 350, "nagasaki", 0],
+["スカイ代行社", "長崎市緑町", "080-2730-3050", "H31.1.4", 388, "nagasaki", 0],
+["エイブル", "長崎市かき道二丁目", "090-1343-8015", "R2.5.7", 401, "nagasaki", 0],
+["エイブルⅡ", "長崎市上戸石町", "070-9166-0753", "R2.5.7", 401, "nagasaki", 0],
+["たすかる", "長崎市平山町", "090-9488-4465", "H24.1.23", 275, "nagasaki", 0],
+["運転代行サポート", "長崎市ﾀﾞｲﾔﾗﾝﾄﾞ三丁目", "080-6438-7246", "H24.3.7", 279, "nagasaki", 0],
+["運転代行ＣｏＣｏ", "長崎市平山台２丁目", "090-2580-1130", "H29.12.18", 378, "nagasaki", 0],
+["ケイズ運転代行", "長崎市三川町", "090-8417-5829", "H19.7.5", 155, "nagasaki", 0],
+["イーグル", "長崎市住吉町", "080-5288-0196", "H20.4.11", 179, "nagasaki", 0],
+["わんわん代行", "長崎市横尾二丁目", "090-7989-0111", "H24.2.28", 277, "nagasaki", 0],
+["ピース運転代行", "長崎市本原町", "090-6639-7598", "H27.5.11", 343, "nagasaki", 0],
+["ドリーム", "長崎市城山台一丁目", "090-4346-8518", "H27.9.15", 348, "nagasaki", 0],
+["昴運転代行", "長崎市三原１丁目", "090-3296-8997", "R4.6.23", 419, "nagasaki", 0],
+["昴運転代行Ⅱ", "長崎市愛宕１丁目", "090-3296-8997", "R4.6.23", 419, "nagasaki", 0],
+["チェンジ", "長崎市千歳町", "080-2237-3832", "R5.9.12", 432, "nagasaki", 0],
+["ちゃんぽん代行", "長崎市三原１丁目", "080-9245-0065", "R7.7.25", 443, "nagasaki", 0],
+["リピート運転代行", "西彼杵郡時津町野田郷", "080-6424-4730", "R1.12.24", 398, "togitsu", 0],
+["きらきら運転代行", "長崎市京泊二丁目", "080-5244-0388", "R2.11.4", 408, "nagasaki", 0],
+["らびっとくん代行", "西彼杵郡時津町野田郷", "090-7928-8025", "R4.5.25", 418, "togitsu", 0],
+["運転代行カエル君", "西彼杵郡時津町野田郷", "090-6633-7876", "R4.12.22", 424, "togitsu", 0],
+["アドバンス運転代行", "西彼杵郡長与町高田郷", "080-3377-0766", "R5.5.1", 427, "togitsu", 0],
+["オレンジ運転代行", "長崎市赤首町", "080-9244-5557", "R8.9.8", 453, "nagasaki", 0],
+["コスモス代行運転", "諫早市目代町", "0957-22-8779", "H14.9.20", 19, "isahaya", 0],
+["セブン代行", "諫早市天満町", "090-3661-0194", "H18.7.19", 127, "isahaya", 0],
+["めがね橋代行", "諫早市赤崎町", "0957-21-9166", "H19.10.19", 164, "isahaya", 0],
+["みどり代行運転", "諫早市小船越町", "080-5217-8266", "H20.10.30", 191, "isahaya", 0],
+["べべんこ代行", "諫早市小川町", "090-3737-0091", "H20.10.30", 192, "isahaya", 0],
+["はる代行", "諫早市城見町", "090-5288-0007", "H21.11.18", 214, "isahaya", 0],
+["良心運転代行", "諫早市飯盛町後田", "090-3660-3053", "H21.12.25", 218, "isahaya", 0],
+["ふたば代行", "諫早市多良見町中里", "090-7922-6667", "H22.2.5", 224, "isahaya", 0],
+["飯盛代行", "諫早市飯盛町平古場", "0957-48-1010", "H22.12.2", 250, "isahaya", 0],
+["スマイル運転代行", "諫早市小野島町", "0957-24-2229", "H23.3.16", 259, "isahaya", 0],
+["エース代行", "諫早市貝津町", "090-8917-2775", "H25.6.13", 305, "isahaya", 0],
+["ＮＥＸＴ代行", "諫早市貝津町", "080-2750-5880", "H26.6.19", 320, "isahaya", 0],
+["アフター運転代行", "諫早市白浜町", "090-1149-4529", "H26.6.27", 321, "isahaya", 0],
+["スター代行", "諫早市真崎町", "080-5248-3329", "H27.12.10", 352, "isahaya", 0],
+["ターボ運転代行", "諫早市川床町", "080-2748-8550", "H27.12.17", 353, "isahaya", 0],
+["勝丸運転代行", "諫早市多良見町木床", "080-2727-8088", "H28.11.29", 367, "isahaya", 0],
+["ナイン運転代行", "諫早市泉町", "090-8418-0120", "H31.2.20", 389, "isahaya", 0],
+["誠運転代行", "諫早市小船越町", "080-8565-1772", "R1.5.27", 393, "isahaya", 0],
+["諫早代行", "諫早市高来町船津", "0957-24-1984", "R2.8.27", 405, "isahaya", 0],
+["のんのこ運転代行", "諫早市西郷町", "080-6405-3382", "R2.12.3", 410, "isahaya", 0],
+["益子運転代行", "諫早市天満町", "090-9407-5801", "R3.8.12", 414, "isahaya", 0],
+["ぴーす代行", "諫早市西郷町", "090-2718-6200", "R4.9.16", 421, "isahaya", 0],
+["風の木運転代行", "諫早市小船越町", "090-3327-9890", "R5.5.10", 428, "isahaya", 0],
+["あんぜん運転代行", "諫早市東本町", "080-5219-5358", "R5.6.20", 430, "isahaya", 0],
+["タイムリー", "諫早市多良見町囲", "080-1740-8285", "R5.8.31", 431, "isahaya", 0],
+["まっつん代行", "諫早市小船越町", "090-7927-7010", "R7.3.19", 438, "isahaya", 0],
+["WEEKEND代行", "諫早市多良見町市布", "070-3775-2366", "R8.2.4", 447, "isahaya", 0],
+["さくら運転代行", "諫早市西里町", "090-9726-2257", "R8.4.3", 450, "isahaya", 0],
+["５５運転代行", "諫早市小長井町大搦", "080-5216-0055", "R8.12.16", 454, "isahaya", 0],
+["おくむら運転代行", "雲仙市小浜町北木指", "0957-74-9006", "H17.7.28", 108, "shimabara", 0],
+["梅代行", "雲仙市国見町土黒戊", "090-9601-7446", "H18.12.1", 133, "shimabara", 0],
+["おばま代行", "雲仙市小浜町北野", "0957-74-5151", "H19.3.29", 151, "shimabara", 0],
+["真心運転代行", "雲仙市吾妻町大木場名", "080-5250-6168", "H20.6.27", 181, "shimabara", 0],
+["岩戸代行", "雲仙市瑞穂町西郷戊", "0957-77-2738", "H23.11.25", 271, "shimabara", 0],
+["Ｔ・Ｍ代行", "雲仙市南串山町丙", "090-9729-9682", "H27.2.20", 341, "shimabara", 0],
+["山猿代行", "雲仙市国見町多以良戊", "090-9076-8574", "R7.6.25", 441, "shimabara", 0],
+["代行運転トライ", "島原市船泊町丁", "0957-64-6875", "H14.9.5", 12, "shimabara", 0],
+["九州トータルサービス", "島原市上の原町三丁目", "0957-64-3840", "H14.10.4", 32, "shimabara", 0],
+["ＨＩＲＯ代行", "島原市上の原三丁目", "0957-63-1401", "H21.8.11", 207, "shimabara", 0],
+["島原代行運転サービス", "島原市浦田二丁目", "0957-63-0972", "H25.3.27", 302, "shimabara", 0],
+["代行運転島原陸送", "島原市中堀町", "080-6412-2136", "H26.2.18", 311, "shimabara", 0],
+["ミナト代行センターⅡ", "島原市大下町丙", "0957-64-7332", "H26.5.14", 317, "shimabara", 0],
+["代行かえる島原", "島原市下折橋町", "0957-63-4262", "H27.1.22", 336, "shimabara", 0],
+["くるまや代行", "島原市南崩山町", "0957-64-3330", "H30.8.3", 382, "shimabara", 0],
+["ミナト代行センター", "島原市大下町丙", "0957-64-7330", "H30.12.19", 387, "shimabara", 0],
+["くにみ代行", "島原市有明町", "090-3603-3356", "R7.4.10", 439, "shimabara", 0],
+["南島原代行", "南島原市有家町中須川", "070-8307-4451", "H18.3.16", 123, "shimabara", 0],
+["渚代行", "南島原市加津佐町乙", "0957-87-3930", "H19.7.18", 157, "shimabara", 0],
+["きずな交通", "南島原市深江町甲", "0957-72-4519", "H20.10.30", 189, "shimabara", 0],
+["口加代行", "南島原市加津佐町丁", "0957-87-4188", "H23.2.17", 254, "shimabara", 0],
+["ありま代行", "南島原市北有馬町丁", "090-7475-4327", "H24.7.23", 285, "shimabara", 0],
+["ありえ代行", "南島原市有家町石田", "090-5744-5072", "H29.4.20", 374, "shimabara", 0],
+["スキップ代行", "南島原市南有馬町乙", "0957-85-3487", "H29.9.11", 377, "shimabara", 0],
+["韋駄天観光", "南島原市有家町石田", "080-2773-6191", "R2.11.4", 407, "shimabara", 0],
+["ハヤブサ代行", "南島原市西有家町須川", "090-4018-8823", "R3.2.16", 412, "shimabara", 0],
+["ひより代行", "南島原市布津町丙", "080-1337-7001", "R4.3.23", 416, "shimabara", 0],
+["トトロ代行", "大村市玖島三丁目", "090-2509-1873", "H22.4.20", 231, "omura", 0],
+["ＲＵＮ運転代行", "大村市木場二丁目", "080-8570-2583", "H24.11.30", 299, "omura", 0],
+["大村運転代行", "大村市植松三丁目", "0957-53-5570", "H26.6.27", 322, "omura", 0],
+["参上代行運転", "大村市西三城町", "090-7922-3100", "H27.7.29", 345, "omura", 0],
+["安心運転代行", "大村市木場１丁目", "0957-52-0027", "H27.8.20", 347, "omura", 0],
+["コール代行運転", "大村市原口町", "080-3970-6747", "H28.6.24", 358, "omura", 0],
+["ファースト運転代行", "大村市杭出津二丁目", "080-6444-2712", "H28.7.6", 359, "omura", 0],
+["にこにこ代行運転", "大村市植松２丁目", "080-6416-1539", "H30.11.5", 386, "omura", 0],
+["マーク運転代行", "大村市竹松本町", "090-9402-2817", "R2.4.22", 400, "omura", 0],
+["イチゴー代行運転", "大村市小路口本町", "070-3777-6531", "R3.4.21", 413, "omura", 0],
+["ムーン代行", "大村市平町", "090-1833-2951", "R4.7.19", 420, "omura", 0],
+["Merci代行", "大村市西本町", "080-2752-0325", "R8.3.16", 449, "omura", 0],
+["マックス運転代行", "東彼杵郡川棚町中山郷", "0956-82-3364", "H22.11.2", 246, "higashi", 0],
+["波佐見代行", "東彼杵郡波佐見町田ノ頭郷", "0956-27-6338", "H30.10.4", 383, "higashi", 0],
+["プラスワン", "東彼杵郡東彼杵町蔵本郷", "090-3076-6835", "R7.9.2", 444, "higashi", 0],
+["ＹＳ運転代行", "佐世保市早苗町", "090-2964-7352", "H18.11.29", 135, "sasebo", 0],
+["あいおい運転代行", "佐世保市陣の内町", "090-4980-8058", "H21.12.25", 220, "sasebo", 0],
+["シエロ運転代行", "佐世保市若竹台町", "090-5934-9279", "H24.8.21", 289, "sasebo", 0],
+["ＳＡＫＵＲＡ運転代行", "佐世保市花高二丁目", "080-6452-5473", "H29.3.29", 373, "sasebo", 0],
+["かおり運転代行", "佐世保市広田二丁目", "080-8361-1122", "R1.10.17", 395, "sasebo", 0],
+["みどり車代行", "佐世保市島地町", "0956-24-9545", "H14.9.12", 15, "sasebo", 0],
+["アンクル運転代行", "佐世保市山県町", "090-6421-4154", "H20.1.7", 173, "sasebo", 0],
+["運転代行うめちゃん", "佐世保市日宇町", "090-8299-1674", "H21.12.25", 219, "sasebo", 0],
+["アップル運転代行", "佐世保市原分町", "080-2728-6818", "H22.12.2", 248, "sasebo", 0],
+["Ｎｅｏ運転代行", "佐世保市日宇町", "080-1771-6003", "H25.10.11", 308, "sasebo", 0],
+["夜店運転代行", "佐世保市須田尾町", "090-2509-0500", "R5.5.1", 426, "sasebo", 0],
+["はっぴぃ運転代行", "佐世保市高天町", "090-7298-3150", "R6.5.23", 434, "sasebo", 0],
+["KING運転代行", "佐世保市赤崎町", "090-8352-4911", "R7.5.7", 440, "sasebo", 0],
+["あおい運転代行", "佐世保市塩浜町", "0956-25-2998", "R8.9.1", 452, "sasebo", 0],
+["カーズ運転代行", "佐世保市上相浦町", "090-8662-7188", "H31.4.3", 391, "sasebo", 0],
+["佐世保代行", "佐世保市野中町", "090-2398-5523", "R2.7.13", 402, "sasebo", 0],
+["クレア運転代行", "佐世保市大潟町", "080-1729-5624", "R5.5.10", 429, "sasebo", 0],
+["しおんちゃん代行", "佐世保市母ヶ浦町", "090-8938-1323", "R7.12.16", 446, "sasebo", 0],
+["ナイト代行", "北松浦郡佐々町羽須和免", "0956-63-3786", "H18.2.23", 121, "kenpoku", 0],
+["ＶＩＰ代行", "佐世保市吉井町福井", "0956-64-3008", "H21.12.1", 215, "sasebo", 0],
+["ゆうし運転代行", "佐世保市小佐々町西川内", "090-1194-4019", "H26.3.26", 314, "sasebo", 0],
+["かけちゃん代行", "北松浦郡佐々町小浦免", "090-4344-0018", "R3.8.27", 415, "kenpoku", 0],
+["運転代行 運び屋", "北松浦郡佐々町野寄免", "080-1758-4453", "R7.12.3", 445, "kenpoku", 0],
+["ハート運転代行", "松浦市御厨町川内免", "090-1192-1359", "H17.7.28", 110, "kenpoku", 0],
+["パール運転代行", "松浦市志佐町里免", "0956-72-1322", "H21.10.29", 212, "kenpoku", 0],
+["ひかり運転代行", "松浦市志佐町高野免", "080-5276-0116", "H30.3.15", 379, "kenpoku", 0],
+["俺の代行", "松浦市志佐町浦免", "090-1088-9874", "H31.4.11", 392, "kenpoku", 0],
+["ライオン代行", "平戸市獅子町", "0950-28-0108", "H16.3.11", 77, "kenpoku", 0],
+["県北代行", "平戸市鏡川町", "090-1871-6811", "H21.3.2", 199, "kenpoku", 0],
+["運転代行黄門ちゃま", "平戸市田平町山内免", "0950-57-0122", "H28.8.9", 362, "kenpoku", 0],
+["マンボウ運転代行", "平戸市田平町以善免", "080-8392-0199", "R8.3.11", 448, "kenpoku", 0],
+["ひまわり代行", "五島市吉久木町", "0959-72-3884", "H22.12.9", 251, "ritou", 0],
+["Ｎｉｇｈｔ Ｗｉｎｇ代行", "五島市上大津町", "090-7463-1357", "H25.3.12", 301, "ritou", 0],
+["ごとう運転代行", "五島市松山町", "090-9798-7584", "R7.6.30", 442, "ritou", 0],
+["シン運転代行", "壱岐市郷ノ浦町本村触", "0920-47-0390", "H23.9.22", 266, "ritou", 0],
+["月あかり運転代行", "壱岐市郷ノ浦町本村触", "080-3978-1500", "R2.7.13", 403, "ritou", 0],
+["代行８～ｅｉｇｈｔ～", "壱岐市郷ノ浦町郷ノ浦", "090-9655-8885", "R2.9.23", 406, "ritou", 0],
+["壱岐ドライバーサービス", "壱岐市郷ノ浦町本村触", "080-6412-3206", "R7.3.13", 437, "ritou", 0],
+["運転代行みゆか", "対馬市厳原町東里", "0920-52-0773", "H28.4.28", 354, "ritou", 0]
+].map((r,i)=>({id:i+1,name:hw(r[0]),addr:r[1].normalize("NFKC"),tel:r[2],date:r[3],no:r[4],area:r[5],rest:!!r[6]}));
 
 /* ===== 計算 ===== */
 const yen=n=>"¥"+Math.round(n).toLocaleString();
-function fareAt(c,km){ if(km<=c.baseKm)return c.base; return c.base+Math.ceil((km-c.baseKm)/c.addKm)*c.add; }
-function hhmm(h){const H=Math.floor(h),M=Math.round((h-H)*60);return (H%24)+":"+String(M).padStart(2,"0")}
-function nowJST(){const d=new Date(Date.now()+(new Date().getTimezoneOffset()+540)*60000);return d}
-function statusOf(c){
-  const d=nowJST(); let h=d.getHours()+d.getMinutes()/60, dow=d.getDay();
-  // 深夜（0〜6時）は前日の営業として見る
-  if(h<6){h+=24;dow=(dow+6)%7}
-  if(c.closed.includes(dow))return {k:"closed",t:"本日定休日"};
-  if(h>=c.open&&h<c.close)return {k:"open",t:"いま営業中"};
-  if(h<c.open&&c.open-h<=2)return {k:"soon",t:"まもなく営業（"+hhmm(c.open)+"〜）"};
-  if(h<c.open)return {k:"closed",t:"本日 "+hhmm(c.open)+" から営業"};
-  return {k:"closed",t:"本日の営業は終了"};
-}
-const DOW="日月火水木金土";
-const hoursText=c=>hhmm(c.open)+"〜"+(c.close>=24?"翌":"")+hhmm(c.close)+(c.closed.length?"（"+c.closed.map(i=>DOW[i]).join("・")+"曜休み）":"（年中無休）");
-const isCard=c=>c.pay.includes("カード");
-const isQR=c=>c.pay.some(p=>!["現金","カード"].includes(p));
+const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
+// H14.8.22 → 20020822 のような数字（並びかえ用）／ 表示用の西暦
+function ymd(d){const m=d.match(/([HR])(\d+)\.(\d+)\.(\d+)/);const y=(m[1]==="H"?1988:2018)+ +m[2];return y*10000+ +m[3]*100+ +m[4]}
+function dateText(d){const v=ymd(d);return Math.floor(v/10000)+"年"+Math.floor(v%10000/100)+"月"+(v%100)+"日"}
+const yearsOf=c=>{const n=new Date().getFullYear();return n-Math.floor(ymd(c.date)/10000)};
+const norm=s=>s.normalize("NFKC").toLowerCase().replace(/\s/g,"");
 
 /* ===== 状態 ===== */
-const S={area:"",sort:"rec",km:5,open:false,card:false,qr:false,res:false};
+const S={area:"",sort:"area",q:""};
 const $=id=>document.getElementById(id);
 
 function filtered(){
-  let L=CO.filter(c=>!S.area||c.areas.includes(S.area));
-  if(S.open)L=L.filter(c=>statusOf(c).k==="open");
-  if(S.card)L=L.filter(isCard);
-  if(S.qr)L=L.filter(isQR);
-  if(S.res)L=L.filter(c=>c.reserve);
-  const ord={open:0,soon:1,closed:2};
-  if(S.sort==="rec")L.sort((a,b)=>ord[statusOf(a).k]-ord[statusOf(b).k]||a.rank-b.rank);
-  if(S.sort==="cheap")L.sort((a,b)=>fareAt(a,S.km)-fareAt(b,S.km));
-  if(S.sort==="open")L.sort((a,b)=>ord[statusOf(a).k]-ord[statusOf(b).k]||a.rank-b.rank);
-  if(S.sort==="late")L.sort((a,b)=>b.close-a.close);
+  let L=CO.filter(c=>!S.area||c.area===S.area);
+  if(S.q){const q=norm(S.q);L=L.filter(c=>norm(c.name+c.addr).includes(q))}
+  L=[...L];
+  if(S.sort==="new")L.sort((a,b)=>ymd(b.date)-ymd(a.date));
+  if(S.sort==="old")L.sort((a,b)=>ymd(a.date)-ymd(b.date));
   return L;
 }
 
+function telBtn(c,cls){
+  if(c.rest)return `<span class="btn-tel off">休業中（公表情報より）</span>`;
+  return `<a class="btn-tel ${cls||""}" href="tel:${c.tel.replace(/-/g,"")}">📞 ${c.tel}</a>`;
+}
+
 function card(c){
-  const st=statusOf(c), f=fareAt(c,S.km);
   return `<article class="card">
     <div class="c-head">
-      <span class="pill ${st.k}"><i></i>${st.t}</span>
-      <div class="c-name"><h3>${c.name}</h3>${c.plus?'<span class="app">アプリ対応</span>':""}</div>
-      <div class="c-area">${c.areas.map(a=>AREAS[a].name).join("・")}</div>
+      <span class="pill ${c.rest?"closed":"ok"}"><i></i>${c.rest?"休業中":"公安委員会 認定"}</span>
+      <div class="c-name"><h3>${esc(c.name)}</h3></div>
+      <div class="c-area">${AREAS[c.area].name}</div>
     </div>
-    <div class="c-price"><span class="lb">${S.km}kmで</span><b>約${yen(f)}</b><span class="sub">（初乗り ${yen(c.base)}）</span></div>
     <ul class="c-facts">
-      <li>🕗<span>${hoursText(c)}</span></li>
-      <li>📍<span>${c.spots.join("・")}</span></li>
-      <li>💳<span>${c.pay.join("・")}${c.reserve?"　／　予約OK":""}</span></li>
+      <li>📍<span>営業所：${esc(c.addr)}</span></li>
+      <li>📄<span>認定番号：第${c.no}号（${dateText(c.date)}）</span></li>
+      <li>🕗<span class="mute">料金・営業時間：まだ登録がありません</span></li>
     </ul>
-    ${c.point?`<div class="c-point">${c.point}</div>`:""}
     <div class="c-foot">
-      <a class="btn-tel ${st.k==="open"?"":"off"}" href="tel:${c.tel.replace(/-/g,"")}" onclick="return sampleTel(event)">📞 ${st.k==="open"?"電話する":"電話する（営業時間外）"}</a>
+      ${telBtn(c)}
       <button class="btn-more" onclick="openM(${c.id})">くわしく</button>
     </div>
   </article>`;
@@ -474,50 +593,42 @@ function render(){
   $("grid").innerHTML=L.length?L.map(card).join(""):'<div class="empty">条件に合う代行が見つかりませんでした。<br><button onclick="resetAll()">条件をリセットする</button></div>';
   $("cnt").textContent=L.length; $("doneCnt").textContent=L.length;
   $("listTitle").textContent=(S.area?AREAS[S.area].name:"長崎県")+"の運転代行";
-  const tags=[S.open&&"いま営業中",S.card&&"カードOK",S.qr&&"QR決済OK",S.res&&"予約OK",S.km+"kmで計算"].filter(Boolean);
-  $("tags").innerHTML=tags.map(t=>`<span>${t}</span>`).join("");
-  // 左の絞り込み
+  const tags=[S.q&&("「"+S.q+"」で検索"),{area:"エリア順",new:"認定が新しい順",old:"認定が古い順"}[S.sort]].filter(Boolean);
+  $("tags").innerHTML=tags.map(t=>`<span>${esc(t)}</span>`).join("");
   document.querySelectorAll("#segArea button").forEach(b=>b.classList.toggle("on",b.dataset.a===S.area));
-  $("oOpen").checked=S.open;$("oCard").checked=S.card;$("oQR").checked=S.qr;$("oRes").checked=S.res;
-  $("kmOut").innerHTML=S.km+"<small>km</small>";
+  if($("qIn").value!==S.q)$("qIn").value=S.q;
   $("sortSel").value=S.sort;
-  // スマホの上の列
-  $("mrow").innerHTML=`<button class="filter" onclick="openSheet()">⚙ しぼりこみ</button><button class="${S.open?"open-on":""}" onclick="S.open=!S.open;render()">いま営業中</button>`+
+  $("mrow").innerHTML=`<button class="filter" onclick="openSheet()">⚙ しぼりこみ</button>`+
     `<button data-a="" class="${S.area===""?"on":""}">すべて</button>`+Object.entries(AREAS).map(([k,a])=>`<button data-a="${k}" class="${S.area===k?"on":""}">${a.name}</button>`).join("");
-  // 数字
-  $("sAll").textContent=CO.length;
-  $("sOpen").textContent=CO.filter(c=>statusOf(c).k==="open").length;
-  $("sCheap").textContent=yen(Math.min(...CO.map(c=>fareAt(c,5))));
 }
 
-function setKm(k){S.km=Math.max(1,Math.min(40,k));$("kmR").value=S.km;calc();render()}
-function resetAll(){Object.assign(S,{area:"",sort:"rec",km:5,open:false,card:false,qr:false,res:false});$("kmR").value=5;calc();render()}
+function resetAll(){Object.assign(S,{area:"",sort:"area",q:""});render()}
 function openSheet(){$("side").classList.add("sheet");$("sheetBg").classList.add("on")}
 function closeSheet(){$("side").classList.remove("sheet");$("sheetBg").classList.remove("on");$("list").scrollIntoView({behavior:"smooth"})}
 
+/* 料金の計算例（会社ごとに違うので、数字を入れて計算できるようにする） */
 function calc(){
-  const km=+$("kmR").value; $("kmV").textContent=km;
-  const fs=CO.map(c=>fareAt(c,km));
-  $("rMin").textContent=yen(Math.min(...fs));
-  $("rAvg").textContent=yen(Math.round(fs.reduce((a,b)=>a+b,0)/fs.length/10)*10);
-  $("rMax").textContent=yen(Math.max(...fs));
+  const km=+$("kmR").value, base=+$("cBase").value||0, bkm=+$("cBkm").value||0, add=+$("cAdd").value||0;
+  $("kmV").textContent=km;
+  const f=km<=bkm?base:base+Math.ceil(km-bkm)*add;
+  $("rFare").textContent=yen(f);
 }
 
-function sampleTel(e){e.preventDefault();toast("サンプルのため電話はかかりません（仮の番号です）");return false}
 function toast(t){let d=$("toast");if(!d){d=document.createElement("div");d.id="toast";d.style.cssText="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#0e1a33;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:200;max-width:92%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)";document.body.appendChild(d)}d.textContent=t;d.style.display="block";clearTimeout(d._t);d._t=setTimeout(()=>d.style.display="none",2600)}
 
 function openM(id){
-  const c=CO.find(x=>x.id===id), st=statusOf(c);
-  const rows=[["営業時間",hoursText(c)],["対応エリア",c.areas.map(a=>AREAS[a].name).join("・")],["よく行く場所",c.spots.join("・")],["初乗り",c.baseKm+"kmまで "+yen(c.base)],["加算",c.addKm+"kmごとに "+yen(c.add)],["その他",c.other],["支払い",c.pay.join("・")+(c.inv?"（インボイス対応）":"")],["予約",c.reserve?"できます":"当日のみ"],["台数",c.cars+"台"],["電話番号",c.tel+"（仮）"],["認定番号","長崎県公安委員会 第00000"+c.id+"号（仮）"]];
-  $("mbox").innerHTML=`<div class="m-top"><div><span class="pill ${st.k}"><i></i>${st.t}</span><h3>${c.name}</h3></div><button class="x" onclick="closeM()" aria-label="閉じる">✕</button></div>
+  const c=CO.find(x=>x.id===id);
+  const same=CO.filter(x=>x.no===c.no&&x.id!==c.id);
+  const rows=[["事業所名",esc(c.name)],["営業所",esc(c.addr)],["電話番号",c.rest?c.tel+"（休業中）":c.tel],["認定",`長崎県公安委員会 第${c.no}号<br><small>認定日：${dateText(c.date)}</small>`],
+    ...(same.length?[["同じ会社の営業所",same.map(x=>esc(x.name)+"（"+esc(x.addr)+"）").join("<br>")]]:[]),
+    ["料金","まだ登録がありません"],["営業時間","まだ登録がありません"],["支払い方法","まだ登録がありません"]];
+  $("mbox").innerHTML=`<div class="m-top"><div><span class="pill ${c.rest?"closed":"ok"}"><i></i>${c.rest?"休業中":"公安委員会 認定"}</span><h3>${esc(c.name)}</h3></div><button class="x" onclick="closeM()" aria-label="閉じる">✕</button></div>
    <div style="padding:0 18px 16px">
-     <div class="ftbl">${[3,5,10,20].map(k=>`<div>${k}kmで<b>${yen(fareAt(c,k))}</b></div>`).join("")}</div>
-     ${c.point?`<div class="c-point" style="margin:0 0 6px">${c.point}</div>`:""}
      <table>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table>
-     <p class="news"><time>${c.news[0]}</time>${c.news[1]}</p>
+     <p class="news">掲載内容は、長崎県公安委員会が公表している認定業者一覧（${SRC_DATE}現在）にもとづいています。料金・営業時間は、お電話で確認してください。</p>
    </div>
-   <div class="m-acts"><a href="tel:${c.tel.replace(/-/g,"")}" onclick="return sampleTel(event)" style="background:var(--green);color:#fff">📞 電話する</a>
-   ${c.plus?`<a href="../" target="_blank" rel="noopener" style="background:var(--blue);color:#fff">アプリで呼ぶ</a>`:`<a style="background:#f1f3f5;color:var(--ink3)">アプリ未対応</a>`}</div>`;
+   <div class="m-acts">${c.rest?`<a style="background:#f1f3f5;color:var(--ink3)">休業中</a>`:`<a href="tel:${c.tel.replace(/-/g,"")}" style="background:var(--green);color:#fff">📞 電話する</a>`}
+   <a style="background:#f1f3f5;color:var(--ink3)">アプリ未対応</a></div>`;
   $("modal").classList.add("on");
 }
 function closeM(){$("modal").classList.remove("on")}
@@ -527,18 +638,15 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeM();closeSheet
 $("segArea").innerHTML='<button data-a="">すべて</button>'+Object.entries(AREAS).map(([k,a])=>`<button data-a="${k}">${a.name}</button>`).join("");
 $("segArea").onclick=e=>{const b=e.target.closest("button");if(b){S.area=b.dataset.a;render()}};
 $("mrow").onclick=e=>{const b=e.target.closest("button[data-a]");if(b){S.area=b.dataset.a;render()}};
-$("oOpen").onchange=e=>{S.open=e.target.checked;render()};
-$("oCard").onchange=e=>{S.card=e.target.checked;render()};
-$("oQR").onchange=e=>{S.qr=e.target.checked;render()};
-$("oRes").onchange=e=>{S.res=e.target.checked;render()};
+$("qIn").oninput=e=>{S.q=e.target.value.trim();render()};
 $("sortSel").onchange=e=>{S.sort=e.target.value;render()};
-$("kmR").oninput=e=>setKm(+e.target.value);
+["kmR","cBase","cBkm","cAdd"].forEach(i=>$(i).oninput=calc);
 $("quick").onclick=e=>{const b=e.target.closest("button");if(!b)return;const q=b.dataset.q;
-  if(q==="now"){S.open=true;S.area=""}else if(q==="all"){S.area="";S.open=false}else S.area=q;
-  render();$("list").scrollIntoView({behavior:"smooth"})};
+  S.area=q==="all"?"":q; render();$("list").scrollIntoView({behavior:"smooth"})};
+$("sAll").textContent=new Set(CO.map(c=>c.no)).size;
+$("sOff").textContent=CO.length;
 
 render();calc();
-setInterval(render,60000);
 </script>
 </body>
 </html>
