@@ -469,12 +469,14 @@ function toast(ph,text){const el=document.getElementById(ph+"-toast");const d=do
 
 /* ===== 依頼の流れ ===== */
 function sendNow(carId,soon){
+  if(LIVE&&VIEW.c.pick==="__map"&&VIEW.c.custom&&VIEW.c.custom.tmp){toast("pc","まだ現在地が取れていません。少し待ってからもう一度押してください");return}
   const c=carById(carId),co=coById(c.co),P=curPick(),D=curDest(),V=curVias();
   const r={id:uid("r"),cust:S.me,pick:{...P,city:cityOf(P)},dest:{...D,city:cityOf(D)},vias:V,parking:VIEW.c.parking||"",ccar:{...myCust().car},type:"now",at:now(),co:co.id,car:c.id,status:"sent",afterCurrent:!!soon,times:{sent:now()},est:fare(co,tripDist(P,V,D)),rating:null};
   S.requests.push(r);save();renderAll();
   if(innerWidth<=820&&co.id===VIEW.d.co)toast("pc","依頼を送りました。練習：上の「業者」で受けてください");
 }
 function sendResv(coId,at){
+  if(LIVE&&VIEW.c.pick==="__map"&&VIEW.c.custom&&VIEW.c.custom.tmp){toast("pc","まだ現在地が取れていません。少し待ってからもう一度押してください");return}
   const co=coById(coId),P=curPick(),D=curDest(),V=curVias();
   const r={id:uid("r"),cust:S.me,pick:{...P,city:cityOf(P)},dest:{...D,city:cityOf(D)},vias:V,parking:VIEW.c.parking||"",ccar:{...myCust().car},type:"resv",at,co:coId,car:null,status:"sent",afterCurrent:false,times:{sent:now()},est:fare(co,tripDist(P,V,D),at),rating:null};
   S.requests.push(r);save();renderAll();
@@ -1370,7 +1372,7 @@ if(LIVE){
   if(!S.liveCreated)S.liveCreated=now();
   S.requests=S.requests.filter(r=>!r.ghost);
   if(!coById(VIEW.d.co))VIEW.d.co=(LV.myco&&coById(LV.myco))?LV.myco:"__new";
-  VIEW.c.pick="__map";VIEW.c.custom={name:"現在地（GPS取得中）",lat:32.7438,lng:129.8790,gps:true};
+  VIEW.c.pick="__map";VIEW.c.custom={name:"現在地を取得中…（まだ仮の位置です）",lat:32.7438,lng:129.8790,gps:true,tmp:true};
 }
 const LV_KINDS=["companies","cars","drivers","customers","requests"];
 const LV_SKIP=new Set(["path","pathFor","_rt","_u"]);
@@ -1455,13 +1457,20 @@ function lvGPS(){
   LV.watch=navigator.geolocation.watchPosition(p=>{
     const P={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),hd:p.coords.heading,t:now()};const prev=LV.pos;LV.pos=P;lvInfo();
     if(LV.role==="co"){const c=lvMyCar();if(c){if(P.hd!=null&&!isNaN(P.hd))c.hd=P.hd;else if(prev&&hav(prev,P)>0.01)c.hd=Math.atan2((P.lng-prev.lng)*Math.cos(P.lat*Math.PI/180),P.lat-prev.lat)*180/Math.PI;c.lat=P.lat;c.lng=P.lng;c.acc=P.acc;c.gpsAt=P.t}}
-    else if(LV.role==="cu"){if(!VIEW.c.custom||VIEW.c.custom.gps){VIEW.c.custom={name:`現在地（誤差 約${P.acc}m）`,lat:P.lat,lng:P.lng,gps:true};if(!prev){VIEW.c.pick="__map";if(S.me)renderCust()}else{const o=document.querySelector('select[data-ch="pick"] option[value="__map"]');if(o)o.textContent=VIEW.c.custom.name}}}
+    else if(LV.role==="cu"){
+      /* 粗い位置（誤差が大きい）は、より正確な位置が来ていれば使わない */
+      if(LV.cuAcc&&P.acc>Math.max(60,LV.cuAcc*1.5)&&now()-LV.cuAt<20000){lvInfo();return}
+      LV.cuAcc=P.acc;LV.cuAt=now();
+      /* 依頼中は、迎えの場所をお客様の今の位置に合わせ続ける（10秒ごと・20m以上動いたら） */
+      const a=activeReq();if(a&&["sent","accepted","toPickup"].includes(a.status)&&P.acc<=100&&hav(a.pick,P)>0.02&&now()-(LV.pkAt||0)>10000){LV.pkAt=now();a.pick={...a.pick,name:`現在地（誤差 約${P.acc}m）`,lat:P.lat,lng:P.lng};save();updateMarkers()}
+      if(!VIEW.c.custom||VIEW.c.custom.gps){VIEW.c.custom={name:`現在地（誤差 約${P.acc}m）`,lat:P.lat,lng:P.lng,gps:true};if(!prev){VIEW.c.pick="__map";if(S.me)renderCust()}else{const o=document.querySelector('select[data-ch="pick"] option[value="__map"]');if(o)o.textContent=VIEW.c.custom.name}}}
     if(now()-lvLastMk>2000){lvLastMk=now();updateMarkers();softRender();lvDrvDist()}
   },e=>{const el=document.getElementById("lv-gps");if(el)el.innerHTML='<b style="color:#ffb4ab">位置情報が取れません</b>（設定で位置情報を「許可」にしてください）'},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>LV.wake=w).catch(()=>{})}catch(e){}
 }
 document.addEventListener("visibilitychange",()=>{if(LIVE&&document.visibilityState==="visible"&&LV.wake)try{navigator.wakeLock.request("screen").then(w=>LV.wake=w)}catch(e){}});
-function lvInfo(){const el=document.getElementById("lv-gps");if(!el)return;const P=LV.pos;el.textContent=P?`GPS 誤差 約${P.acc}m`:"GPS 取得中…"}
+function lvInfo(){const el=document.getElementById("lv-gps");if(!el)return;const P=LV.pos;if(!P){el.textContent="GPS 取得中…";return}
+  el.innerHTML=P.acc>200?`<b style="color:#ffb4ab">GPS 誤差 約${P.acc}m（ずれています）</b><br><span style="font-size:11px">iPhone：設定→プライバシーとセキュリティ→位置情報サービス→Safari（またはChrome）→「正確な位置情報」をオン。屋内なら窓ぎわか屋外へ</span>`:`GPS 誤差 約${P.acc}m`}
 /* --- 本物の道のり（OSRM・練習用。本番は Google Maps） --- */
 const LV_RD={};let lvRdBusy=0;
 if(LIVE){road=(a,b)=>{
