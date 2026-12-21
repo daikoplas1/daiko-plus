@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0d1633">
+<title>DAIKO+ 実走テスト</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%27300 80 580 610%27%3E%3Cpath fill=%27%230d1633%27 fill-rule=%27evenodd%27 d=%27M325 100H567A283.5 283.5 0 0 1 567 667H325ZM380 154H567A229.5 229.5 0 0 1 567 613H380Z%27/%3E%3Cpath fill=%27%2333a3dc%27 d=%27M550 287h33v81h80v32h-80v81h-33v-81h-80v-32h80z%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<style>
+:root{--navy:#0d1633;--navy2:#1c2a55;--amber:#f2b705;--blue:#33a3dc;--bg:#eef1f6;--line:#d9dee8;--text:#1f2633;--sub:#5d6678;--ok:#1f9d55;--ng:#d64541}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;background:var(--bg);color:var(--text);font-size:15px;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+input{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff}
+header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));flex:none}
+header .t{font-weight:800;font-size:17px}header .t b{color:var(--amber)}
+.tag{background:var(--amber);color:var(--navy);font-weight:700;font-size:11px;padding:2px 8px;border-radius:20px}
+#net{margin-left:auto;font-size:12px;display:flex;align-items:center;gap:5px;color:#cfd6e6}
+#net i{width:9px;height:9px;border-radius:50%;background:#888;display:inline-block}
+#net.on i{background:#3ddc84}#net.ng i{background:var(--ng)}
+#map{flex:1;min-height:200px;display:none}
+#map.on{display:block}
+.sheet{background:#fff;flex:none;max-height:62vh;overflow-y:auto;padding:14px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.12);border-radius:18px 18px 0 0;position:relative;z-index:500}
+.full .sheet{flex:1;max-height:none;border-radius:0;box-shadow:none}
+h2{font-size:18px;margin:4px 0 10px;color:var(--navy)}
+h3{font-size:15px;margin:14px 0 6px;color:var(--navy)}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font-weight:800;font-size:16px;background:var(--amber);color:var(--navy);margin-top:12px}
+.btn.navy{background:var(--navy);color:#fff}.btn.gray{background:#e6e9f0;color:var(--text)}.btn.ng{background:#fde8e7;color:var(--ng)}.btn.ok{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.45}
+.choose{display:grid;gap:12px;margin-top:10px}
+.choose button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:18px;text-align:left}
+.choose button b{display:block;font-size:18px;color:var(--navy);margin-bottom:4px}
+.choose button span{font-size:13px;color:var(--sub)}
+.note{font-size:12.5px;color:var(--sub);line-height:1.6;background:#f5f7fb;border-radius:10px;padding:10px 12px;margin-top:12px}
+.big{display:flex;gap:10px;margin:6px 0}
+.big>div{flex:1;background:#f5f7fb;border-radius:12px;padding:10px 12px}
+.big small{display:block;font-size:12px;color:var(--sub)}
+.big b{font-size:24px;color:var(--navy)}.big b em{font-style:normal;font-size:14px;margin-left:2px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;display:flex;align-items:center;gap:10px}
+.item.sel{border:2px solid var(--amber);background:#fffbea}
+.item .n{font-weight:700;color:var(--navy)}
+.item .s{font-size:12.5px;color:var(--sub)}
+.item .r{margin-left:auto;text-align:right;font-weight:800;color:var(--navy)}
+.plate{display:inline-block;border:2px solid #2e7d32;color:#1b5e20;background:#fff;border-radius:6px;padding:1px 8px;font-weight:700;font-size:14px}
+.req{background:var(--navy);color:#fff;border-radius:16px;padding:14px}
+.req h3{color:var(--amber);margin-top:0}
+.req .btn.gray{background:#2d3b66;color:#fff}
+.status{font-size:20px;font-weight:800;color:var(--navy);margin:2px 0 6px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:#e6f6ec;color:var(--ok);font-weight:700}
+.pill.w{background:#fff4d6;color:#8a6500}
+.log{font-size:11.5px;color:var(--sub);max-height:120px;overflow:auto;background:#f5f7fb;border-radius:8px;padding:6px 8px;margin-top:8px;font-family:ui-monospace,Menlo,monospace}
+.carIcon{width:34px;height:34px;border-radius:50%;background:var(--navy);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;font-size:17px}
+.meIcon{width:22px;height:22px;border-radius:50%;background:var(--blue);border:4px solid #fff;box-shadow:0 0 0 6px rgba(51,163,220,.25)}
+.pinIcon{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--amber);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.dstIcon{width:26px;height:26px;border-radius:6px;background:var(--ng);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+a.btn{text-align:center;text-decoration:none}
+.link{background:none;border:0;color:var(--sub);text-decoration:underline;font-size:13px;margin-top:14px;padding:0}
+</style>
+</head>
+<body class="full">
+<header><span class="t">DAIKO<b>+</b></span><span class="tag">実走テスト</span><span id="net"><i></i><span id="netT">接続中</span></span></header>
+<div id="map"></div>
+<div class="sheet" id="sheet"></div>
+
+<script>
+/* ===== DAIKO+ 実走テスト =====
+   スマホ2台（業者・お客様）で、本物のGPSを使って地図・距離を確かめるためのページ。
+   データのやりとり：公開の練習用サーバー（MQTT・無料・登録不要）。テスト用の架空データだけを使う。
+   時間（あと何分）は表示しない（本人の決定）。 */
+const ROOM=(new URLSearchParams(location.search).get('room')||'k7q2xw9m').replace(/[^a-z0-9]/gi,'');
+const BASE='daikoplus-jissou/'+ROOM+'/';
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const LS='daikoplus-test-v1';
+let S=JSON.parse(localStorage.getItem(LS)||'{}');
+const save=()=>localStorage.setItem(LS,JSON.stringify(S));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10);
+if(!S.id){S.id=uid();save();}
+const yen=n=>Math.round(n).toLocaleString()+'円';
+const km=m=>m==null?'—':(m<1000?Math.round(m)+'<em>m</em>':(m/1000).toFixed(1)+'<em>km</em>');
+const kmT=m=>m==null?'—':(m<1000?Math.round(m)+'m':(m/1000).toFixed(1)+'km');
+function hav(a,b){const R=6371000,t=Math.PI/180,dLa=(b.lat-a.lat)*t,dLo=(b.lng-a.lng)*t;const x=Math.sin(dLa/2)**2+Math.cos(a.lat*t)*Math.cos(b.lat*t)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+function fare(f,m){if(!f||m==null)return null;const k=m/1000;return (+f.base||0)+Math.max(0,Math.ceil(k-(+f.incl||0)))*(+f.perKm||0);}
+const logs=[];function log(t){const d=new Date();logs.unshift(`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')} ${t}`);logs.length=Math.min(logs.length,40);const el=$('log');if(el)el.textContent=logs.join('\n');}
+
+/* ---------- 通信 ---------- */
+let cli=null,bi=0;const handlers=[];
+function connect(){
+  const url=BROKERS[bi%BROKERS.length];
+  cli=mqtt.connect(url,{clientId:'dp_'+S.id+'_'+uid(),clean:true,connectTimeout:8000,reconnectPeriod:3000});
+  let ok=false;
+  cli.on('connect',()=>{ok=true;$('net').className='on';$('netT').textContent='接続OK';cli.subscribe(BASE+'#');log('サーバーに接続');onConnect&&onConnect();});
+  cli.on('close',()=>{$('net').className='ng';$('netT').textContent='再接続中';if(!ok){cli.end(true);bi++;setTimeout(connect,500);}});
+  cli.on('message',(topic,buf)=>{let m=null;const tx=buf.toString();if(tx){try{m=JSON.parse(tx)}catch(e){return}}const k=topic.slice(BASE.length);handlers.forEach(h=>h(k,m));});
+}
+function pub(k,obj,retain=false){if(cli&&cli.connected)cli.publish(BASE+k,obj==null?'':JSON.stringify(obj),{retain,qos:1});}
+let onConnect=null;
+
+/* ---------- 地図 ---------- */
+let map=null;const mk={};let routeLine=null,straightLine=null;
+function showMap(on){$('map').classList.toggle('on',on);document.body.classList.toggle('full',!on);if(on){if(!map){map=L.map('map',{zoomControl:false,attributionControl:true}).setView([32.75,129.87],13);L.tileLayer('https://tile.openstreetmap.jp/styles/osm-bright-ja/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);}setTimeout(()=>map.invalidateSize(),60);}}
+function icon(cls,html=''){return L.divIcon({className:'',html:`<div class="${cls}">${html}</div>`,iconSize:[34,34],iconAnchor:[17,17]});}
+function setMk(key,pos,cls,html,pop){if(!pos){if(mk[key]){map.removeLayer(mk[key]);delete mk[key];}return;}if(!mk[key]){mk[key]=L.marker([pos.lat,pos.lng],{icon:icon(cls,html)}).addTo(map);if(pop)mk[key].bindPopup(pop);}else mk[key].setLatLng([pos.lat,pos.lng]);}
+function clearMk(){Object.keys(mk).forEach(k=>setMk(k,null));if(routeLine){map.removeLayer(routeLine);routeLine=null;}if(straightLine){map.removeLayer(straightLine);straightLine=null;}}
+let fitted='';function fit(pts,key){if(!map)return;const p=pts.filter(Boolean);if(!p.length)return;if(fitted===key)return;fitted=key;if(p.length===1)map.setView([p[0].lat,p[0].lng],16);else map.fitBounds(L.latLngBounds(p.map(q=>[q.lat,q.lng])),{padding:[50,50],maxZoom:17});}
+/* 道のり（OSRM・練習用。本番はGoogle Maps） */
+const rcache={};let lastRouteAt=0;
+async function road(a,b){const key=[a.lat.toFixed(4),a.lng.toFixed(4),b.lat.toFixed(4),b.lng.toFixed(4)].join(',');if(rcache[key])return rcache[key];
+  try{const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`);const j=await r.json();if(j.code!=='Ok')return null;const v={m:j.routes[0].distance,line:j.routes[0].geometry.coordinates.map(c=>[c[1],c[0]])};rcache[key]=v;return v;}catch(e){return null;}}
+function drawRoute(a,b,v,color='#33a3dc'){if(!map)return;if(straightLine){map.removeLayer(straightLine);straightLine=null;}if(routeLine){map.removeLayer(routeLine);routeLine=null;}
+  if(v)routeLine=L.polyline(v.line,{color,weight:6,opacity:.85}).addTo(map);else if(a&&b)straightLine=L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color,weight:3,dashArray:'6 8'}).addTo(map);}
+const gmap=(to)=>`https://www.google.com/maps/dir/?api=1&destination=${to.lat},${to.lng}&travelmode=driving`;
+
+/* ---------- GPS ---------- */
+let me=null,watchId=null,gpsCb=null;
+function startGPS(cb){gpsCb=cb;if(watchId!=null)return;if(!navigator.geolocation){alertBox('このブラウザは位置情報が使えません');return;}
+  watchId=navigator.geolocation.watchPosition(p=>{me={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy),t:Date.now()};gpsCb&&gpsCb(me);},
+  e=>{log('位置情報エラー：'+e.message);const el=$('gpsErr');if(el)el.innerHTML='⚠ 位置情報が取れません。設定で「位置情報」を許可してください（iPhone：設定→プライバシー→位置情報サービス→Safari→「使用中のみ」）';},
+  {enableHighAccuracy:true,maximumAge:3000,timeout:20000});}
+let wake=null;async function keepAwake(){try{if('wakeLock' in navigator){wake=await navigator.wakeLock.request('screen');}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wake)keepAwake();});
+function alertBox(t){const n=document.createElement('div');n.style.cssText='position:fixed;left:12px;right:12px;top:calc(60px + env(safe-area-inset-top));background:#0d1633;color:#fff;padding:14px 16px;border-radius:14px;z-index:9999;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3)';n.textContent=t;document.body.appendChild(n);setTimeout(()=>n.remove(),4500);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function ago(t){if(!t)return '—';const s=Math.round((Date.now()-t)/1000);return s<5?'たった今':s+'秒前';}
+
+/* ---------- 最初の画面 ---------- */
+function home(){showMap(false);
+  $('sheet').innerHTML=`<h2>どちらで使いますか？</h2>
+  <div class="choose">
+   <button onclick="setRole('co')"><b>🚗 業者（ドライバー）</b><span>代行車に乗る人のスマホ。業者を1社登録して受付を始めます</span></button>
+   <button onclick="setRole('cu')"><b>🙋 お客様</b><span>代行を呼ぶ人のスマホ。お客様を1名登録して代行を呼びます</span></button>
+  </div>
+  <div class="note">・2台のスマホで<b>同じURL</b>を開き、片方を「業者」、もう片方を「お客様」にします。<br>・位置情報の許可を求められたら「許可」を押してください。<br>・テスト中は<b>この画面を開いたまま</b>にしてください（閉じたり画面が消えると位置が送られません）。<br>・運転中の操作は危険です。ドライバー側のスマホはホルダーに置くか、助手席の人が操作してください。<br>・入力するのは<b>テスト用の架空の名前</b>にしてください。</div>
+  <div class="note">テストルーム：<b>${esc(ROOM)}</b>（2台とも同じである必要があります）</div>`;}
+function setRole(r){S.role=r;save();route();}
+function resetAll(){if(!confirm('このスマホのテストデータを消して最初に戻りますか？'))return;
+  if(S.role==='co'&&S.co)pub('drv/'+S.id,null,true);localStorage.removeItem(LS);location.reload();}
+function route(){if(S.role==='co')coMain();else if(S.role==='cu')cuMain();else home();}
+
+/* =================================================== 業者 */
+let online=false,curReq=null,lastPub=0,lastPubPos=null,coTimer=null;
+function coMain(){if(!S.co)return coReg();coView();}
+function coReg(){showMap(false);const c=S.co||{};
+  $('sheet').innerHTML=`<h2>業者の登録（テスト用・1社）</h2>
+  <label>会社名</label><input id="c_name" value="${esc(c.name||'ながさき夜風代行')}">
+  <label>ドライバー名</label><input id="c_drv" value="${esc(c.drv||'テスト 太郎')}">
+  <label>随伴車のナンバー</label><input id="c_plate" value="${esc(c.plate||'長崎 500 あ 12-34')}">
+  <label>随伴車の車種・色</label><input id="c_car" value="${esc(c.car||'白の軽自動車')}">
+  <h3>料金表（目安の計算に使います）</h3>
+  <div class="row"><div><label>基本料金（円）</label><input id="c_base" type="number" inputmode="numeric" value="${c.base??2500}"></div><div><label>基本に含む距離（km）</label><input id="c_incl" type="number" inputmode="decimal" value="${c.incl??3}"></div></div>
+  <label>その後 1kmごと（円）</label><input id="c_perKm" type="number" inputmode="numeric" value="${c.perKm??300}">
+  <button class="btn" onclick="coSave()">登録する</button>
+  <button class="link" onclick="${S.co?'coView()':'home()'}">戻る</button>`;}
+function coSave(){const v=id=>$(id).value.trim();S.co={name:v('c_name')||'テスト代行',drv:v('c_drv'),plate:v('c_plate'),car:v('c_car'),base:+v('c_base')||0,incl:+v('c_incl')||0,perKm:+v('c_perKm')||0};save();coView();}
+function coInfo(){return {id:S.id,name:S.co.name,drv:S.co.drv,plate:S.co.plate,car:S.co.car,fare:{base:S.co.base,incl:S.co.incl,perKm:S.co.perKm}};}
+function coPublish(force){if(!online||!me)return;const now=Date.now();const moved=lastPubPos?hav(lastPubPos,me):999;
+  if(!force&&now-lastPub<4000)return; if(!force&&moved<10&&now-lastPub<15000)return;
+  lastPub=now;lastPubPos=me;pub('drv/'+S.id,{...coInfo(),pos:me,busy:!!curReq,t:now},true);}
+function coView(){showMap(true);
+  onConnect=()=>{if(online)coPublish(true);};
+  startGPS(p=>{coPublish(false);coRender();});
+  if(!coTimer)coTimer=setInterval(()=>{coPublish(false);coRender(true);},5000);
+  coRender();}
+let coLastRoute=0,coRoad=null;
+async function coRender(tick){
+  const c=S.co;let h='';
+  if(me){setMk('me',me,'carIcon','🚗');}
+  if(curReq){
+    const tgt=curReq.stage==='go'?curReq.from:curReq.to;
+    if(curReq.from)setMk('cu',curReq.stage==='go'?(curReq.cuPos||curReq.from):null,'meIcon','');
+    setMk('pick',curReq.stage==='go'?curReq.from:null,'pinIcon','');
+    setMk('dst',curReq.to,'dstIcon','');
+    const straight=me&&tgt?hav(me,tgt):null;
+    if(me&&tgt&&(Date.now()-coLastRoute>10000||!coRoad||coRoad.tgt!==curReq.stage)){coLastRoute=Date.now();road(me,tgt).then(v=>{coRoad=v?{...v,tgt:curReq&&curReq.stage}:null;if(curReq)drawRoute(me,tgt,v,curReq.stage==='go'?'#33a3dc':'#d64541');coRender(true);});}
+    fit([me,tgt],'co-'+curReq.id+curReq.stage);
+    const label=curReq.stage==='go'?'お客様の場所へ向かっています':'行き先へ運転中';
+    h+=`<div class="status">${label}</div>
+     <div style="margin-bottom:6px"><b>${esc(curReq.cu.name)}</b> 様 ／ <span class="plate">${esc(curReq.cu.plate||'')}</span> ${esc(curReq.cu.car||'')}</div>
+     <div class="big"><div><small>${curReq.stage==='go'?'お客様まで（道のり）':'行き先まで（道のり）'}</small><b>${coRoad?km(coRoad.m):'計算中'}</b></div><div><small>まっすぐの距離</small><b>${km(straight)}</b></div></div>
+     ${curReq.stage==='go'?`<div class="s" style="font-size:12.5px;color:var(--sub)">迎え：${esc(curReq.fromLabel||'お客様の現在地')}</div>`:''}
+     <div class="s" style="font-size:12.5px;color:var(--sub)">行き先：${esc(curReq.toLabel||'—')}／料金の目安 ${curReq.fare?yen(curReq.fare):'—'}</div>
+     <a class="btn navy" href="${gmap(tgt)}" target="_blank" rel="noopener">Googleマップでナビを開く</a>
+     ${curReq.stage==='go'?`<button class="btn ok" onclick="coStage('arrive')">お客様のところに着いた</button>`:''}
+     ${curReq.stage==='arrive'?'':''}
+     ${curReq.stage==='ride'?`<button class="btn ok" onclick="coStage('done')">行き先に着いた（完了）</button>`:''}
+     <button class="btn ng" onclick="coStage('cancel')">この依頼を中止する</button>`;
+    if(curReq.stage==='arrive'){h=`<div class="status">お客様のところに着きました</div><div>${esc(curReq.cu.name)} 様と合流して、料金の概算と約款を説明してください。</div>
+     <button class="btn ok" onclick="coStage('ride')">運行を始める（行き先へ）</button><button class="btn ng" onclick="coStage('cancel')">この依頼を中止する</button>`;}
+  }else{
+    setMk('cu',null);setMk('pick',null);setMk('dst',null);drawRoute(null,null,null);
+    if(me)fit([me],'co-me');
+    if(pendingReq){const r=pendingReq;const d=me?hav(me,r.from):null;
+      h+=`<div class="req"><h3>🔔 代行の依頼が届きました</h3>
+       <div style="font-size:18px;font-weight:800">${esc(r.cu.name)} 様</div>
+       <div style="font-size:13px;opacity:.85;margin:4px 0">お客様まで まっすぐ ${kmT(d)}／料金の目安 ${r.fare?yen(r.fare):'—'}</div>
+       <div style="font-size:13px;opacity:.85">お客様の車：${esc(r.cu.plate||'')} ${esc(r.cu.car||'')}</div>
+       <div style="font-size:13px;opacity:.85">行き先：${esc(r.toLabel||'—')}</div>
+       <button class="btn" onclick="coAnswer(true)">受ける</button><button class="btn gray" onclick="coAnswer(false)">断る</button></div>`;}
+    h+=`<div class="status">${esc(c.name)}</div>
+     <div style="font-size:13px;color:var(--sub);margin-bottom:6px">${esc(c.drv)} ／ <span class="plate">${esc(c.plate)}</span> ${esc(c.car)}</div>
+     <div>${online?'<span class="pill">受付中（お客様の画面に表示されています）</span>':'<span class="pill w">受付していません</span>'}</div>
+     <div id="gpsErr" style="color:var(--ng);font-size:13px;margin-top:6px"></div>
+     <div style="font-size:12.5px;color:var(--sub);margin-top:6px">現在地：${me?`取得OK（誤差 約${me.acc}m・${ago(me.t)}）`:'取得中…'}</div>
+     ${online?`<button class="btn gray" onclick="coOnline(false)">受付を止める</button>`:`<button class="btn" onclick="coOnline(true)">受付を始める</button>`}
+     <button class="link" onclick="coReg()">登録内容・料金を直す</button>　<button class="link" onclick="resetAll()">最初からやり直す</button>`;
+  }
+  h+=`<div class="log" id="log">${logs.join('\n')}</div>`;
+  if(tick&&document.activeElement&&document.activeElement.tagName==='INPUT')return;
+  $('sheet').innerHTML=h;}
+function coOnline(on){online=on;if(on){keepAwake();lastPub=0;coPublish(true);log('受付開始');}else{pub('drv/'+S.id,null,true);log('受付停止');}coRender();}
+let pendingReq=null;
+handlers.push((k,m)=>{if(S.role!=='co')return;
+  if(k==='req/'+S.id&&m&&m.id){ if(Date.now()-m.t>120000)return; if(curReq&&curReq.id===m.id){curReq.cuPos=m.cuPos||curReq.cuPos;return;} if(curReq)return; if(m.cancel){if(pendingReq&&pendingReq.id===m.id){pendingReq=null;coRender();}return;}
+    if(!pendingReq||pendingReq.id!==m.id){pendingReq=m;log('依頼が届いた：'+m.cu.name);alertBox('🔔 代行の依頼が届きました');coRender();}}
+  if(k==='cupos/'+S.id&&curReq&&m&&m.rid===curReq.id){curReq.cuPos=m.pos;if(curReq.stage==='go')coRender(true);}
+  if(k==='cucancel/'+S.id&&m&&curReq&&m.rid===curReq.id){alertBox('お客様が依頼を取り消しました');log('お客様が取り消し');curReq=null;coRoad=null;clearMk();coPublish(true);coRender();}
+});
+function coAnswer(yes){const r=pendingReq;pendingReq=null;if(!r)return;
+  pub('ans/'+r.cuId,{rid:r.id,co:S.id,ok:yes,t:Date.now()});
+  if(yes){curReq={...r,stage:'go'};coRoad=null;fitted='';log('依頼を受けた');keepAwake();coPublish(true);}else log('依頼を断った');coRender();}
+function coStage(st){if(!curReq)return;
+  if(st==='cancel'&&!confirm('この依頼を中止しますか？'))return;
+  pub('stage/'+curReq.cuId,{rid:curReq.id,stage:st,t:Date.now()});log('状態：'+st);
+  if(st==='done'||st==='cancel'){curReq=null;coRoad=null;clearMk();fitted='';}else{curReq.stage=st;coRoad=null;fitted='';}
+  coPublish(true);coRender();}
+
+/* =================================================== お客様 */
+const drivers={};let cuReq=null,cuTimer=null,dest=null,destLabel='',pick=null,pickMode='gps',selCo=null,cuRoads={};
+function cuMain(){if(!S.cu)return cuReg();cuView();}
+function cuReg(){showMap(false);const c=S.cu||{};
+  $('sheet').innerHTML=`<h2>お客様の登録（テスト用・1名）</h2>
+  <label>お名前</label><input id="u_name" value="${esc(c.name||'テスト 花子')}">
+  <label>電話番号（テストなので空欄でOK）</label><input id="u_tel" type="tel" value="${esc(c.tel||'')}">
+  <label>お客様の車のナンバー</label><input id="u_plate" value="${esc(c.plate||'長崎 300 さ 56-78')}">
+  <label>車種・色</label><input id="u_car" value="${esc(c.car||'黒のプリウス')}">
+  <button class="btn" onclick="cuSave()">登録する</button>
+  <button class="link" onclick="${S.cu?'cuView()':'home()'}">戻る</button>`;}
+function cuSave(){const v=id=>$(id).value.trim();S.cu={name:v('u_name')||'テスト客',tel:v('u_tel'),plate:v('u_plate'),car:v('u_car')};save();cuView();}
+function cuView(){showMap(true);
+  startGPS(p=>{if(pickMode==='gps')pick={lat:p.lat,lng:p.lng};if(cuReq&&cuReq.stage!=='done')cuSendPos();cuRender(true);});
+  if(!cuTimer)cuTimer=setInterval(()=>cuRender(true),4000);
+  map.off('click');map.on('click',e=>{if(cuReq)return;if(tapMode==='dest'){dest={lat:e.latlng.lat,lng:e.latlng.lng};destLabel='地図で選んだ場所';tapMode=null;cuRoads={};cuRender();}else if(tapMode==='pick'){pick={lat:e.latlng.lat,lng:e.latlng.lng};pickMode='map';tapMode=null;cuRoads={};cuRender();}});
+  cuRender();}
+let tapMode=null,lastCuPos=0;
+function cuSendPos(){if(!cuReq||!me||Date.now()-lastCuPos<10000)return;lastCuPos=Date.now();pub('cupos/'+cuReq.co,{rid:cuReq.id,pos:me,t:Date.now()});}
+handlers.push((k,m)=>{if(S.role!=='cu')return;
+  if(k.startsWith('drv/')){const id=k.slice(4);if(!m){delete drivers[id];}else drivers[id]=m;if(!cuReq)cuRender(true);else if(cuReq.co===id)cuRender(true);}
+  if(k==='ans/'+S.id&&m&&cuReq&&m.rid===cuReq.id){if(m.ok){cuReq.stage='go';alertBox('代行が引き受けました！こちらに向かっています');log('業者が引き受けた');}else{alertBox('この業者は今回お受けできません。別の業者を選んでください');log('業者が断った');cuReq=null;}fitted='';cuRender();}
+  if(k==='stage/'+S.id&&m&&cuReq&&m.rid===cuReq.id){cuReq.stage=m.stage;fitted='';
+    if(m.stage==='arrive')alertBox('代行が到着しました');if(m.stage==='ride')alertBox('運行を始めました');if(m.stage==='done')alertBox('行き先に到着しました。ご利用ありがとうございました');if(m.stage==='cancel'){alertBox('業者が依頼を中止しました');cuReq=null;clearMk();}
+    log('状態：'+m.stage);cuRender();}
+});
+async function geocode(q){try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=jp&accept-language=ja&q='+encodeURIComponent(q));return await r.json();}catch(e){return []}}
+async function cuSearch(){const q=$('q').value.trim();if(!q)return;$('qres').innerHTML='検索中…';const r=await geocode(q);
+  $('qres').innerHTML=r.length?r.map((x,i)=>`<div class="item" onclick="cuPickDest(${x.lat},${x.lon},'${esc(x.display_name.split(',').slice(0,3).join(' ')).replace(/'/g,'')}')"><div><div class="n">${esc(x.display_name.split(',')[0])}</div><div class="s">${esc(x.display_name.split(',').slice(1,4).join(' '))}</div></div></div>`).join(''):'見つかりませんでした。地図をタップして選ぶこともできます';}
+function cuPickDest(lat,lng,l){dest={lat:+lat,lng:+lng};destLabel=l;cuRoads={};cuRender();}
+let cuLastRoute=0,cuRoad=null,cuRoadKey='';
+function cuRender(tick){
+  if(tick&&document.activeElement&&document.activeElement.tagName==='INPUT')return;
+  let h='';const now=Date.now();
+  Object.keys(drivers).forEach(id=>{if(now-drivers[id].t>180000)delete drivers[id];});
+  if(me)setMk('me',me,'meIcon','');
+  if(!cuReq){
+    setMk('pick',pickMode==='map'?pick:null,'pinIcon','');setMk('dst',dest,'dstIcon','');
+    Object.keys(mk).filter(k=>k.startsWith('d_')).forEach(k=>{if(!drivers[k.slice(2)])setMk(k,null);});
+    const list=Object.values(drivers).filter(d=>d.pos&&!d.busy).map(d=>({...d,str:pick?hav(pick,d.pos):null})).sort((a,b)=>(a.str??9e9)-(b.str??9e9));
+    list.forEach(d=>{setMk('d_'+d.id,d.pos,'carIcon','🚗',esc(d.name));
+      const key=pick?[d.id,d.pos.lat.toFixed(4),d.pos.lng.toFixed(4),pick.lat.toFixed(4),pick.lng.toFixed(4)].join():'';
+      if(pick&&cuRoads[d.id]?.key!==key&&!cuRoads[d.id]?.loading){cuRoads[d.id]={key,loading:true,m:cuRoads[d.id]?.m};road(d.pos,pick).then(v=>{cuRoads[d.id]={key,m:v?v.m:null};cuRender(true);});}});
+    let tripM=null;if(pick&&dest){const tk=[pick.lat.toFixed(4),pick.lng.toFixed(4),dest.lat.toFixed(4),dest.lng.toFixed(4)].join();if(cuRoadKey!==tk){cuRoadKey=tk;cuRoad=null;road(pick,dest).then(v=>{cuRoad=v;drawRoute(pick,dest,v,'#d64541');cuRender(true);});}tripM=cuRoad?cuRoad.m:null;}else{drawRoute(null,null,null);}
+    fit([pick,dest,...list.map(d=>d.pos)],'cu-list-'+list.length+(dest?'d':'')+(pick?'p':''));
+    if(selCo&&!list.find(d=>d.id===selCo))selCo=null;if(!selCo&&list[0])selCo=list[0].id;
+    h+=`<h2>代行を呼ぶ</h2>
+     <div id="gpsErr" style="color:var(--ng);font-size:13px"></div>
+     <div class="item"><div><div class="s">迎えに来てほしい場所</div><div class="n">${pickMode==='gps'?(me?`📍 いまいる場所（誤差 約${me.acc}m）`:'現在地を取得中…'):'📌 地図で選んだ場所'}</div></div>
+      <div class="r"><button class="link" style="margin:0" onclick="${pickMode==='gps'?"tapMode='pick';alertBox('地図をタップして迎えの場所を選んでください')":"pickMode='gps';pick=me?{lat:me.lat,lng:me.lng}:null;cuRoads={};cuRender()"}">${pickMode==='gps'?'地図で選ぶ':'現在地に戻す'}</button></div></div>
+     <div class="item"><div style="flex:1"><div class="s">行き先</div><div class="n">${dest?esc(destLabel):'まだ選んでいません'}</div></div>${tripM!=null?`<div class="r">${kmT(tripM)}</div>`:''}</div>
+     ${dest?'':`<div class="row"><input id="q" placeholder="行き先を検索（例：長崎駅）" onkeydown="if(event.key==='Enter')cuSearch()"><button class="btn navy" style="flex:none;width:80px;margin:0" onclick="cuSearch()">検索</button></div><div id="qres"></div><button class="link" onclick="tapMode='dest';alertBox('地図をタップして行き先を選んでください')">地図をタップして行き先を選ぶ</button>`}
+     ${dest?`<button class="link" style="margin-top:2px" onclick="dest=null;destLabel='';cuRoadKey='';cuRender()">行き先を変える</button>`:''}
+     <h3>近くの代行（近い順）</h3>
+     ${list.length?list.map(d=>{const rm=cuRoads[d.id]?.m;const f=fare(d.fare,tripM);return `<div class="item ${selCo===d.id?'sel':''}" onclick="selCo='${d.id}';cuRender()"><div><div class="n">${esc(d.name)}</div><div class="s">お客様まで ${rm!=null?'道のり '+kmT(rm):'まっすぐ '+kmT(d.str)}</div><div class="s">位置の更新：${ago(d.t)}</div></div><div class="r">${f!=null?'目安<br>'+yen(f):'<span class="s">行き先を選ぶと<br>料金の目安</span>'}</div></div>`}).join(''):'<div class="note">受付中の業者がいません。業者のスマホで「受付を始める」を押してください。</div>'}
+     <button class="btn" ${list.length&&pick?'':'disabled'} onclick="cuCall()">この代行を呼ぶ</button>
+     <button class="link" onclick="cuReg()">登録内容を直す</button>　<button class="link" onclick="resetAll()">最初からやり直す</button>`;
+  }else{
+    const d=drivers[cuReq.co];const dp=d&&d.pos;
+    Object.keys(mk).filter(k=>k.startsWith('d_')&&k!=='d_'+cuReq.co).forEach(k=>setMk(k,null));
+    if(dp)setMk('d_'+cuReq.co,dp,'carIcon','🚗');
+    setMk('pick',cuReq.stage==='ride'||cuReq.stage==='done'?null:cuReq.from,'pinIcon','');setMk('dst',cuReq.to,'dstIcon','');
+    const tgt=(cuReq.stage==='ride'||cuReq.stage==='done')?cuReq.to:cuReq.from;
+    const straight=dp&&tgt?hav(dp,tgt):null;
+    if(dp&&tgt&&cuReq.stage!=='wait'&&cuReq.stage!=='done'&&(now-cuLastRoute>10000||cuRoad?.stage!==cuReq.stage)){cuLastRoute=now;const st=cuReq.stage;road(dp,tgt).then(v=>{cuRoad=v?{...v,stage:st}:{stage:st,m:null};if(cuReq)drawRoute(dp,tgt,v,st==='ride'?'#d64541':'#33a3dc');cuRender(true);});}
+    fit([dp,tgt],'cu-trk-'+cuReq.stage+(dp?'1':'0'));
+    const title={wait:'業者の返事を待っています…',go:'代行がこちらに向かっています',arrive:'代行が到着しました',ride:'行き先へ運転中です',done:'行き先に到着しました'}[cuReq.stage];
+    h+=`<div class="status">${title}</div>
+     <div style="margin-bottom:6px"><b>${esc(cuReq.coName)}</b>${d?` ／ ${esc(d.drv)} ／ <span class="plate">${esc(d.plate)}</span> ${esc(d.car||'')}`:''}</div>
+     ${cuReq.stage==='go'||cuReq.stage==='ride'?`<div class="big"><div><small>${cuReq.stage==='go'?'代行車からここまで（道のり）':'行き先まで（道のり）'}</small><b>${cuRoad&&cuRoad.stage===cuReq.stage?km(cuRoad.m):'計算中'}</b></div><div><small>まっすぐの距離</small><b>${km(straight)}</b></div></div>
+     <div style="font-size:12.5px;color:var(--sub)">代行車の位置の更新：${d?ago(d.t):'—'}</div>`:''}
+     <div style="font-size:12.5px;color:var(--sub);margin-top:4px">行き先：${esc(cuReq.toLabel||'—')}／料金の目安 ${cuReq.fare?yen(cuReq.fare):'—'}（お支払いは業者へ直接）</div>
+     ${cuReq.stage==='done'?`<button class="btn" onclick="cuReq=null;dest=null;destLabel='';cuRoad=null;cuRoadKey='';clearMk();fitted='';cuRender()">最初の画面に戻る</button>`:`<button class="btn ng" onclick="cuCancel()">依頼を取り消す</button>`}`;
+  }
+  h+=`<div class="log" id="log">${logs.join('\n')}</div>`;
+  $('sheet').innerHTML=h;}
+function cuCall(){const d=drivers[selCo];if(!d||!pick)return;
+  const tripM=cuRoad&&dest?cuRoad.m:null;
+  cuReq={id:uid(),co:d.id,coName:d.name,stage:'wait',from:pick,to:dest,toLabel:destLabel,fare:fare(d.fare,tripM)};
+  pub('req/'+d.id,{id:cuReq.id,cuId:S.id,cu:S.cu,from:pick,fromLabel:pickMode==='gps'?'お客様の現在地':'地図で選んだ場所',to:dest,toLabel:destLabel,fare:cuReq.fare,cuPos:me,t:Date.now()});
+  cuRoad=null;fitted='';log('依頼を送った：'+d.name);keepAwake();cuRender();}
+function cuCancel(){if(!confirm('依頼を取り消しますか？'))return;
+  if(cuReq.stage==='wait')pub('req/'+cuReq.co,{id:cuReq.id,cancel:true,t:Date.now()});else pub('cucancel/'+cuReq.co,{rid:cuReq.id,t:Date.now()});
+  cuReq=null;cuRoad=null;clearMk();fitted='';log('依頼を取り消した');cuRender();}
+
+connect();route();
+</script>
+</body>
+</html>
