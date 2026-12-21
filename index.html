@@ -1423,10 +1423,24 @@ function lvResetAll(){
   if(LV.cli&&LV.cli.connected){Object.keys(LV.sent).forEach(k=>LV.cli.publish(lvBase()+k,"",{retain:true,qos:1}));LV.cli.publish(lvBase()+"ctl/reset",JSON.stringify({at:now()}),{retain:true,qos:1})}
   setTimeout(()=>{lvWipe();location.reload()},1200);
 }
+/* テストなので入力を飛ばして自動登録（業者は承認済み・お客様はすぐ使える） */
+function lvAuto(){
+  if(LV.role==="co"&&!(LV.myco&&coById(LV.myco))){
+    const id=uid("co"),p=LV.pos||{lat:32.7503,lng:129.8779};
+    S.companies.push({id,name:"テスト代行",kana:"テストダイコウ",color:"#e67e22",rep:"テスト 業者",addr:"長崎市",tel:"095-000-0000",license:"テスト用",licenseDate:"",insUntil:"2099-12-31",insurance:"テスト用",area:"長崎市",hours:"",fare:{base:2000,incl:3,perKm:300,night:500,wait:500},status:"approved",created:now()});
+    const car={id:uid("c"),co:id,no:1,model:"プリウス",color:"白",plate:"長崎 500 て 00-01",active:true,on:true,lat:p.lat,lng:p.lng,state:"free",job:null,queue:[],lastDone:0,atDest:false};
+    S.cars.push(car);S.drivers.push({id:uid("d"),co:id,car:car.id,name:"テスト ドライバー",tel:"",status:"joined",code:""});
+    LV.myco=id;localStorage.setItem(KEY+"-myco",id);VIEW.d.co=id;VIEW.d.tab="req";save();renderDrv();
+  }
+  if(LV.role==="cu"&&!(S.me&&S.customers.some(c=>c.id===S.me))){
+    const id=uid("u");S.customers.push(linkCars({id,name:"テスト 利用者",tel:"090-0000-0000",home:{addr:"長崎市（テスト）",area:"住吉"},addrs:[],cars:[{model:"フィット",color:"白",plate:"長崎 300 り 00-02",handle:"右"}],created:now(),stopped:false,fav:[]}));
+    S.me=id;VIEW.c.dest="長崎駅";save();renderCust();
+  }
+}
 function lvConnect(){
   const urls=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];let bi=0;
   const go=()=>{const cli=mqtt.connect(urls[bi%urls.length],{clientId:"dpl_"+Math.random().toString(36).slice(2,10),clean:true,connectTimeout:8000,reconnectPeriod:3000});LV.cli=cli;let ok=false;
-    cli.on("connect",()=>{ok=true;lvNet(true);cli.subscribe(lvBase()+"#",{qos:1});if(!LV.ready)setTimeout(()=>{LV.ready=true;liveSync();lvRender()},2500);else liveSync()});
+    cli.on("connect",()=>{ok=true;lvNet(true);cli.subscribe(lvBase()+"#",{qos:1});if(!LV.ready)setTimeout(()=>{LV.ready=true;lvAuto();liveSync();lvRender()},2500);else liveSync()});
     cli.on("close",()=>{lvNet(false);if(!ok){cli.end(true);bi++;setTimeout(go,500)}});
     cli.on("message",lvReceive)};
   go();
