@@ -297,6 +297,7 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
       <div class="list-h">
         <div><h2 id="listTitle">長崎県の運転代行</h2><div class="cnt"><b id="cnt">0</b> 件見つかりました</div></div>
         <select id="sortSel" aria-label="並びかえ">
+          <option value="rec">おすすめ順</option>
           <option value="area">エリア順</option>
           <option value="new">認定が新しい順</option>
           <option value="old">認定が古い順（長く営業）</option>
@@ -561,13 +562,18 @@ const yearsOf=c=>{const n=new Date().getFullYear();return n-Math.floor(ymd(c.dat
 const norm=s=>s.normalize("NFKC").toLowerCase().replace(/\s/g,"");
 
 /* ===== 状態 ===== */
-const S={area:"",sort:"area",q:""};
+const S={area:"",sort:"rec",q:""};
+// おすすめ順：WEEKEND代行はいつも先頭。次に料金・営業時間がわかる会社、そのあとはその他。同じ組の中は開くたびにランダム
+const PIN="WEEKEND代行";
+CO.forEach(c=>c.rnd=Math.random());
+const rankOf=c=>c.name===PIN?0:(INFO[c.name]?1:2);
 const $=id=>document.getElementById(id);
 
 function filtered(){
   let L=CO.filter(c=>!S.area||c.area===S.area);
   if(S.q){const q=norm(S.q);L=L.filter(c=>norm(c.name+c.addr).includes(q))}
   L=[...L];
+  if(S.sort==="rec")L.sort((a,b)=>rankOf(a)-rankOf(b)||a.rnd-b.rnd);
   if(S.sort==="new")L.sort((a,b)=>ymd(b.date)-ymd(a.date));
   if(S.sort==="old")L.sort((a,b)=>ymd(a.date)-ymd(b.date));
   return L;
@@ -610,7 +616,7 @@ function render(){
   $("grid").innerHTML=L.length?L.map(card).join(""):'<div class="empty">条件に合う代行が見つかりませんでした。<br><button onclick="resetAll()">条件をリセットする</button></div>';
   $("cnt").textContent=L.length; $("doneCnt").textContent=L.length;
   $("listTitle").textContent=(S.area?AREAS[S.area].name:"長崎県")+"の運転代行";
-  const tags=[S.q&&("「"+S.q+"」で検索"),{area:"エリア順",new:"認定が新しい順",old:"認定が古い順"}[S.sort]].filter(Boolean);
+  const tags=[S.q&&("「"+S.q+"」で検索"),{rec:"おすすめ順",area:"エリア順",new:"認定が新しい順",old:"認定が古い順"}[S.sort]].filter(Boolean);
   $("tags").innerHTML=tags.map(t=>`<span>${esc(t)}</span>`).join("");
   document.querySelectorAll("#segArea button").forEach(b=>b.classList.toggle("on",b.dataset.a===S.area));
   if($("qIn").value!==S.q)$("qIn").value=S.q;
@@ -619,7 +625,7 @@ function render(){
     `<button data-a="" class="${S.area===""?"on":""}">すべて</button>`+Object.entries(AREAS).map(([k,a])=>`<button data-a="${k}" class="${S.area===k?"on":""}">${a.name}</button>`).join("");
 }
 
-function resetAll(){Object.assign(S,{area:"",sort:"area",q:""});render()}
+function resetAll(){Object.assign(S,{area:"",sort:"rec",q:""});render()}
 function openSheet(){$("side").classList.add("sheet");$("sheetBg").classList.add("on")}
 function closeSheet(){$("side").classList.remove("sheet");$("sheetBg").classList.remove("on");$("list").scrollIntoView({behavior:"smooth"})}
 
