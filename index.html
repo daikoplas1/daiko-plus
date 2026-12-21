@@ -605,7 +605,7 @@ function initMaps(){
     m.attributionControl.setPrefix(false);
     MAPS[p]={m,layer:L.layerGroup().addTo(m),fit:""};
   });
-  MAPS.pc.m.on("click",e=>{if(!S.me||activeReq()||VIEW.c.tab!=="home")return;VIEW.c.custom={name:"地図で選んだ場所",lat:e.latlng.lat,lng:e.latlng.lng};VIEW.c.pick="__map";VIEW.c.sel=null;renderCust();updateMarkers()});
+  MAPS.pc.m.on("click",e=>{if(LIVE&&typeof lvPickTap==="function"&&lvPickTap(e))return;if(!S.me||activeReq()||VIEW.c.tab!=="home")return;VIEW.c.custom={name:"地図で選んだ場所",lat:e.latlng.lat,lng:e.latlng.lng};VIEW.c.pick="__map";VIEW.c.sel=null;renderCust();updateMarkers()});
 }
 const CAR_SVG=(col)=>`<svg width="22" height="40" viewBox="0 0 24 44"><rect x="2" y="2" width="20" height="40" rx="8" fill="${col}" stroke="#fff" stroke-width="2.5"/><rect x="5" y="11" width="14" height="8" rx="2.5" fill="#1d2433" opacity=".85"/><rect x="5.5" y="30" width="13" height="5" rx="2" fill="#1d2433" opacity=".7"/></svg>`;
 const carIcon=(c,label,hl)=>L.divIcon({className:"",iconSize:[40,40],iconAnchor:[20,20],html:`<div class="cmk ${hl?"hl":""}"><div class="rot" style="transform:rotate(${c.hd||0}deg)">${CAR_SVG(coById(c.co).color)}</div>${label?`<span class="clb">${esc(label)}</span>`:""}</div>`});
@@ -831,7 +831,7 @@ function custActive(a){
    ${c?`<div class="drv"><span class="av big" style="background:${co.color}">${esc((dr[0]||{name:"ド"}).name.slice(0,1))}</span><div class="om"><div class="on1">${esc((dr[0]||{name:"-"}).name.replace(/（.*）/,""))}</div><div class="on2">${esc(co.name)}　${ic("star",11)}${coRating(co.id)}${isFav(co.id)?'　<span class="tag fv">お気に入り</span>':""}</div></div>
     <div style="text-align:right">${plate(c.plate)}<div class="on2">${esc(c.color)}の${esc(c.model)}（随伴車）</div></div></div>`:""}
    ${route2(a.pick.name,placeLabel(a.dest),a.vias)}${parkRow(a.parking)}<div class="frow"><span>料金の目安</span><b>約${yen(a.est)}</b></div>
-   <div class="btns"><a class="btn g" style="flex:1" href="tel:${esc(co.tel)}">${ic("phone",16)} 業者に電話</a>${canCancel?`<button class="btn x" style="flex:1" data-a="cancelAsk" data-r="${a.id}">取り消す</button>`:""}</div>`;
+   ${LIVE&&["sent","accepted","toPickup"].includes(a.status)?`<div class="note" style="margin:8px 0">迎えの場所がずれているときは、<b>地図の正しい場所をタップ</b>するか、下のボタンを押してください。</div><button class="btn g w" onclick="lvPickNow()">📍 迎えの場所を今の現在地に合わせる</button>`:""}<div class="btns"><a class="btn g" style="flex:1" href="tel:${esc(co.tel)}">${ic("phone",16)} 業者に電話</a>${canCancel?`<button class="btn x" style="flex:1" data-a="cancelAsk" data-r="${a.id}">取り消す</button>`:""}</div>`;
 }
 function custResv(){
   const my=S.requests.filter(r=>r.cust===S.me&&r.type==="resv"&&["sent","accepted"].includes(r.status)).sort((a,b)=>a.at-b.at);
@@ -1439,6 +1439,11 @@ function lvAuto(){
     S.me=id;VIEW.c.dest="長崎駅";save();renderCust();
   }
 }
+
+/* 依頼中に、お客様が迎えの場所を直す（地図をタップ／今の現在地に合わせる） */
+function lvSetPick(lat,lng,name){const a=activeReq();if(!a||!["sent","accepted","toPickup"].includes(a.status))return false;a.pick={...a.pick,name,lat,lng};LV.manualPick=name.indexOf("地図")>=0;save();updateMarkers();renderCust();toast("pc","迎えの場所を直しました。業者の地図にも反映されます");return true}
+function lvPickTap(e){if(LV.role!=="cu")return false;const a=activeReq();if(!a||!["sent","accepted","toPickup"].includes(a.status))return false;if(!confirm("ここを迎えの場所にしますか？"))return true;return lvSetPick(e.latlng.lat,e.latlng.lng,"地図で直した場所")||true}
+function lvPickNow(){const P=LV.pos;if(!P){toast("pc","まだ現在地が取れていません");return}LV.manualPick=false;lvSetPick(P.lat,P.lng,`現在地（誤差 約${P.acc}m）`)}
 function lvConnect(){
   const urls=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];let bi=0;
   const go=()=>{const cli=mqtt.connect(urls[bi%urls.length],{clientId:"dpl_"+Math.random().toString(36).slice(2,10),clean:true,connectTimeout:8000,reconnectPeriod:3000});LV.cli=cli;let ok=false;
@@ -1462,7 +1467,7 @@ function lvGPS(){
       if(LV.cuAcc&&P.acc>Math.max(60,LV.cuAcc*1.5)&&now()-LV.cuAt<20000){lvInfo();return}
       LV.cuAcc=P.acc;LV.cuAt=now();
       /* 依頼中は、迎えの場所をお客様の今の位置に合わせ続ける（10秒ごと・20m以上動いたら） */
-      const a=activeReq();if(a&&["sent","accepted","toPickup"].includes(a.status)&&P.acc<=100&&hav(a.pick,P)>0.02&&now()-(LV.pkAt||0)>10000){LV.pkAt=now();a.pick={...a.pick,name:`現在地（誤差 約${P.acc}m）`,lat:P.lat,lng:P.lng};save();updateMarkers()}
+      const a=activeReq();if(a&&!LV.manualPick&&["sent","accepted","toPickup"].includes(a.status)&&P.acc<=100&&hav(a.pick,P)>0.02&&now()-(LV.pkAt||0)>10000){LV.pkAt=now();a.pick={...a.pick,name:`現在地（誤差 約${P.acc}m）`,lat:P.lat,lng:P.lng};save();updateMarkers()}
       if(!VIEW.c.custom||VIEW.c.custom.gps){VIEW.c.custom={name:`現在地（誤差 約${P.acc}m）`,lat:P.lat,lng:P.lng,gps:true};if(!prev){VIEW.c.pick="__map";if(S.me)renderCust()}else{const o=document.querySelector('select[data-ch="pick"] option[value="__map"]');if(o)o.textContent=VIEW.c.custom.name}}}
     if(now()-lvLastMk>2000){lvLastMk=now();updateMarkers();softRender();lvDrvDist()}
   },e=>{const el=document.getElementById("lv-gps");if(el)el.innerHTML='<b style="color:#ffb4ab">位置情報が取れません</b>（設定で位置情報を「許可」にしてください）'},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
