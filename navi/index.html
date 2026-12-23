@@ -382,6 +382,7 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
 }
 @media (max-width:374px){.pager .row{gap:4px}.pager button{min-width:38px}.pager i{width:12px}}
 .area-links{list-style:none;display:flex;flex-wrap:wrap;gap:10px;padding:0}.area-links a{display:block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:11px 17px;font-weight:800;font-size:14px;color:var(--navy);text-decoration:none}
+.say{position:relative;background:#fff6d6;border:1px solid #f2d272;border-radius:10px;padding:8px 10px;margin:12px 0 8px;font-size:14px;line-height:1.5;text-align:center;color:#0e1a33}.say b{display:inline-block}.say::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:#fff6d6;border-right:1px solid #f2d272;border-bottom:1px solid #f2d272;transform:translateX(-50%) rotate(45deg)}#sayTip{position:fixed;left:16px;right:16px;top:16px;max-width:420px;margin:0 auto;background:#0e1a33;color:#fff;border-radius:16px;padding:18px;text-align:center;font-size:15px;line-height:1.6;z-index:300;box-shadow:0 10px 30px rgba(0,0,0,.35)}#sayTip b{display:block;font-size:20px;color:#ffd34d}
 </style>
 </head>
 <body>
@@ -808,6 +809,7 @@ function card(c){
       <li>📄<span>認定番号：第${c.no}号（${dateText(c.date)}）</span></li>
       ${infoLis(c)}
     </ul>
+    ${c.rest?"":`<p class="say">電話で<b>「DAIKO+ナビを見ました」</b>とお伝えください</p>`}
     <div class="c-foot">
       ${telBtn(c)}
       <button class="btn-more" onclick="openM(${c.id})">くわしく</button>
@@ -872,6 +874,7 @@ function openM(id){
      <table>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table>
      <p class="news">掲載内容は、長崎県公安委員会が公表している認定業者一覧（${SRC_DATE}現在）にもとづいています。料金・営業時間は変わることがあるので、お電話で確認してください。</p>
      <button class="owner-link" onclick="openBiz('${esc(c.name).replace(/'/g,"")}')">${esc(c.name)}の方へ：料金・営業時間の登録、掲載内容の修正はこちら</button>
+     ${c.rest?"":`<p class="say">電話で<b>「DAIKO+ナビを見ました」</b>とお伝えください</p>`}
    </div>
    <div class="m-acts">${c.rest?`<a style="background:#f1f3f5;color:var(--ink3)">休業中</a>`:`<a data-log="${c.id}" data-place="detail" href="tel:${c.tel.replace(/-/g,"")}" style="background:var(--green);color:#fff">📞 電話する</a>`}</div>`;
   $("modal").classList.add("on");
@@ -933,7 +936,9 @@ function logEvent(kind,c,place){
       body:JSON.stringify({kind,co_no:c.no,co_name:c.name,place,area:S.area,device:matchMedia("(max-width:760px)").matches?"sp":"pc"})}).catch(()=>{});
   }catch(e){}
 }
-document.addEventListener("click",e=>{const a=e.target.closest("a[data-log]");if(a)logEvent("tel",CO.find(x=>x.id===+a.dataset.log),a.dataset.place)});
+// 電話ボタンを押したとき、伝えてほしいひと言を大きく出す
+function sayTip(){var d=document.getElementById("sayTip");if(!d){d=document.createElement("div");d.id="sayTip";d.setAttribute("role","status");d.innerHTML="電話がつながったら<b>「DAIKO+ナビを見ました」</b>とお伝えください";d.onclick=function(){d.hidden=true};document.body.appendChild(d)}d.hidden=false;clearTimeout(d._t);d._t=setTimeout(function(){d.hidden=true},12000)}
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-log]");if(a)sayTip();if(a)logEvent("tel",CO.find(x=>x.id===+a.dataset.log),a.dataset.place)});
 
 /* ===== つなぎこみ ===== */
 $("segArea").innerHTML='<button data-a="">すべて</button>'+Object.entries(AREAS).map(([k,a])=>`<button data-a="${k}">${a.name}</button>`).join("");
