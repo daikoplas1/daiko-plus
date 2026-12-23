@@ -269,6 +269,35 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
   .ad-strip.off{display:none}
   body.has-strip{padding-bottom:120px}
 }
+/* ===== スマホで開いたときに出る広告（ポップアップ） ===== */
+.ad-pop{display:none}
+@media (max-width:760px){
+.ad-pop{position:fixed;inset:0;z-index:60;background:rgba(5,10,25,.62);display:flex;align-items:center;justify-content:center;padding:18px;opacity:0;pointer-events:none;transition:opacity .25s}
+.ad-pop.on{opacity:1;pointer-events:auto}
+}
+.ad-pop .pop{position:relative;width:100%;max-width:360px;border-radius:22px;overflow:hidden;color:#fff;text-align:center;
+  background:radial-gradient(circle at 85% 8%,rgba(127,208,255,.45),transparent 38%),radial-gradient(circle at 5% 95%,rgba(255,211,77,.25),transparent 40%),linear-gradient(160deg,#0e1a33 0%,#14305e 55%,#0f6fae 100%);
+  box-shadow:0 20px 50px rgba(0,0,0,.45);transform:translateY(16px) scale(.97);transition:transform .3s}
+.ad-pop.on .pop{transform:none}
+.ad-pop .px{position:absolute;top:10px;right:10px;width:38px;height:38px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font-size:20px;line-height:1}
+.ad-pop .ptop{padding:20px 18px 6px}
+.ad-pop .plogo{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:20px;letter-spacing:.04em}
+.ad-pop .plogo img{width:34px;height:34px;border-radius:9px;background:#fff;padding:2px}
+.ad-pop .plogo span{color:#7fd0ff}
+.ad-pop .ribbon{display:inline-block;margin:12px 0 2px;background:#ffd34d;color:#0e1a33;font-weight:900;font-size:15px;padding:5px 16px;border-radius:999px;transform:rotate(-2deg);box-shadow:0 3px 0 #c99a10}
+.ad-pop h3{margin:10px 0 0;font-size:clamp(22px,7vw,28px);line-height:1.3;font-weight:900}
+.ad-pop h3 em{font-style:normal;color:#ffd34d}
+.ad-pop .pbox{margin:14px 16px 0;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:4px 14px}
+.ad-pop .pbox div{padding:10px 0}
+.ad-pop .pbox div+div{border-top:1px dashed rgba(255,255,255,.3)}
+.ad-pop .pbox small{display:block;font-size:13px;font-weight:700;opacity:.92}
+.ad-pop .pbox b{display:block;font-size:clamp(30px,10vw,40px);line-height:1.15;font-weight:900;letter-spacing:.02em}
+.ad-pop .pbox b i{font-style:normal;font-size:.5em;margin-left:2px}
+.ad-pop .pbox b.y{color:#ffd34d}
+.ad-pop .catch{margin:14px 0 0;font-size:clamp(20px,6.2vw,24px);font-weight:900}
+.ad-pop .pnote{font-size:10.5px;opacity:.75;margin:8px 16px 0;line-height:1.5}
+.ad-pop .pgo{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 16px 16px;background:#fff;color:#0e1a33;border:0;border-radius:14px;padding:14px;font-size:18px;font-weight:900;width:calc(100% - 32px)}
+.ad-pop .pgo::after{content:"›";font-size:24px;line-height:1}
 </style>
 </head>
 <body>
@@ -413,6 +442,19 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
   <a href="#list" onclick="openSheet();return false" style="background:var(--navy);color:#fff">エリア・名前でさがす</a>
   <a href="../" target="_blank" rel="noopener" style="background:var(--blue);color:#fff">アプリで呼ぶ</a>
 </div>
+<div class="ad-pop" id="adPop" onclick="if(event.target===this)closePop()" role="dialog" aria-label="DAIKO+アプリのお知らせ"><div class="pop">
+  <button class="px" onclick="closePop()" aria-label="閉じる">✕</button>
+  <div class="ptop"><div class="plogo"><img src="img/daiko-logo.png" alt="">DAIKO<span>+</span></div><br>
+  <span class="ribbon">2027年春 アプリ登場！</span>
+  <h3>代行は、電話から<br><em>アプリで呼ぶ</em>時代へ。</h3></div>
+  <div class="pbox">
+    <div><small>空いている代行を探す電話</small><b class="y">0<i>回</i></b></div>
+    <div><small>近くで空いている代行を</small><b>自動で探す</b></div>
+  </div>
+  <p class="catch">いちばん早く来られる代行を、<br>アプリでそのまま呼べる！</p>
+  <p class="pnote">※2027年春リリース予定（長崎県から）。開発中のため、内容は変わることがあります。</p>
+  <button class="pgo" onclick="closePop();openAd()">くわしく見る</button>
+</div></div>
 <div class="ad-strip" id="adStrip" onclick="openAd()"><img src="img/daiko-logo.png" alt=""><span><b>2027年春</b> DAIKO+アプリ登場予定　近くの代行をアプリで呼べる ›</span><button class="x" onclick="event.stopPropagation();closeStrip()" aria-label="広告を閉じる">✕</button></div>
 <div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="mbox"></div></div>
@@ -746,8 +788,10 @@ function openAd(){
 function closeStrip(){$("adStrip").classList.add("off");document.body.classList.remove("has-strip");try{sessionStorage.setItem("adStripOff","1")}catch(e){}}
 function placeStrip(){const f=document.querySelector(".fixbar"),a=$("adStrip");if(f&&a&&f.offsetHeight)a.style.bottom=f.offsetHeight+"px"}
 addEventListener("resize",placeStrip);addEventListener("load",placeStrip);
+function closePop(){$("adPop").classList.remove("on");try{sessionStorage.setItem("adPopSeen","1")}catch(e){}}
+setTimeout(()=>{let seen=false;try{seen=sessionStorage.getItem("adPopSeen")==="1"}catch(e){}if(!seen&&matchMedia("(max-width:760px)").matches)$("adPop").classList.add("on")},1200);
 (function(){placeStrip();let off=false;try{off=sessionStorage.getItem("adStripOff")==="1"}catch(e){}if(off)$("adStrip").classList.add("off");else document.body.classList.add("has-strip")})();
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeM();closeSheet()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeM();closeSheet();closePop&&closePop()}});
 
 /* ===== つなぎこみ ===== */
 $("segArea").innerHTML='<button data-a="">すべて</button>'+Object.entries(AREAS).map(([k,a])=>`<button data-a="${k}">${a.name}</button>`).join("");
