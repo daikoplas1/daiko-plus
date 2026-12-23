@@ -381,6 +381,7 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
   .pager .mv{flex:1 1 40%;margin-top:4px;height:48px}
 }
 @media (max-width:374px){.pager .row{gap:4px}.pager button{min-width:38px}.pager i{width:12px}}
+.geo{display:block;width:100%;max-width:430px;margin-top:18px;padding:14px 16px;border:0;border-radius:14px;background:#ffd34d;color:#0e1a33;font:inherit;font-weight:900;font-size:16px;cursor:pointer}
 .area-links{list-style:none;display:flex;flex-wrap:wrap;gap:10px;padding:0}.area-links a{display:block;background:#fff;border:1px solid var(--line);border-radius:999px;padding:11px 17px;font-weight:800;font-size:14px;color:var(--navy);text-decoration:none}
 .say{position:relative;background:#fff6d6;border:1px solid #f2d272;border-radius:10px;padding:8px 10px;margin:12px 0 8px;font-size:14px;line-height:1.5;text-align:center;color:#0e1a33}.say b{display:inline-block}.say::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:#fff6d6;border-right:1px solid #f2d272;border-bottom:1px solid #f2d272;transform:translateX(-50%) rotate(45deg)}#sayTip{position:fixed;left:16px;right:16px;top:16px;max-width:420px;margin:0 auto;background:#0e1a33;color:#fff;border-radius:16px;padding:18px;text-align:center;font-size:15px;line-height:1.6;z-index:300;box-shadow:0 10px 30px rgba(0,0,0,.35)}#sayTip b{display:block;font-size:20px;color:#ffd34d}
 .card .say{margin:12px 14px 8px}.say.in-m{position:sticky;bottom:78px;margin:0 18px 8px;z-index:2}
@@ -406,11 +407,12 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
   <div class="wrap">
     <h1><small>長崎県の運転代行さがし</small>飲んだあとの帰り道、<br><em>近くの代行</em>がすぐ見つかる。</h1>
     <p>長崎県公安委員会の認定を受けた運転代行を、エリアや名前から探して、そのまま電話できます。</p>
+    <button class="geo" id="geoBtn" type="button">📍 現在地から近い代行を出す</button>
     <div class="quick" id="quick">
       <button class="now" data-q="nagasaki">長崎市<small>浜町・思案橋・駅前</small></button>
-      <button data-q="sasebo">佐世保市<small>県北の中心</small></button>
       <button data-q="isahaya">諫早市<small>諫早・多良見</small></button>
       <button data-q="omura">大村市<small>新大村駅・空港</small></button>
+      <button data-q="sasebo">佐世保市<small>県北の中心</small></button>
       <button data-q="all">すべてのエリア<small>長崎県全体</small></button>
     </div>
     <p class="stat">掲載 <b id="sAll">0</b>社（営業所 <b id="sOff">0</b>か所）／ 長崎県公安委員会の公表情報（令和8年12月16日現在）</p>
@@ -451,7 +453,6 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
         <div><h2 id="listTitle">長崎県の運転代行</h2><div class="cnt"><b id="cnt">0</b> 件見つかりました</div></div>
         <select id="sortSel" aria-label="並びかえ">
           <option value="rec">おすすめ順</option>
-          <option value="area">エリア順</option>
           <option value="new">認定が新しい順</option>
           <option value="old">認定が古い順（長く営業）</option>
         </select>
@@ -464,7 +465,7 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
   </div>
 </div>
 
-<section class="band" id="areas"><div class="wrap"><div class="sec-h"><small>AREA</small><h2>地域ごとの運転代行一覧</h2><p>地域を選ぶと、その地域の代行会社をまとめて見られます。</p></div><ul class="area-links"><!--AREAS--><li><a href="nagasaki/">長崎市（23件）</a></li><li><a href="togitsu/">時津・長与（4件）</a></li><li><a href="isahaya/">諫早市（29件）</a></li><li><a href="omura/">大村市（12件）</a></li><li><a href="sasebo/">佐世保市（20件）</a></li><li><a href="higashi/">川棚・波佐見・東彼杵（3件）</a></li><li><a href="kenpoku/">平戸・松浦・佐々（11件）</a></li><li><a href="shimabara/">島原・雲仙・南島原（27件）</a></li><li><a href="ritou/">五島・壱岐・対馬（8件）</a></li><li><a href="hikaku/">料金を比べる</a></li><!--/AREAS--></ul></div></section>
+<section class="band" id="areas"><div class="wrap"><div class="sec-h"><small>AREA</small><h2>地域ごとの運転代行一覧</h2><p>地域を選ぶと、その地域の代行会社をまとめて見られます。</p></div><ul class="area-links"><!--AREAS--><li><a href="nagasaki/">長崎市（23件）</a></li><li><a href="isahaya/">諫早市（29件）</a></li><li><a href="omura/">大村市（12件）</a></li><li><a href="togitsu/">時津・長与（4件）</a></li><li><a href="sasebo/">佐世保市（20件）</a></li><li><a href="shimabara/">島原・雲仙・南島原（27件）</a></li><li><a href="higashi/">川棚・波佐見・東彼杵（3件）</a></li><li><a href="kenpoku/">平戸・松浦・佐々（11件）</a></li><li><a href="ritou/">五島・壱岐・対馬（8件）</a></li><li><a href="hikaku/">料金を比べる</a></li><!--/AREAS--></ul></div></section>
 
 <section class="band" id="price">
   <div class="wrap">
@@ -552,15 +553,16 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
 /* ===== 掲載データ：長崎県公安委員会「自動車運転代行業認定状況一覧表」（令和8年12月16日現在）より =====
    出典：長崎県警察 https://www.police.pref.nagasaki.jp/police/kotsu-anzen/kotsuanzenjoho/untendaikou-joukyou/ */
 const SRC_DATE="令和8年12月16日";
+// 並び順：長崎市 → 諫早市 → 大村市 → …（一覧・ボタン・地域ページすべてこの順）
 const AREAS={
   "nagasaki":{name:"長崎市"},
-  "togitsu":{name:"時津・長与"},
   "isahaya":{name:"諫早市"},
   "omura":{name:"大村市"},
+  "togitsu":{name:"時津・長与"},
   "sasebo":{name:"佐世保市"},
+  "shimabara":{name:"島原・雲仙・南島原"},
   "higashi":{name:"川棚・波佐見・東彼杵"},
   "kenpoku":{name:"平戸・松浦・佐々"},
-  "shimabara":{name:"島原・雲仙・南島原"},
   "ritou":{name:"五島・壱岐・対馬"}
 };
 const hw=t=>t.replace(/[Ａ-Ｚａ-ｚ０-９]/g,ch=>String.fromCharCode(ch.charCodeAt(0)-0xFEE0)).replace(/　/g," ");
@@ -765,14 +767,35 @@ const norm=s=>s.normalize("NFKC").toLowerCase().replace(/\s/g,"");
 
 /* ===== 状態 ===== */
 const S={area:"",sort:"rec",q:""};
-// おすすめ順：WEEKEND代行はいつも先頭。次に料金・営業時間がわかる会社、そのあとはその他。同じ組の中は開くたびにランダム
+// おすすめ順：市の順（最初は長崎市→諫早市→大村市…、現在地がわかれば近い順）。同じ市の中は、料金・営業時間がわかる会社が先。
+// WEEKEND代行は長崎市と諫早市でいつも先頭
 const PIN="WEEKEND代行";
 // 営業所のある市のほかにも一覧に出す会社（WEEKEND代行は諫早市と長崎市の両方で先頭）
 const ALSO={"WEEKEND代行":["nagasaki"]};
 const inArea=(c,a)=>c.area===a||(ALSO[c.name]||[]).includes(a);
 const areaText=c=>[c.area,...(ALSO[c.name]||[])].map(a=>AREAS[a].name).join("・");
 CO.forEach(c=>c.rnd=Math.random());
-const rankOf=c=>c.name===PIN?0:(INFO[c.name]?1:2);
+let areaOrder=Object.keys(AREAS),nearMsg="";
+const areaRank=c=>S.area?0:Math.min(...[c.area,...(ALSO[c.name]||[])].map(a=>areaOrder.indexOf(a)));
+const rankOf=c=>areaRank(c)*10+(c.name===PIN?0:(INFO[c.name]?1:2));
+/* 現在地から近い市の順に並べる。位置はこの画面の中だけで使い、送信も保存もしない */
+const GEO={nagasaki:[[32.750,129.877],[32.66,129.80]],togitsu:[[32.829,129.848],[32.825,129.875]],isahaya:[[32.843,130.053],[32.815,129.975],[32.76,130.02],[32.93,130.19]],omura:[[32.900,129.958],[32.96,129.95]],
+  sasebo:[[33.180,129.715],[33.10,129.78],[33.24,129.72]],higashi:[[33.073,129.861],[33.138,129.896],[33.035,129.917]],kenpoku:[[33.368,129.554],[33.341,129.709],[33.238,129.650]],
+  shimabara:[[32.788,130.370],[32.835,130.187],[32.66,130.298],[32.73,130.20]],ritou:[[32.695,128.841],[32.985,129.07],[33.75,129.691],[34.203,129.287]]};
+const kmTo=(la,lo,p)=>Math.hypot((la-p[0])*111,(lo-p[1])*93.5);
+function applyGeo(la,lo){
+  const d=Object.keys(AREAS).map(k=>[k,Math.min(...GEO[k].map(p=>kmTo(la,lo,p)))]).sort((a,b)=>a[1]-b[1]);
+  if(d[0][1]>60){nearMsg="長崎県の外にいるようなので、長崎市から順に出しています";areaOrder=Object.keys(AREAS)}
+  else{areaOrder=d.map(x=>x[0]);nearMsg="📍 現在地から近い順："+areaOrder.slice(0,3).map(k=>AREAS[k].name).join(" → ")}
+  S.area="";S.sort="rec";pageKey="";render();
+}
+function locate(byUser){
+  const b=$("geoBtn"),t="📍 現在地から近い代行を出す";
+  if(!navigator.geolocation){if(byUser)toast("このブラウザでは現在地を使えません。市を選んでください");return}
+  if(byUser)b.textContent="現在地を調べています…";
+  navigator.geolocation.getCurrentPosition(p=>{b.textContent=t;applyGeo(p.coords.latitude,p.coords.longitude);if(byUser)$("list").scrollIntoView({behavior:"smooth"})},
+    e=>{b.textContent=t;if(byUser)toast(e.code===1?"現在地の使用が許可されていません。市を選んでください":"現在地がわかりませんでした。市を選んでください")},{timeout:10000,maximumAge:300000});
+}
 const $=id=>document.getElementById(id);
 
 function filtered(){
@@ -841,7 +864,7 @@ function render(){
   $("grid").innerHTML=L.length?L.slice((page-1)*PER,page*PER).map(card).join(""):'<div class="empty">条件に合う代行が見つかりませんでした。<br><button onclick="resetAll()">条件をリセットする</button></div>';
   $("cnt").textContent=L.length; $("doneCnt").textContent=L.length;
   $("listTitle").textContent=(S.area?AREAS[S.area].name:"長崎県")+"の運転代行";
-  const tags=[S.q&&("「"+S.q+"」で検索"),{rec:"おすすめ順",area:"エリア順",new:"認定が新しい順",old:"認定が古い順"}[S.sort]].filter(Boolean);
+  const tags=[!S.area&&S.sort==="rec"&&nearMsg,S.q&&("「"+S.q+"」で検索"),{rec:"おすすめ順",new:"認定が新しい順",old:"認定が古い順"}[S.sort]].filter(Boolean);
   $("tags").innerHTML=tags.map(t=>`<span>${esc(t)}</span>`).join("");
   document.querySelectorAll("#segArea button").forEach(b=>b.classList.toggle("on",b.dataset.a===S.area));
   if($("qIn").value!==S.q)$("qIn").value=S.q;
@@ -954,7 +977,10 @@ $("quick").onclick=e=>{const b=e.target.closest("button");if(!b)return;const q=b
 $("sAll").textContent=new Set(CO.map(c=>c.no)).size;
 $("sOff").textContent=CO.length;
 
+$("geoBtn").onclick=()=>locate(true);
 render();calc();
+// 前に許可した人は、開いたときに自動で近い順にする（はじめての人にいきなり許可は求めない）
+try{navigator.permissions.query({name:"geolocation"}).then(x=>{if(x.state==="granted")locate(false)}).catch(()=>{})}catch(e){}
 </script>
 </body>
 </html>
