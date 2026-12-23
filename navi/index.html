@@ -402,7 +402,30 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
       <div class="src-note">ここに載っている会社は、<b>長崎県公安委員会が公表している認定業者一覧（令和8年12月16日現在）</b>をもとに掲載しています。料金・営業時間は、会社の公式サイト・Instagram・代行情報サイトで公開されている分だけ載せています。変わることがあるので、電話で確かめてください（まだ一部です）。</div>
       <div class="active-tags" id="tags"></div>
       <div class="grid" id="grid"></div>
+    </div>
+  </div>
+</div>
 
+<section class="band" id="price">
+  <div class="wrap">
+    <div class="sec-h"><small>PRICE</small><h2>運転代行の料金のめやす</h2><p>料金は会社ごとに違います。電話で聞いた料金を入れると、だいたいの金額を計算できます。</p></div>
+    <div class="calc">
+      <div class="calc-box">
+        <div class="km"><span id="kmV">5</span><small>km</small></div>
+        <input type="range" id="kmR" min="1" max="40" value="5" aria-label="きょり">
+        <div class="cin">
+          <label>初乗り料金<span><input id="cBase" type="number" value="1500" min="0" step="100">円</span></label>
+          <label>初乗りのきょり<span><input id="cBkm" type="number" value="3" min="0" step="0.5">km まで</span></label>
+          <label>加算<span>1kmごとに<input id="cAdd" type="number" value="300" min="0" step="10">円</span></label>
+        </div>
+        <div class="res1">だいたい<b id="rFare">-</b></div>
+        <p class="note">入っている数字は計算の例です（実在の会社の料金ではありません）。深夜料金・待ち時間・立ち寄りの料金は入っていません。</p>
+      </div>
+      <div class="howto">
+        <div><h4>初乗り料金</h4><p>乗ってから決まったきょり（2〜3kmが多い）までの料金です。金額は会社ごとに違うので、呼ぶときに確認しましょう。</p></div>
+        <div><h4>きょりの加算</h4><p>初乗りのきょりをこえると、1kmごと（会社によっては0.5kmごと）に料金が上がります。</p></div>
+        <div><h4>そのほかの料金</h4><p>待ち時間、コンビニへの立ち寄り、同乗者を途中で降ろすときなどに、追加の料金がかかることがあります。</p></div>
+      </div>
     </div>
   </div>
 </section>
