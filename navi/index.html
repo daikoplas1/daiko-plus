@@ -358,6 +358,23 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
   .biz h3 span{white-space:nowrap}
   .bform{grid-template-columns:1fr}
 }
+/* 一覧のページ番号（5社ずつ） */
+.grid{scroll-margin-top:12px}
+.grid .card:nth-child(5):last-child{grid-column:1/-1}
+.pager{margin-top:18px;text-align:center}
+.pager .pos{font-size:13px;color:var(--ink2);margin:0 0 10px}
+.pager .row{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
+.pager button{min-width:44px;height:44px;padding:0 6px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:16px;font-weight:800;cursor:pointer}
+.pager button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager .mv{padding:0 16px;font-size:14px}
+.pager i{font-style:normal;color:var(--ink2);width:18px}
+@media (max-width:760px){
+  .grid{scroll-margin-top:72px}
+  .pager .prev{order:1}.pager .next{order:2}
+  .pager .mv{flex:1 1 40%;margin-top:4px;height:48px}
+}
+@media (max-width:374px){.pager .row{gap:4px}.pager button{min-width:38px}.pager i{width:12px}}
 </style>
 </head>
 <body>
@@ -433,6 +450,7 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
       <div class="src-note">ここに載っている会社は、<b>長崎県公安委員会が公表している認定業者一覧（令和8年12月16日現在）</b>をもとに掲載しています。料金・営業時間は、会社の公式サイト・Instagram・代行情報サイトで公開されている分だけ載せています。変わることがあるので、電話で確かめてください（まだ一部です）。</div>
       <div class="active-tags" id="tags"></div>
       <div class="grid" id="grid"></div>
+      <nav class="pager" id="pager" aria-label="一覧のページ"></nav>
     </div>
   </div>
 </div>
@@ -786,9 +804,27 @@ function card(c){
   </article>`;
 }
 
+// 一覧は5社ずつ。しぼりこみ・並びかえを変えたら1ページ目に戻る
+const PER=5;let page=1,pageKey="";
+function pageNums(n){
+  if(n<=7)return Array.from({length:n},(_,i)=>i+1);
+  if(page<=4)return [1,2,3,4,5,0,n];
+  if(page>=n-3)return [1,0,n-4,n-3,n-2,n-1,n];
+  return [1,0,page-1,page,page+1,0,n];
+}
+function drawPager(total){
+  const n=Math.ceil(total/PER);
+  if(n<=1){$("pager").innerHTML="";return}
+  $("pager").innerHTML=`<p class="pos">${total}件のうち ${(page-1)*PER+1}〜${Math.min(page*PER,total)}件目（${page}／${n}ページ）</p><div class="row">`+
+    `<button class="mv prev" data-p="${page-1}" ${page===1?"disabled":""}>‹ 前へ</button>`+
+    pageNums(n).map(k=>k?`<button data-p="${k}" class="${k===page?"on":""}" aria-label="${k}ページ目" ${k===page?'aria-current="page"':""}>${k}</button>`:"<i>…</i>").join("")+
+    `<button class="mv next" data-p="${page+1}" ${page===n?"disabled":""}>次へ ›</button></div>`;
+}
 function render(){
   const L=filtered();
-  $("grid").innerHTML=L.length?L.map(card).join(""):'<div class="empty">条件に合う代行が見つかりませんでした。<br><button onclick="resetAll()">条件をリセットする</button></div>';
+  const key=[S.area,S.sort,S.q].join("|");if(key!==pageKey){pageKey=key;page=1}
+  drawPager(L.length);
+  $("grid").innerHTML=L.length?L.slice((page-1)*PER,page*PER).map(card).join(""):'<div class="empty">条件に合う代行が見つかりませんでした。<br><button onclick="resetAll()">条件をリセットする</button></div>';
   $("cnt").textContent=L.length; $("doneCnt").textContent=L.length;
   $("listTitle").textContent=(S.area?AREAS[S.area].name:"長崎県")+"の運転代行";
   const tags=[S.q&&("「"+S.q+"」で検索"),{rec:"おすすめ順",area:"エリア順",new:"認定が新しい順",old:"認定が古い順"}[S.sort]].filter(Boolean);
@@ -878,6 +914,7 @@ $("segArea").innerHTML='<button data-a="">すべて</button>'+Object.entries(ARE
 $("segArea").onclick=e=>{const b=e.target.closest("button");if(b){S.area=b.dataset.a;render()}};
 $("mrow").onclick=e=>{const b=e.target.closest("button[data-a]");if(b){S.area=b.dataset.a;render()}};
 $("qIn").oninput=e=>{S.q=e.target.value.trim();render()};
+$("pager").onclick=e=>{const b=e.target.closest("button[data-p]");if(!b||b.disabled)return;page=+b.dataset.p;render();$("grid").scrollIntoView({behavior:"instant",block:"start"})};
 $("sortSel").onchange=e=>{S.sort=e.target.value;render()};
 ["kmR","cBase","cBkm","cAdd"].forEach(i=>$(i).oninput=calc);
 $("quick").onclick=e=>{const b=e.target.closest("button");if(!b)return;const q=b.dataset.q;
