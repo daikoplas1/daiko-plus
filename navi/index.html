@@ -197,7 +197,7 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
 .ftbl b{display:block;font-size:16px;color:var(--ink)}
 .news{font-size:13px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:8px 12px;margin-top:12px}
 .news time{font-weight:800;color:var(--navy);margin-right:6px}
-.m-acts{position:sticky;bottom:0;background:#fff;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 18px;border-top:1px solid var(--line)}
+.m-acts{position:sticky;bottom:0;background:#fff;display:grid;grid-template-columns:1fr;gap:8px;padding:14px 18px;border-top:1px solid var(--line)}
 .m-acts a{text-align:center;padding:13px;border-radius:12px;font-weight:800}
 
 @media (max-width:1180px) and (min-width:761px){
@@ -231,7 +231,7 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
   .grid{grid-template-columns:1fr}
   .list-h h2{font-size:19px}
   .band{padding:40px 0}
-  .fixbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  .fixbar{display:grid;grid-template-columns:1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
   .fixbar a{text-align:center;padding:12px;border-radius:12px;font-weight:800;font-size:15px}
   .modal{align-items:flex-end;padding:0}
   .modal .box{border-radius:18px 18px 0 0;max-height:92vh}
@@ -403,34 +403,6 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
       <div class="active-tags" id="tags"></div>
       <div class="grid" id="grid"></div>
 
-      <div class="app-box">
-        <div><h3>電話しなくても呼べる。<span>DAIKO+アプリ</span></h3><p>代行車が地図で見える・料金のめやすが呼ぶ前にわかる・お気に入り登録</p></div>
-        <a href="../" target="_blank" rel="noopener">アプリの試作を見る →</a>
-      </div>
-    </div>
-  </div>
-</div>
-
-<section class="band" id="price">
-  <div class="wrap">
-    <div class="sec-h"><small>PRICE</small><h2>運転代行の料金のめやす</h2><p>料金は会社ごとに違います。電話で聞いた料金を入れると、だいたいの金額を計算できます。</p></div>
-    <div class="calc">
-      <div class="calc-box">
-        <div class="km"><span id="kmV">5</span><small>km</small></div>
-        <input type="range" id="kmR" min="1" max="40" value="5" aria-label="きょり">
-        <div class="cin">
-          <label>初乗り料金<span><input id="cBase" type="number" value="1500" min="0" step="100">円</span></label>
-          <label>初乗りのきょり<span><input id="cBkm" type="number" value="3" min="0" step="0.5">km まで</span></label>
-          <label>加算<span>1kmごとに<input id="cAdd" type="number" value="300" min="0" step="10">円</span></label>
-        </div>
-        <div class="res1">だいたい<b id="rFare">-</b></div>
-        <p class="note">入っている数字は計算の例です（実在の会社の料金ではありません）。深夜料金・待ち時間・立ち寄りの料金は入っていません。</p>
-      </div>
-      <div class="howto">
-        <div><h4>初乗り料金</h4><p>乗ってから決まったきょり（2〜3kmが多い）までの料金です。金額は会社ごとに違うので、呼ぶときに確認しましょう。</p></div>
-        <div><h4>きょりの加算</h4><p>初乗りのきょりをこえると、1kmごと（会社によっては0.5kmごと）に料金が上がります。</p></div>
-        <div><h4>そのほかの料金</h4><p>待ち時間、コンビニへの立ち寄り、同乗者を途中で降ろすときなどに、追加の料金がかかることがあります。</p></div>
-      </div>
     </div>
   </div>
 </section>
@@ -439,7 +411,7 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
   <div class="wrap">
     <div class="sec-h"><small>ABOUT</small><h2>運転代行とは？</h2><p>お酒を飲んだときなどに、<b>あなたの車をあなたの代わりに運転して</b>家まで送るサービスです。</p></div>
     <div class="steps">
-      <div><h4>電話・アプリで呼ぶ</h4><p>いる場所と行き先、車の種類を伝えます。</p></div>
+      <div><h4>電話で呼ぶ</h4><p>いる場所と行き先、車の種類を伝えます。</p></div>
       <div><h4>2人で到着</h4><p>運転する人と、帰りに乗る車（随伴車）の2台で来ます。</p></div>
       <div><h4>あなたの車で帰る</h4><p>あなたは助手席や後ろの席へ。運転は代行の人がします。</p></div>
       <div><h4>到着したら支払い</h4><p>料金は代行会社へ直接払います。カード・QRが使える会社もあります。</p></div>
@@ -479,7 +451,6 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
 
 <div class="fixbar">
   <a href="#list" onclick="openSheet();return false" style="background:var(--navy);color:#fff">エリア・名前でさがす</a>
-  <a href="../" target="_blank" rel="noopener" style="background:var(--blue);color:#fff">アプリで呼ぶ</a>
 </div>
 <div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="mbox"></div></div>
@@ -789,8 +760,7 @@ function openM(id){
      <table>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table>
      <p class="news">掲載内容は、長崎県公安委員会が公表している認定業者一覧（${SRC_DATE}現在）にもとづいています。料金・営業時間は変わることがあるので、お電話で確認してください。</p>
    </div>
-   <div class="m-acts">${c.rest?`<a style="background:#f1f3f5;color:var(--ink3)">休業中</a>`:`<a href="tel:${c.tel.replace(/-/g,"")}" style="background:var(--green);color:#fff">📞 電話する</a>`}
-   <a style="background:#f1f3f5;color:var(--ink3)">アプリ未対応</a></div>`;
+   <div class="m-acts">${c.rest?`<a style="background:#f1f3f5;color:var(--ink3)">休業中</a>`:`<a href="tel:${c.tel.replace(/-/g,"")}" style="background:var(--green);color:#fff">📞 電話する</a>`}</div>`;
   $("modal").classList.add("on");
 }
 function closeM(){$("modal").classList.remove("on")}
@@ -802,7 +772,7 @@ function openAd(){
      <ol><li>アプリで「いまの場所」と「行き先」を入れる</li><li>近くで空いている代行を、DAIKO+が自動で探す</li><li>到着までのだいたいの時間と、料金のめやすを見て呼ぶ</li></ol>
      <p class="news">電話を何件もかけて、空いている代行を探す手間をなくします。長崎県から2027年春にリリース予定です。開発中のため、内容は変わることがあります。</p>
    </div>
-   <div class="m-acts"><a href="../" target="_blank" rel="noopener" style="background:var(--blue);color:#fff">イメージを見る</a><a onclick="closeM()" style="background:#f1f3f5;color:var(--ink3)">閉じる</a></div>`;
+   <div class="m-acts"><a onclick="closeM()" style="background:#f1f3f5;color:var(--ink3)">閉じる</a></div>`;
   $("modal").classList.add("on");
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeM();closeSheet()}});
