@@ -317,9 +317,11 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
 .app-bn .go::after{content:" ›";font-size:20px}
 @media (max-width:760px){
   .app-bn{margin:16px auto 0}
-  .app-bn a{grid-template-columns:auto 1fr;gap:12px 14px;padding:18px 16px}
-  .app-bn .ic{width:56px;height:56px;border-radius:14px}
-  .app-bn h2{font-size:clamp(18px,5.4vw,22px)}
+  .app-bn a{grid-template-columns:1fr;gap:12px;padding:18px 16px 16px}
+  .app-bn a>div{min-width:0}
+  .app-bn .ic{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:12px;padding:3px}
+  .app-bn .pr{top:auto;bottom:6px;right:10px}
+  .app-bn h2{font-size:clamp(16px,5vw,22px)}
   .app-bn h2 span{white-space:nowrap}
   .app-bn p{font-size:13px}
   .app-bn .pts,.app-bn .go{grid-column:1/-1}
