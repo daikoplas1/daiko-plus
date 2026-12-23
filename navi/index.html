@@ -246,15 +246,16 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
 .ad-card{position:relative;border-radius:18px;overflow:hidden;color:#fff;background:linear-gradient(135deg,#0e1a33 0%,#1b2d52 55%,#0f6fae 100%);padding:18px 18px 16px;box-shadow:0 8px 24px rgba(14,26,51,.25)}
 .ad-card .pr{position:absolute;top:10px;right:12px;font-size:10px;letter-spacing:.08em;opacity:.7;border:1px solid rgba(255,255,255,.5);border-radius:4px;padding:1px 5px}
 .ad-card .when{display:inline-block;background:#ffd34d;color:#0e1a33;font-weight:900;font-size:12px;border-radius:999px;padding:3px 10px}
-.ad-card h3{font-size:22px;line-height:1.35;margin:10px 0 6px;font-weight:900}
+.ad-card h3{font-size:clamp(17px,5.4vw,22px);line-height:1.35;margin:10px 0 6px;font-weight:900}
 .ad-card h3 em{font-style:normal;color:#7fd0ff}
+.ad-card h3 span{white-space:nowrap}
 .ad-card ul{list-style:none;margin:8px 0 14px;padding:0;font-size:13.5px;line-height:1.7}
 .ad-card li::before{content:"✓ ";color:#7fd0ff;font-weight:900}
 .ad-card .row{display:flex;align-items:center;gap:12px}
 .ad-card .row img{width:46px;height:46px;border-radius:12px;background:#fff;padding:4px}
 .ad-card button{flex:1;background:#fff;color:#0e1a33;border:0;border-radius:12px;padding:12px;font-weight:900;font-size:15px}
 .ad-card .note{font-size:10.5px;opacity:.7;margin:10px 0 0}
-.ad-strip{position:fixed;left:0;right:0;z-index:39;bottom:calc(64px + env(safe-area-inset-bottom));align-items:center;gap:10px;background:#0e1a33;color:#fff;padding:9px 40px 9px 12px;font-size:13px;box-shadow:0 -4px 14px rgba(0,0,0,.18)}
+.ad-strip{position:fixed;left:0;right:0;z-index:39;bottom:calc(64px + env(safe-area-inset-bottom));line-height:1.45;align-items:center;gap:10px;background:#0e1a33;color:#fff;padding:9px 40px 9px 12px;font-size:13px;box-shadow:0 -4px 14px rgba(0,0,0,.18)}
 .ad-strip img{width:30px;height:30px;border-radius:8px;background:#fff;padding:2px}
 .ad-strip b{color:#ffd34d}
 .ad-strip .x{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font-size:18px;padding:6px 8px;opacity:.8}
@@ -728,7 +729,7 @@ function openM(id){
 function closeM(){$("modal").classList.remove("on")}
 /* ===== スマホ用の広告（DAIKO+アプリ 2027年春リリース予定） ===== */
 function adCard(){return `<article class="ad-card"><span class="pr">PR</span><span class="when">2027年春 リリース予定</span>
-  <h3>いちばん早く来られる代行を、<em>アプリでそのまま呼べる。</em></h3>
+  <h3><span>いちばん早く来られる代行を、</span><br><em><span>アプリでそのまま呼べる。</span></em></h3>
   <ul><li>近くで空いている代行を自動で探す</li><li>到着までのだいたいの時間がわかる</li><li>料金のめやすを先に確認できる</li></ul>
   <div class="row"><img src="img/daiko-logo.png" alt="DAIKO+"><button onclick="openAd()">DAIKO+アプリを見てみる</button></div>
   <p class="note">※開発中のため、内容は変わることがあります</p></article>`}
@@ -743,7 +744,9 @@ function openAd(){
   $("modal").classList.add("on");
 }
 function closeStrip(){$("adStrip").classList.add("off");document.body.classList.remove("has-strip");try{sessionStorage.setItem("adStripOff","1")}catch(e){}}
-(function(){let off=false;try{off=sessionStorage.getItem("adStripOff")==="1"}catch(e){}if(off)$("adStrip").classList.add("off");else document.body.classList.add("has-strip")})();
+function placeStrip(){const f=document.querySelector(".fixbar"),a=$("adStrip");if(f&&a&&f.offsetHeight)a.style.bottom=f.offsetHeight+"px"}
+addEventListener("resize",placeStrip);addEventListener("load",placeStrip);
+(function(){placeStrip();let off=false;try{off=sessionStorage.getItem("adStripOff")==="1"}catch(e){}if(off)$("adStrip").classList.add("off");else document.body.classList.add("has-strip")})();
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeM();closeSheet()}});
 
 /* ===== つなぎこみ ===== */
