@@ -327,6 +327,37 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
   .app-bn .go{width:34px;height:34px;padding:0;border-radius:50%;font-size:0;display:flex;align-items:center;justify-content:center}
   .app-bn .go::after{content:"›";font-size:24px;line-height:1;margin-top:-2px}
 }
+/* ===== 代行業者さま向けのお問い合わせ ===== */
+.biz{background:linear-gradient(135deg,#0e1a33,#1b2d52);color:#fff;border-radius:20px;padding:30px;display:grid;grid-template-columns:1.3fr 1fr;gap:26px;align-items:center}
+.biz small{display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800;letter-spacing:.05em}
+.biz h3{font-size:24px;line-height:1.4;margin:10px 0 8px}
+.biz h3 em{font-style:normal;color:#ffd34d}
+.biz ul{list-style:none;padding:0;margin:0;color:#dbe4f1;font-size:14px;line-height:1.9}
+.biz li::before{content:"✓ ";color:#7fd0ff;font-weight:900}
+.biz .acts{display:grid;gap:10px}
+.biz .acts button,.biz .acts a{display:block;text-align:center;border-radius:14px;padding:15px 16px;font-weight:900;font-size:16px;border:0;cursor:pointer}
+.biz .b1{background:#ffd34d;color:#0e1a33;box-shadow:0 3px 0 #c99a10}
+.biz .b2{background:#fff;color:#0e1a33}
+.biz .b3{background:none!important;color:#c9d3e2!important;font-size:13.5px!important;font-weight:700!important;padding:4px!important;text-decoration:underline}
+.biz .hrs{font-size:12px;color:#aab6c8;text-align:center;margin:-2px 0 0}
+.bform{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.bform label{display:block;font-size:13px;font-weight:800;color:var(--ink2,#334);margin-bottom:4px}
+.bform .full{grid-column:1/-1}
+.bform input,.bform select,.bform textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;background:#fff}
+.bform textarea{min-height:90px;resize:vertical}
+.bform .req{background:var(--red);color:#fff;font-size:10px;border-radius:4px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+.bform .chk{display:flex;flex-wrap:wrap;gap:8px}
+.bform .chk label{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;margin:0;cursor:pointer}
+.bform .chk input{width:auto;margin:0}
+.bnote{font-size:12px;color:var(--ink3);margin:10px 0 0;line-height:1.6}
+.bok{display:none;background:var(--green-s);color:var(--green-d);border-radius:10px;padding:12px;font-size:14px;font-weight:700;margin-top:10px}
+.owner-link{display:block;margin:12px 0 0;font-size:13px;color:var(--blue-d);text-decoration:underline;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+@media (max-width:760px){
+  .biz{grid-template-columns:1fr;padding:22px 18px;gap:18px}
+  .biz h3{font-size:clamp(16px,4.7vw,20px)}
+  .biz h3 span{white-space:nowrap}
+  .bform{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
@@ -340,7 +371,7 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
       <a href="#about">代行とは</a>
       <a href="#faq">よくある質問</a>
     </nav>
-    <a class="cta" href="#join">掲載したい業者さま</a>
+    <a class="cta" href="#join" onclick="openBiz();return false">代行業者さまのお問い合わせ</a>
   </div>
 </header>
 
@@ -458,9 +489,16 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
 
 <section class="band" id="join" style="padding-top:0;border-top:0">
   <div class="wrap">
-    <div class="join">
-      <div><h3>掲載中の運転代行会社さまへ</h3><p>料金表・営業時間・お知らせを登録すると、お客さまに伝わりやすくなります。掲載内容の修正・掲載の取りやめのご依頼もこちらから受け付けます。</p></div>
-      <a href="../lp/" target="_blank" rel="noopener">加盟・掲載のご案内 →</a>
+    <div class="biz">
+      <div><small>運転代行会社さまへ</small>
+        <h3><span>DAIKO+で、<em>お客さまからの依頼</em>を</span><br><span>もっと増やしませんか？</span></h3>
+        <ul><li>料金・営業時間を、DAIKO+ナビに無料で掲載できます</li><li>2027年春リリース予定のDAIKO+アプリへの加盟も、先行して受け付けています</li><li>掲載内容の修正・掲載の取りやめのご依頼も、こちらから</li></ul></div>
+      <div class="acts">
+        <button class="b1" onclick="openBiz()">DAIKO+に問い合わせる（無料）</button>
+        <a class="b2" href="tel:09087730101">📞 電話で相談する</a>
+        <p class="hrs">DAIKO+運営事務局（MOVELIA）／平日 9:00〜18:00</p>
+        <a class="b3" href="../lp/" target="_blank" rel="noopener">加盟・掲載のご案内を見る →</a>
+      </div>
     </div>
   </div>
 </section>
@@ -782,11 +820,42 @@ function openM(id){
    <div style="padding:0 18px 16px">
      <table>${rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join("")}</table>
      <p class="news">掲載内容は、長崎県公安委員会が公表している認定業者一覧（${SRC_DATE}現在）にもとづいています。料金・営業時間は変わることがあるので、お電話で確認してください。</p>
+     <button class="owner-link" onclick="openBiz('${esc(c.name).replace(/'/g,"")}')">${esc(c.name)}の方へ：料金・営業時間の登録、掲載内容の修正はこちら</button>
    </div>
    <div class="m-acts">${c.rest?`<a style="background:#f1f3f5;color:var(--ink3)">休業中</a>`:`<a href="tel:${c.tel.replace(/-/g,"")}" style="background:var(--green);color:#fff">📞 電話する</a>`}</div>`;
   $("modal").classList.add("on");
 }
 function closeM(){$("modal").classList.remove("on")}
+/* ===== 代行業者さま向けのお問い合わせ（送信するとメールの画面が開く） ===== */
+function openBiz(co){
+  $("mbox").innerHTML=`<div class="m-top"><div><span class="pill ok"><i></i>運転代行会社さま向け</span><h3>DAIKO+へのお問い合わせ</h3></div><button class="x" onclick="closeM()" aria-label="閉じる">✕</button></div>
+   <form id="bizF" style="padding:0 18px 18px">
+    <div class="bform">
+      <div class="full"><label>ご相談の内容</label><div class="chk">
+        <label><input type="checkbox" name="ご相談" value="DAIKO+への加盟について" ${co?"":"checked"}>DAIKO+への加盟</label>
+        <label><input type="checkbox" name="ご相談" value="料金・営業時間を掲載したい" ${co?"checked":""}>料金・営業時間の掲載</label>
+        <label><input type="checkbox" name="ご相談" value="掲載内容の修正">掲載内容の修正</label>
+        <label><input type="checkbox" name="ご相談" value="掲載の取りやめ">掲載の取りやめ</label>
+        <label><input type="checkbox" name="ご相談" value="まずは話を聞きたい">まずは話を聞きたい</label></div></div>
+      <div><label>会社名（屋号）<span class="req">必須</span></label><input name="会社名" required autocomplete="organization" value="${co?esc(co):""}"></div>
+      <div><label>ご担当者さまのお名前<span class="req">必須</span></label><input name="お名前" required autocomplete="name"></div>
+      <div><label>電話番号<span class="req">必須</span></label><input name="電話番号" type="tel" required autocomplete="tel"></div>
+      <div><label>メールアドレス</label><input name="メール" type="email" autocomplete="email"></div>
+      <div><label>営業エリア</label><input name="営業エリア" placeholder="例：長崎市・時津町"></div>
+      <div><label>随伴車の台数</label><select name="随伴車の台数"><option value="">選択してください</option><option>1台</option><option>2台</option><option>3〜5台</option><option>6台以上</option></select></div>
+      <div class="full"><label>ご質問・ご要望</label><textarea name="内容" placeholder="例：料金表を載せたい／DAIKO+アプリの料金を知りたい など"></textarea></div>
+    </div>
+    <p class="bnote"><a href="../hp/privacy.html" target="_blank" rel="noopener">プライバシーポリシー</a>に同意のうえ、送信してください。送信ボタンを押すと、入力した内容が入ったメールの画面が開きます。そのまま送信してください。</p>
+    <div class="bok" id="bizOk">メールの画面を開きました。送信が終わったら、DAIKO+運営事務局から2営業日以内にご連絡します。</div>
+   </form>
+   <div class="m-acts"><button form="bizF" type="submit" style="background:var(--navy);color:#fff;border:0;border-radius:12px;padding:14px;font-weight:900;font-size:16px">メールで送信する</button></div>`;
+  $("modal").classList.add("on");
+  $("bizF").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target),seen={};
+    for(const [k,v] of f.entries()){if(!v)continue;seen[k]=seen[k]?seen[k]+"、"+v:v}
+    const lines=Object.entries(seen).map(([k,v])=>k+"："+v);lines.push("","（DAIKO+ナビのお問い合わせフォームから）");
+    location.href="mailto:daiko-plus@outlook.jp?subject="+encodeURIComponent("【DAIKO+ナビ】代行業者さまからのお問い合わせ")+"&body="+encodeURIComponent(lines.join("\n"));
+    $("bizOk").style.display="block"});
+}
 /* ===== スマホ用の広告（DAIKO+アプリ 2027年春リリース予定） ===== */
 function openAd(){
   $("mbox").innerHTML=`<div class="m-top"><div><span class="pill ok"><i></i>PR・2027年春 リリース予定</span><h3>DAIKO+アプリ</h3></div><button class="x" onclick="closeM()" aria-label="閉じる">✕</button></div>
