@@ -524,6 +524,7 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
 <footer>
   <div class="wrap">
     <b>DAIKO+ ナビ</b>　運営会社：<a href="../hp/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;font-weight:700">MOVELIA</a>
+    <p style="font-size:12px;margin:8px 0 0">電話ボタンなどが押された回数を記録しています（お名前や電話番号は記録しません）。<a href="../hp/privacy.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">プライバシーポリシー</a></p>
     <p class="sample">これは制作中の確認用ページです。代行会社の名前・営業所・電話番号・認定番号は、長崎県公安委員会が公表している「自動車運転代行業認定状況一覧表」（令和8年12月16日現在・長崎県警察ホームページ）をもとにしています。最新の認定状況は長崎県警察ホームページでご確認ください。電話ボタンを押すと、その会社に実際に電話がかかります。</p>
   </div>
 </footer>
@@ -534,6 +535,7 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
 <div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="mbox"></div></div>
 
+<script src="kiroku-config.js"></script>
 <script>
 
 /* ===== 掲載データ：長崎県公安委員会「自動車運転代行業認定状況一覧表」（令和8年12月16日現在）より =====
@@ -774,7 +776,7 @@ function filtered(){
 
 function telBtn(c,cls){
   if(c.rest)return `<span class="btn-tel off">休業中（公表情報より）</span>`;
-  return `<a class="btn-tel ${cls||""}" href="tel:${c.tel.replace(/-/g,"")}" aria-label="${esc(c.name)}に電話する">📞 電話する</a>`;
+  return `<a class="btn-tel ${cls||""}" data-log="${c.id}" data-place="list" href="tel:${c.tel.replace(/-/g,"")}" aria-label="${esc(c.name)}に電話する">📞 電話する</a>`;
 }
 
 function infoLis(c){
@@ -851,7 +853,7 @@ function calc(){
 function toast(t){let d=$("toast");if(!d){d=document.createElement("div");d.id="toast";d.style.cssText="position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#0e1a33;color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;z-index:200;max-width:92%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.25)";document.body.appendChild(d)}d.textContent=t;d.style.display="block";clearTimeout(d._t);d._t=setTimeout(()=>d.style.display="none",2600)}
 
 function openM(id){
-  const c=CO.find(x=>x.id===id);
+  const c=CO.find(x=>x.id===id);logEvent("detail",c,"list");
   const same=CO.filter(x=>x.no===c.no&&x.id!==c.id);
   const rows=[["事業所名",esc(c.name)],["営業所",esc(c.addr)],["電話番号",c.rest?c.tel+"（休業中）":c.tel],["認定",`長崎県公安委員会 第${c.no}号<br><small>認定日：${dateText(c.date)}</small>`],
     ...(same.length?[["同じ会社の営業所",same.map(x=>esc(x.name)+"（"+esc(x.addr)+"）").join("<br>")]]:[]),
@@ -862,7 +864,7 @@ function openM(id){
      <p class="news">掲載内容は、長崎県公安委員会が公表している認定業者一覧（${SRC_DATE}現在）にもとづいています。料金・営業時間は変わることがあるので、お電話で確認してください。</p>
      <button class="owner-link" onclick="openBiz('${esc(c.name).replace(/'/g,"")}')">${esc(c.name)}の方へ：料金・営業時間の登録、掲載内容の修正はこちら</button>
    </div>
-   <div class="m-acts">${c.rest?`<a style="background:#f1f3f5;color:var(--ink3)">休業中</a>`:`<a href="tel:${c.tel.replace(/-/g,"")}" style="background:var(--green);color:#fff">📞 電話する</a>`}</div>`;
+   <div class="m-acts">${c.rest?`<a style="background:#f1f3f5;color:var(--ink3)">休業中</a>`:`<a data-log="${c.id}" data-place="detail" href="tel:${c.tel.replace(/-/g,"")}" style="background:var(--green);color:#fff">📞 電話する</a>`}</div>`;
   $("modal").classList.add("on");
 }
 function closeM(){$("modal").classList.remove("on")}
@@ -908,6 +910,21 @@ function openAd(){
   $("modal").classList.add("on");
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeM();closeSheet()}});
+
+/* ===== 押された回数の記録（個人の情報は送らない。同じ会社の連打は30分に1回だけ数える） ===== */
+// 自分たちの確認用スマホ・パソコンは ?kiroku=off で開くと数えない（?kiroku=on で元に戻る）
+try{const k=new URLSearchParams(location.search).get("kiroku");if(k==="off")localStorage.setItem("navi_nolog","1");if(k==="on")localStorage.removeItem("navi_nolog")}catch(e){}
+function logEvent(kind,c,place){
+  try{
+    const L=window.NAVI_LOG;if(!L||!L.url||!L.key||!c||localStorage.getItem("navi_nolog"))return;
+    const key="navi_log_"+kind+"_"+c.id,now=Date.now();
+    if(now-(+localStorage.getItem(key)||0)<30*60*1000)return;
+    localStorage.setItem(key,now);
+    fetch(L.url+"/rest/v1/nav_events",{method:"POST",keepalive:true,headers:{apikey:L.key,"Content-Type":"application/json",Prefer:"return=minimal"},
+      body:JSON.stringify({kind,co_no:c.no,co_name:c.name,place,area:S.area,device:matchMedia("(max-width:760px)").matches?"sp":"pc"})}).catch(()=>{});
+  }catch(e){}
+}
+document.addEventListener("click",e=>{const a=e.target.closest("a[data-log]");if(a)logEvent("tel",CO.find(x=>x.id===+a.dataset.log),a.dataset.place)});
 
 /* ===== つなぎこみ ===== */
 $("segArea").innerHTML='<button data-a="">すべて</button>'+Object.entries(AREAS).map(([k,a])=>`<button data-a="${k}">${a.name}</button>`).join("");
