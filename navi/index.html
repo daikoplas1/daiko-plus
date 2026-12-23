@@ -482,20 +482,6 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
   <a href="#list" onclick="openSheet();return false" style="background:var(--navy);color:#fff">エリア・名前でさがす</a>
   <a href="../" target="_blank" rel="noopener" style="background:var(--blue);color:#fff">アプリで呼ぶ</a>
 </div>
-<div class="ad-pop" id="adPop" onclick="if(event.target===this)closePop()" role="dialog" aria-label="DAIKO+アプリのお知らせ"><div class="pop">
-  <button class="px" onclick="closePop()" aria-label="閉じる">✕</button>
-  <div class="ptop"><div class="plogo"><img src="img/daiko-logo.png" alt="">DAIKO<span>+</span></div><br>
-  <span class="ribbon">2027年春 アプリ登場！</span>
-  <h3>代行は、電話から<br><em>アプリで呼ぶ</em>時代へ。</h3></div>
-  <div class="pbox">
-    <div><small>空いている代行を探す電話</small><b class="y">0<i>回</i></b></div>
-    <div><small>近くで空いている代行を</small><b>自動で探す</b></div>
-  </div>
-  <p class="catch"><span>いちばん早く来られる代行を、</span><br><span>アプリでそのまま呼べる！</span></p>
-  <p class="pnote">※2027年春リリース予定（長崎県から）。開発中のため、内容は変わることがあります。</p>
-  <button class="pgo" onclick="closePop();openAd()">くわしく見る</button>
-</div></div>
-<div class="ad-strip" id="adStrip" onclick="openAd()"><img src="img/daiko-logo.png" alt=""><span><b>2027年春</b> DAIKO+アプリ登場予定　近くの代行をアプリで呼べる ›</span><button class="x" onclick="event.stopPropagation();closeStrip()" aria-label="広告を閉じる">✕</button></div>
 <div class="sheet-bg" id="sheetBg" onclick="closeSheet()"></div>
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="mbox"></div></div>
 
@@ -767,7 +753,7 @@ function card(c){
 
 function render(){
   const L=filtered();
-  $("grid").innerHTML=L.length?L.map((c,k)=>card(c)+(k===2||(k>3&&k%15===2)?adCard():"")).join(""):'<div class="empty">条件に合う代行が見つかりませんでした。<br><button onclick="resetAll()">条件をリセットする</button></div>';
+  $("grid").innerHTML=L.length?L.map(card).join(""):'<div class="empty">条件に合う代行が見つかりませんでした。<br><button onclick="resetAll()">条件をリセットする</button></div>';
   $("cnt").textContent=L.length; $("doneCnt").textContent=L.length;
   $("listTitle").textContent=(S.area?AREAS[S.area].name:"長崎県")+"の運転代行";
   const tags=[S.q&&("「"+S.q+"」で検索"),{rec:"おすすめ順",area:"エリア順",new:"認定が新しい順",old:"認定が古い順"}[S.sort]].filter(Boolean);
@@ -810,11 +796,6 @@ function openM(id){
 }
 function closeM(){$("modal").classList.remove("on")}
 /* ===== スマホ用の広告（DAIKO+アプリ 2027年春リリース予定） ===== */
-function adCard(){return `<article class="ad-card"><span class="pr">PR</span><span class="when">2027年春 リリース予定</span>
-  <h3><span>いちばん早く来られる代行を、</span><br><em><span>アプリでそのまま呼べる。</span></em></h3>
-  <ul><li>近くで空いている代行を自動で探す</li><li>到着までのだいたいの時間がわかる</li><li>料金のめやすを先に確認できる</li></ul>
-  <div class="row"><img src="img/daiko-logo.png" alt="DAIKO+"><button onclick="openAd()">DAIKO+アプリを見てみる</button></div>
-  <p class="note">※開発中のため、内容は変わることがあります</p></article>`}
 function openAd(){
   $("mbox").innerHTML=`<div class="m-top"><div><span class="pill ok"><i></i>PR・2027年春 リリース予定</span><h3>DAIKO+アプリ</h3></div><button class="x" onclick="closeM()" aria-label="閉じる">✕</button></div>
    <div class="ad-m" style="padding:0 18px 16px">
@@ -825,13 +806,7 @@ function openAd(){
    <div class="m-acts"><a href="../" target="_blank" rel="noopener" style="background:var(--blue);color:#fff">イメージを見る</a><a onclick="closeM()" style="background:#f1f3f5;color:var(--ink3)">閉じる</a></div>`;
   $("modal").classList.add("on");
 }
-function closeStrip(){$("adStrip").classList.add("off");document.body.classList.remove("has-strip");try{sessionStorage.setItem("adStripOff","1")}catch(e){}}
-function placeStrip(){const f=document.querySelector(".fixbar"),a=$("adStrip");if(f&&a&&f.offsetHeight)a.style.bottom=f.offsetHeight+"px"}
-addEventListener("resize",placeStrip);addEventListener("load",placeStrip);
-function closePop(){$("adPop").classList.remove("on");try{sessionStorage.setItem("adPopSeen","1")}catch(e){}}
-setTimeout(()=>{let seen=false;try{seen=sessionStorage.getItem("adPopSeen")==="1"}catch(e){}if(!seen&&matchMedia("(max-width:760px)").matches)$("adPop").classList.add("on")},1200);
-(function(){placeStrip();let off=false;try{off=sessionStorage.getItem("adStripOff")==="1"}catch(e){}if(off)$("adStrip").classList.add("off");else document.body.classList.add("has-strip")})();
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeM();closeSheet();closePop&&closePop()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeM();closeSheet()}});
 
 /* ===== つなぎこみ ===== */
 $("segArea").innerHTML='<button data-a="">すべて</button>'+Object.entries(AREAS).map(([k,a])=>`<button data-a="${k}">${a.name}</button>`).join("");
