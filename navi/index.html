@@ -491,13 +491,13 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
   <div class="wrap">
     <div class="biz">
       <div><small>運転代行会社さまへ</small>
-        <h3><span>DAIKO+で、<em>お客さまからの依頼</em>を</span><br><span>もっと増やしませんか？</span></h3>
+        <h3><a href="../lp/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><span>DAIKO+で、<em>お客さまからの依頼</em>を</span><br><span>もっと増やしませんか？</span></a></h3>
         <ul><li>料金・営業時間を、DAIKO+ナビに無料で掲載できます</li><li>2027年春リリース予定のDAIKO+アプリへの加盟も、先行して受け付けています</li><li>掲載内容の修正・掲載の取りやめのご依頼も、こちらから</li></ul></div>
       <div class="acts">
-        <button class="b1" onclick="openBiz()">DAIKO+に問い合わせる（無料）</button>
+        <a class="b1" href="../lp/" target="_blank" rel="noopener">DAIKO+の加盟案内を見る →</a>
         <a class="b2" href="tel:09087730101">📞 電話で相談する</a>
-        <p class="hrs">DAIKO+運営事務局（MOVELIA）／平日 9:00〜18:00</p>
-        <a class="b3" href="../lp/" target="_blank" rel="noopener">加盟・掲載のご案内を見る →</a>
+        <p class="hrs">DAIKO+運営事務局（<a href="../hp/" target="_blank" rel="noopener" style="display:inline;padding:0;font-size:inherit;color:inherit;text-decoration:underline">MOVELIA</a>）／平日 9:00〜18:00</p>
+        <a class="b3" href="#join" onclick="openBiz();return false">料金・営業時間の掲載、修正のお問い合わせ →</a>
       </div>
     </div>
   </div>
@@ -505,7 +505,7 @@ footer .sample{font-size:12px;border-top:1px solid #1e2a40;padding-top:12px;marg
 
 <footer>
   <div class="wrap">
-    <b>DAIKO+ ナビ</b>　運営：MOVELIA（サンプル表示）
+    <b>DAIKO+ ナビ</b>　運営会社：<a href="../hp/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;font-weight:700">MOVELIA</a>
     <p class="sample">これは制作中の確認用ページです。代行会社の名前・営業所・電話番号・認定番号は、長崎県公安委員会が公表している「自動車運転代行業認定状況一覧表」（令和8年12月16日現在・長崎県警察ホームページ）をもとにしています。最新の認定状況は長崎県警察ホームページでご確認ください。電話ボタンを押すと、その会社に実際に電話がかかります。</p>
   </div>
 </footer>
@@ -736,12 +736,16 @@ const norm=s=>s.normalize("NFKC").toLowerCase().replace(/\s/g,"");
 const S={area:"",sort:"rec",q:""};
 // おすすめ順：WEEKEND代行はいつも先頭。次に料金・営業時間がわかる会社、そのあとはその他。同じ組の中は開くたびにランダム
 const PIN="WEEKEND代行";
+// 営業所のある市のほかにも一覧に出す会社（WEEKEND代行は諫早市と長崎市の両方で先頭）
+const ALSO={"WEEKEND代行":["nagasaki"]};
+const inArea=(c,a)=>c.area===a||(ALSO[c.name]||[]).includes(a);
+const areaText=c=>[c.area,...(ALSO[c.name]||[])].map(a=>AREAS[a].name).join("・");
 CO.forEach(c=>c.rnd=Math.random());
 const rankOf=c=>c.name===PIN?0:(INFO[c.name]?1:2);
 const $=id=>document.getElementById(id);
 
 function filtered(){
-  let L=CO.filter(c=>!S.area||c.area===S.area);
+  let L=CO.filter(c=>!S.area||inArea(c,S.area));
   if(S.q){const q=norm(S.q);L=L.filter(c=>norm(c.name+c.addr).includes(q))}
   L=[...L];
   if(S.sort==="rec")L.sort((a,b)=>rankOf(a)-rankOf(b)||a.rnd-b.rnd);
@@ -768,7 +772,7 @@ function card(c){
     <div class="c-head">
       <span class="pill ${c.rest?"closed":"ok"}"><i></i>${c.rest?"休業中":"公安委員会 認定"}</span>
       <div class="c-name"><h3>${esc(c.name)}</h3></div>
-      <div class="c-area">${AREAS[c.area].name}</div>
+      <div class="c-area">${areaText(c)}</div>
     </div>
     <ul class="c-facts">
       <li>📍<span>営業所：${esc(c.addr)}</span></li>
