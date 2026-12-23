@@ -720,7 +720,7 @@ function filtered(){
 
 function telBtn(c,cls){
   if(c.rest)return `<span class="btn-tel off">休業中（公表情報より）</span>`;
-  return `<a class="btn-tel ${cls||""}" href="tel:${c.tel.replace(/-/g,"")}">📞 ${c.tel}</a>`;
+  return `<a class="btn-tel ${cls||""}" href="tel:${c.tel.replace(/-/g,"")}" aria-label="${esc(c.name)}に電話する">📞 電話する</a>`;
 }
 
 function infoLis(c){
