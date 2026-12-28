@@ -171,6 +171,10 @@ td.n,th.n{text-align:right}
 .tag{margin:0}.tag.b{background:#e8f0fe;color:#1a56c4;font-weight:700}
 .cta{position:sticky;bottom:-14px;background:#fff;padding:8px 0 4px;margin-top:4px}
 .btn.big{padding:14px;font-size:16px;border-radius:14px}
+.cta .ctan:last-child{margin-bottom:12px}
+.waitb{background:#fff7d6;border-radius:12px;padding:10px 12px;margin:8px 0;color:#5a4500}.waitb,.waitn,.waitc{word-break:auto-phrase;text-wrap:pretty}.waitb b{display:block;font-size:16px}.waitb span{display:block;font-size:12.5px;line-height:1.6;margin-top:2px}
+.waitb.over{background:#fdecea;color:#a12622}.waitn{font-size:12px;line-height:1.6;color:#5a4500;background:#fff7d6;border-radius:8px;padding:7px 10px;margin:8px 0}
+.waitc{font-size:12.5px;line-height:1.6;color:#5a4500;background:#fff7d6;border-radius:8px;padding:7px 10px;margin:8px 0}.waitc.over{background:#fdecea;color:#a12622}
 .ctan{font-size:11px;color:var(--sub);text-align:center;margin-top:6px}
 .ptitle{font-size:19px;font-weight:800;color:var(--navy);margin:4px 0 10px}
 .hero{font-size:20px;font-weight:800;color:var(--navy);text-align:center;line-height:1.5;margin:4px 0 12px}
@@ -349,9 +353,9 @@ const PLACES=[
  {n:"大村駅",c:"大村市",lat:32.9230,lng:129.9580}
 ];
 const PL=n=>PLACES.find(p=>p.n===n);
-const DEF_SET={nearKm:10,soonKm:3,soonRadiusKm:5,soonMaxWait:30,responseSec:45,cancelFreeUntil:"accepted",fee9:9800,roadFactor:1.3,simSpeed:20,nightFrom:22,nightTo:5,ghost:true,autoViewed:false,soonNotifyKm:0.5};
+const DEF_SET={nearKm:10,soonKm:3,soonRadiusKm:5,soonMaxWait:30,responseSec:45,arriveWait:10,cancelFreeUntil:"accepted",fee9:9800,roadFactor:1.3,simSpeed:20,nightFrom:22,nightTo:5,ghost:true,autoViewed:false,soonNotifyKm:0.5};
 const CAR_STATE={off:"受付停止",free:"空車（受付中）",toPickup:"迎えに向かう",arrived:"到着",driving:"運行中"};
-const RQ_STATE={sent:"確認中",accepted:"引き受け",toPickup:"迎えに向かう",arrived:"到着",driving:"運行中",done:"完了",declined:"断られた",expired:"応答なし",cancelled:"キャンセル"};
+const RQ_STATE={sent:"確認中",accepted:"引き受け",toPickup:"迎えに向かう",arrived:"到着",driving:"運行中",done:"完了",declined:"断られた",expired:"応答なし",cancelled:"キャンセル",noshow:"キャンセル（合流できず）"};
 
 let S, VIEW={c:{tab:"home",reg:0,regData:{},pick:"思案橋（銅座）",dest:"住吉",custom:null,rate:0},d:{co:"co1",mode:"dispatch",tab:"req",car:null},hq:{tab:"co"}};
 const uid=p=>p+Math.random().toString(36).slice(2,8);
@@ -506,10 +510,40 @@ function advance(rid){
   else if(r.status==="driving"){finish(r,c)}
   save();renderAll();
 }
-function arrive(r,c){r.status="arrived";r.times.arrived=now();r.waitMin=Math.max(1,Math.round((now()-(r.times.accepted||r.times.sent))*S.settings.simSpeed/60000));c.state="arrived";notifyCust(r.cust,"代行が到着しました。ドライバーと合流してください")}
+function arrive(r,c){r.status="arrived";r.times.arrived=now();r.waitMin=Math.max(1,Math.round((now()-(r.times.accepted||r.times.sent))*S.settings.simSpeed/60000));c.state="arrived";notifyCust(r.cust,arriveMsg())}
+/* 到着してから待った時間（分）。練習では「練習の時間の速さ」で早く進む。2台モードは本当の時間 */
+const waited=r=>Math.max(0,(now()-(r.times.arrived||now()))*(LIVE?1:S.settings.simSpeed)/60000);
+const waitLeft=r=>S.settings.arriveWait-waited(r);
+const waitRule=()=>`代行の到着後、約${S.settings.arriveWait}分たつとキャンセルになることがあります`;
+const arriveMsg=()=>`代行が到着しました。ドライバーと合流してください。約${S.settings.arriveWait}分たつと、キャンセルになることがあります`;
+const noShowMsg=r=>`到着から約${S.settings.arriveWait}分たっても合流できなかったため、${(coById(r.co)||{name:"業者"}).name}の依頼はキャンセルになりました`;
+function noShow(rid){
+  const r=rqById(rid);if(!r||r.status!=="arrived"||waitLeft(r)>0)return false;const c=carById(r.car);
+  r.status="noshow";r.times.end=now();if(r.cust===S.me)VIEW.c.tab="home";
+  notifyCust(r.cust,noShowMsg(r));
+  if(c){c.job=null;c.atDest=false;nextJob(c)}
+  save();renderAll();return true;
+}
+function waitBox(r){const l=waitLeft(r);
+  return l>0?`<b>あと約${Math.ceil(l)}分で、キャンセルになることがあります</b><span>早めにドライバーと合流してください。</span>`
+   :`<b>到着から約${S.settings.arriveWait}分たちました</b><span>キャンセルになることがあります。すぐに合流するか、業者に電話してください。</span>`}
+function waitCo(r){const l=waitLeft(r);
+  return l>0?`お客様を待っています：<b>${Math.floor(waited(r))}分</b>（約${S.settings.arriveWait}分たつとキャンセルを選べます）`:`<b>到着から約${S.settings.arriveWait}分たちました。</b>合流できないときは、キャンセルできます`}
+/* 1秒ごと：待ち時間の表示と、残り3分のお知らせ */
+function waitTick(){
+  document.querySelectorAll("[data-wait]").forEach(el=>{const r=rqById(el.dataset.wait);if(!r||r.status!=="arrived")return;
+    const h=el.dataset.who==="co"?waitCo(r):waitBox(r);if(el._h!==h){el._h=h;el.innerHTML=h}el.classList.toggle("over",waitLeft(r)<=0)});
+  document.querySelectorAll("[data-wbtn]").forEach(el=>{const r=rqById(el.dataset.wbtn);el.style.display=r&&r.status==="arrived"&&waitLeft(r)<=0?"":"none"});
+  const a=activeReq();
+  if(a&&a.status==="arrived"&&(!LIVE||LV.role==="cu")&&S.waitWarned!==a.id&&waitLeft(a)<=3&&waitLeft(a)>0&&S.settings.arriveWait>3){
+    S.waitWarned=a.id;const m="代行が待っています。あと約3分で、キャンセルになることがあります";notifyCust(S.me,m);if(LIVE)lvAlert("⏰ "+m);save()}
+}
 function finish(r,c){
   r.status="done";r.times.done=now();if(!LIVE){c.lat=r.dest.lat;c.lng=r.dest.lng}c.job=null;c.atDest=false;c.lastDone=now();
   if(r.cust!=="ghost")notifyCust(r.cust,"到着しました。ご利用ありがとうございました。評価をお願いします");
+  nextJob(c);
+}
+function nextJob(c){
   const nx=c.queue.shift();
   if(nx){const n=rqById(nx);if(n&&n.status==="accepted"){startPickup(n,c);notifyCust(n.cust,`${coById(c.co).name}が迎えに向かっています`)}else c.state=c.on?"free":"off"}
   else c.state=c.on?"free":"off";
@@ -568,7 +602,7 @@ function tick(){
       }
     }
   }
-  updateMarkers();
+  waitTick();updateMarkers();
   if(changed){save();renderAll()}
   else if(tickN%3===0){softRender();if(tickN%6===0)save()}
 }
@@ -615,7 +649,7 @@ function updateMarkers(){
       if(c&&a.status==="driving"){drawLine(pc.layer,carLine(c,a.dest),"#1a73e8");pts=[[c.lat,c.lng],[a.dest.lat,a.dest.lng]]}
       if(a.status!=="driving"){L.marker([a.pick.lat,a.pick.lng],{icon:meIcon(),zIndexOffset:500}).addTo(pc.layer);pts.push([a.pick.lat,a.pick.lng])}
       L.marker([a.dest.lat,a.dest.lng],{icon:destIcon()}).addTo(pc.layer);(a.vias||[]).forEach((v,i)=>L.marker([v.lat,v.lng],{icon:viaIcon(i+1)}).addTo(pc.layer));
-      if(c&&a.status!=="done"){L.marker([c.lat,c.lng],{icon:carIcon(c,coById(c.co).name,true),zIndexOffset:900}).addTo(pc.layer);if(a.status!=="driving")pts.push([c.lat,c.lng])}
+      if(c&&!["done","noshow"].includes(a.status)){L.marker([c.lat,c.lng],{icon:carIcon(c,coById(c.co).name,true),zIndexOffset:900}).addTo(pc.layer);if(a.status!=="driving")pts.push([c.lat,c.lng])}
     }else if(VIEW.c.tab==="home"){
       const P=curPick(),D=curDest();
       const V=curVias();
@@ -671,7 +705,7 @@ const handleTag=h=>h==="左"?'<span class="tag lh">左ハンドル</span>':'<spa
 const parkRow=pk=>pk?`<div class="park"><b>P</b><span><small>本日の駐車場</small>${esc(pk)}</span></div>`:"";
 
 /* ===== お客様の画面 ===== */
-function activeReq(){if(!S.me)return null;return S.requests.filter(r=>r.cust===S.me&&r.type==="now"&&(["sent","accepted","toPickup","arrived","driving"].includes(r.status)||(r.status==="done"&&!r.rating&&!r.rateSkip))).sort((a,b)=>b.at-a.at)[0]||null}
+function activeReq(){if(!S.me)return null;return S.requests.filter(r=>r.cust===S.me&&r.type==="now"&&(["sent","accepted","toPickup","arrived","driving"].includes(r.status)||(r.status==="done"&&!r.rating&&!r.rateSkip)||(r.status==="noshow"&&!r.seen))).sort((a,b)=>b.at-a.at)[0]||null}
 function renderCust(){
   const ph=document.getElementById("pc"),P=document.getElementById("pc-panel"),F=document.getElementById("pc-float"),me=S.me&&S.customers.find(c=>c.id===S.me);
   document.getElementById("pc-who").innerHTML=me?`<span class="av">${esc(me.name.slice(0,1))}</span>`:"";
@@ -772,7 +806,7 @@ function custHome(){
   if(VIEW.c.sel&&!list.some(x=>x.car.id===VIEW.c.sel))VIEW.c.sel=null;
   const sel=VIEW.c.sel||(list[0]&&list[0].car.id);const x=list.find(y=>y.car.id===sel);
   return `<div class="grab"></div><div id="c-list">${custList(list,sel)}</div>
-   ${x?`<div class="cta"><button class="btn w big" data-a="call" data-car="${x.car.id}" data-soon="${x.soon?1:""}">${esc(x.co.name)}を呼ぶ</button>
+   ${x?`<div class="cta"><div class="ctan" style="margin:0 0 6px;color:#5a4500">⏰ ${waitRule()}</div><button class="btn w big" data-a="call" data-car="${x.car.id}" data-soon="${x.soon?1:""}">${esc(x.co.name)}を呼ぶ</button>
    <div class="ctan">料金は目安。お支払いは業者へ直接。<a href="#" data-a="fareDoc" data-co="${x.co.id}">料金表・約款</a></div></div>`:""}`;
 }
 const HEART=(on,sz)=>`<svg width="${sz||20}" height="${sz||20}" viewBox="0 0 24 24" fill="${on?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>`;
@@ -806,6 +840,11 @@ function custActive(a){
    <button class="favbtn ${isFav(co.id)?"on":""}" data-a="favT" data-co="${co.id}">${HEART(isFav(co.id),18)} ${isFav(co.id)?`${esc(co.name)}はお気に入りです`:`${esc(co.name)}をお気に入りに追加`}</button>
    <div class="btns"><button class="btn w big" data-a="rate" data-r="${a.id}">評価を送る</button><button class="btn g w" data-a="rateSkip" data-r="${a.id}">あとで</button></div>
    <div class="ctan">料金の目安 約${yen(a.est)}。お支払いは業者へ直接どうぞ。</div>`;
+  if(a.status==="noshow")return `<div class="grab"></div><div class="ptitle">キャンセルになりました</div>
+   <div class="waitb over" role="alert"><b>${esc(co.name)}の依頼は終了しました</b><span>代行の到着から約${S.settings.arriveWait}分たっても、合流できなかったためです。</span></div>
+   ${route2(a.pick.name,placeLabel(a.dest),a.vias)}
+   <div class="btns"><button class="btn w big" data-a="nsSeen" data-r="${a.id}">もう一度代行を呼ぶ</button></div>
+   <div class="btns"><a class="btn g w" href="tel:${esc(co.tel)}">${ic("phone",16)} 業者に電話</a></div>`;
   const order=["sent","accepted","toPickup","arrived","driving"];const idx=order.indexOf(a.status);
   const dr=c&&driversOf(c);
   const dist=c&&["accepted","toPickup"].includes(a.status)?road(c,a.pick):null;
@@ -814,6 +853,7 @@ function custActive(a){
   const canCancel=["sent","accepted","toPickup"].includes(a.status);
   return `<div class="grab"></div><div class="sthead"><div><div class="ptitle" style="margin:0">${head}</div><div class="meta">${sub}</div></div>${dist!=null?`<div class="dist"><b id="c-dist">${km(dist)}</b><span>お客様まで</span></div>`:""}</div>
    <div class="prog">${order.map((_,i)=>`<i class="${i<=idx?"on":""}"></i>`).join("")}</div>
+   ${a.status==="arrived"?`<div class="waitb ${waitLeft(a)<=0?"over":""}" data-wait="${a.id}">${waitBox(a)}</div>`:["accepted","toPickup"].includes(a.status)?`<div class="waitn">${waitRule()}。到着のお知らせが届いたら、早めに合流してください。</div>`:""}
    ${c?`<div class="drv"><span class="av big" style="background:${co.color}">${esc((dr[0]||{name:"ド"}).name.slice(0,1))}</span><div class="om"><div class="on1">${esc((dr[0]||{name:"-"}).name.replace(/（.*）/,""))}</div><div class="on2">${esc(co.name)}　${ic("star",11)}${coRating(co.id)}${isFav(co.id)?'　<span class="tag fv">お気に入り</span>':""}</div></div>
     <div style="text-align:right">${plate(c.plate)}<div class="on2">${esc(c.color)}の${esc(c.model)}（随伴車）</div></div></div>`:""}
    ${route2(a.pick.name,placeLabel(a.dest),a.vias)}${parkRow(a.parking)}<div class="frow"><span>料金の目安</span><b>約${yen(a.est)}</b></div>
@@ -897,7 +937,7 @@ function stateBtns(j,c,small){
   const s=small?"s":"w big";const nav=(p,t)=>`<a class="btn g ${small?"s":""}" style="flex:1" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat.toFixed(5)},${p.lng.toFixed(5)}">${ic("nav",14)} ${t}</a>`;
   const w=small?'style="flex:1"':'style="flex:2"';
   if(c.state==="toPickup")return `<div class="btns">${nav(j.pick,"道案内")}<button class="btn n ${s}" ${w} data-a="adv" data-r="${j.id}">到着した</button></div>`;
-  if(c.state==="arrived")return `<label class="expl"><input type="checkbox" id="ex-${j.id}"><span>お客様に<b>料金の概算と約款</b>を説明しました（料金の目安 約${yen(j.est)}）</span></label><div class="btns"><button class="btn n ${s}" style="flex:1" data-a="adv" data-r="${j.id}" data-ex="1">運行を始める</button></div>`;
+  if(c.state==="arrived")return `<div class="waitc ${waitLeft(j)<=0?"over":""}" data-wait="${j.id}" data-who="co">${waitCo(j)}</div><label class="expl"><input type="checkbox" id="ex-${j.id}"><span>お客様に<b>料金の概算と約款</b>を説明しました（料金の目安 約${yen(j.est)}）</span></label><div class="btns"><button class="btn n ${s}" style="flex:1" data-a="adv" data-r="${j.id}" data-ex="1">運行を始める</button></div><div class="btns" data-wbtn="${j.id}" style="${waitLeft(j)<=0?"":"display:none"}"><button class="btn x ${s}" style="flex:1" data-a="nsAsk" data-r="${j.id}">合流できないためキャンセル</button></div>`;
   if(c.state==="driving")return `<div class="btns">${nav(j.dest,"道案内")}<button class="btn n ${s}" ${w} data-a="adv" data-r="${j.id}">完了</button></div>${c.atDest?`<div class="incw" style="background:#fff7d6;color:#6b5200">行き先に着きました。料金を受け取って「完了」を押してください</div>`:""}`;
   return "";
 }
@@ -1108,6 +1148,7 @@ function hqSet(){
    <table><tr><th>項目</th><th>値</th><th>単位</th><th>説明</th></tr>
    ${f("nearKm","「近く」の範囲","km以内","この距離以内の空車を一覧に出す")}
    ${f("responseSec","業者が答えるまでの時間","秒","過ぎると「応答なし」でお客様に知らせる（練習用に短め）")}
+   ${f("arriveWait","到着後、キャンセルできるようになるまで","分","到着からこの時間がたつと、業者がキャンセルを選べる。お客様の画面にもこの時間を表示")}
    ${f("soonKm","まもなく空く代行：表示を始める距離","km","目的地まで残りこの距離になったら表示")}
    ${f("soonRadiusKm","まもなく空く代行：表示するお客様の範囲","km以内","目的地からこの距離以内のお客様に表示")}
    ${f("soonMaxWait","まもなく空く代行：最大の待ち","分","これより待たせそうなら表示しない（時間はお客様に出さない）")}
@@ -1124,6 +1165,7 @@ function hqSet(){
    <h3>そのほかの仮の決まり</h3><ul class="meta" style="line-height:1.9">
    <li>依頼の届け方：お客様が一覧から選んだ車の業者に届く。断られたら、お客様がほかの代行を選び直す</li>
    <li>キャンセル：業者が引き受ける前は自由。引き受けたあとのキャンセル料は、業者とお客様の直接のやり取り</li>
+   <li>到着後のキャンセル：約${s.arriveWait}分たっても合流できないとき、業者が選べる（自動ではキャンセルしない）。キャンセルするとお客様に通知が届く</li>
    <li>運行中の車への次の依頼は、配車担当が受ける（ドライバーは運転中に操作しない）</li>
    <li>AIマッチング：いまは「お客様まで一番近い順（道のり）」に並べるだけ</li></ul>`;
 }
@@ -1151,7 +1193,7 @@ function renderAbout(){
   ${st(4,"代行を呼ぶ","地図に近くの代行車。迎えと行き先を選ぶと、業者ごとに距離と料金の目安が並びます。")}
   ${st(5,"お気に入り","いつも使う業者はハートでお気に入りに。お気に入りの業者が一覧のいちばん上、そのあとにほかの業者が近い順に並びます。")}
   ${st(6,"経由地と駐車場","同乗者を途中で降ろす経由地と、本日の駐車場をドライバーに伝えられます。")}
-  ${st(7,"迎え・運行","代行車が近づく様子を地図で確認。到着までの時間は出さず、今いる場所と距離をお知らせします。")}
+  ${st(7,"迎え・運行",`代行車が近づく様子を地図で確認。到着までの時間は出さず、今いる場所と距離をお知らせします。到着後、約${S.settings.arriveWait}分たつとキャンセルになることがあり、その場合は通知が届きます。`)}
   ${st(8,"お支払いと評価","お支払いは業者へ直接。星とひとことで評価し、その場でお気に入りにも追加できます。")}</ol>
 
   <h3>業者さんのメリット：降ろした先で、次のお客様</h3>
@@ -1246,7 +1288,7 @@ const ACT={
  callAsk:e=>{const c=carById(e.dataset.car),co=coById(c.co),P=curPick(),D=curDest(),soon=!!e.dataset.soon;
    modal("pc",`<div class="big">${esc(co.name)}に依頼しますか？</div><div class="meta" style="margin:6px 0">${esc(carName(c))}</div>
    <div class="card"><div class="meta">📍 迎え：${esc(P.name)}</div><div class="meta">🏁 行き先：${esc(D.name)}</div><div class="meta">料金の目安：<b>約${yen(fare(co,road(P,D)))}</b>（支払いは業者へ直接）</div>
-   ${soon?`<div class="meta"><span class="tag a">まもなく空く代行</span> 今の運行が終わってから迎えに来ます</div>`:""}</div>
+   ${soon?`<div class="meta"><span class="tag a">まもなく空く代行</span> 今の運行が終わってから迎えに来ます</div>`:""}</div><div class="waitn">${waitRule()}。</div>
    <div class="btns"><button class="btn w" data-a="call" data-car="${c.id}" data-soon="${soon?1:""}">依頼する</button><button class="btn g w" data-a="close">やめる</button></div>`)},
  call:e=>{modal("pc");sendNow(e.dataset.car,!!e.dataset.soon)},
  pick:e=>{VIEW.c.sel=e.dataset.car;renderCust();updateMarkers()},
@@ -1255,6 +1297,11 @@ const ACT={
    <div class="note" style="margin:8px 0">${r.status==="sent"?"まだ業者が引き受ける前なので、取り消しは自由です。":"業者がすでに引き受けています。キャンセル料がかかる場合は、業者とお客様の直接のやり取りになります（仮の決まり）。"}</div>
    <div class="btns"><button class="btn x w" data-a="cancel" data-r="${r.id}">取り消す</button><button class="btn g w" data-a="close">やめる</button></div>`)},
  cancel:e=>{modal("pc");const r=rqById(e.dataset.r);cancelRq(r.id);toast("pc","取り消しました");if(r.co===VIEW.d.co)toast("pd",`${custById(r.cust).name}様が取り消しました`)},
+ nsAsk:e=>{const r=rqById(e.dataset.r);if(!r)return;modal("pd",`<div class="big">この依頼をキャンセルしますか？</div>
+   <div class="note" style="margin:8px 0">${esc(custById(r.cust).name)} 様と、到着から約${S.settings.arriveWait}分たっても合流できていません。キャンセルすると、お客様に通知が届き、この車は次の依頼を受けられます。</div>
+   <div class="btns"><button class="btn x w" data-a="nsGo" data-r="${r.id}">キャンセルする</button><button class="btn g w" data-a="close">もう少し待つ</button></div>`)},
+ nsGo:e=>{modal("pd");toast("pd",noShow(e.dataset.r)?"キャンセルしました。お客様に通知しました":"この依頼は、すでに状態が変わっています")},
+ nsSeen:e=>{rqById(e.dataset.r).seen=true;save();renderAll()},
  star:e=>{VIEW.c.rate=+e.dataset.k;renderCust()},
  favT:e=>{const me=myCust();if(!me)return;const f=favs(),k=e.dataset.co,i=f.indexOf(k);const cmt=document.getElementById("c-cmt");const keep=cmt?cmt.value:null;
    if(i>=0)f.splice(i,1);else f.push(k);save();renderAll();const c2=document.getElementById("c-cmt");if(c2&&keep!=null)c2.value=keep;
@@ -1338,7 +1385,7 @@ function liveSync(){
     LV.cli.publish(lvBase()+k,JSON.stringify({...JSON.parse(j),_u:o._u}),{retain:true,qos:1});
   }));
 }
-const LV_MSG={accepted:co=>`${co}が引き受けました`,toPickup:co=>`${co}が迎えに向かっています`,arrived:()=>"代行が到着しました。ドライバーと合流してください",driving:()=>"運行を始めました",done:()=>"行き先に着きました。ご利用ありがとうございました",declined:()=>"選んだ代行は受けられませんでした。ほかの代行を選んでください",expired:()=>"業者から返事がありませんでした"};
+const LV_MSG={accepted:co=>`${co}が引き受けました`,toPickup:co=>`${co}が迎えに向かっています`,arrived:()=>arriveMsg(),noshow:()=>"依頼がキャンセルになりました",driving:()=>"運行を始めました",done:()=>"行き先に着きました。ご利用ありがとうございました",declined:()=>"選んだ代行は受けられませんでした。ほかの代行を選んでください",expired:()=>"業者から返事がありませんでした"};
 function buzz(){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
 function lvReceive(topic,buf){
   const rest=topic.slice(lvBase().length);const tx=buf.toString();
@@ -1353,7 +1400,7 @@ function lvReceive(topic,buf){
   if(i>=0)arr[i]=o;else arr.push(o);
   LV.sent[kind+"/"+id]=lvJSON(o);
   if(kind==="requests"){
-    if(o.cust===S.me&&LV.role!=="co"&&(!old||old.status!==o.status)&&LV_MSG[o.status]&&old){if(o.status==="arrived"){LV.nArr[o.id]=1;lvAlert("✅ 代行が到着しました。ドライバーと合流してください")}else toast("pc",LV_MSG[o.status]((coById(o.co)||{}).name||"業者"));buzz()}
+    if(o.cust===S.me&&LV.role!=="co"&&(!old||old.status!==o.status)&&LV_MSG[o.status]&&old){if(o.status==="arrived"){LV.nArr[o.id]=1;lvAlert("✅ "+arriveMsg())}else if(o.status==="noshow"){VIEW.c.tab="home";modal("pc");notifyCust(S.me,noShowMsg(o));lvAlert("⚠️ "+noShowMsg(o))}else toast("pc",LV_MSG[o.status]((coById(o.co)||{}).name||"業者"));buzz()}
     if(o.co===VIEW.d.co&&LV.role!=="cu"&&o.status==="sent"&&!old){toast("pd","🔔 新しい依頼が届きました");buzz()}
     if(o.co===VIEW.d.co&&old&&old.status!==o.status&&o.status==="cancelled"){toast("pd","お客様が依頼を取り消しました");buzz()}
   }
@@ -1520,7 +1567,7 @@ function lvNotify(){
   if(!LIVE)return;
   if(LV.role==="cu"){const a=activeReq();const c=a&&a.car&&carById(a.car);
     if(c&&["accepted","toPickup"].includes(a.status)&&!LV.n3[a.id]){const d=road(c,a.pick);if(d<=3){LV.n3[a.id]=1;lvAlert(`🚗 代行車がお客様まで 残り${km(d)} です`)}}
-    if(a&&a.status==="arrived"&&!LV.nArr[a.id]){LV.nArr[a.id]=1;lvAlert("✅ 代行が到着しました。ドライバーと合流してください")}}
+    if(a&&a.status==="arrived"&&!LV.nArr[a.id]){LV.nArr[a.id]=1;lvAlert("✅ "+arriveMsg())}}
 }
 if(LIVE){
   const _um=updateMarkers;updateMarkers=function(){_um();lvFollow()};
