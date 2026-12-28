@@ -172,6 +172,15 @@ td.n,th.n{text-align:right}
 .cta{position:sticky;bottom:-14px;background:#fff;padding:8px 0 4px;margin-top:4px}
 .btn.big{padding:14px;font-size:16px;border-radius:14px}
 .cta .ctan:last-child{margin-bottom:12px}
+/* 呼ぶ流れ */
+.stp{display:flex;gap:4px;margin:4px 0 10px}.stp span{flex:1;text-align:center;font-size:11px;color:#8a93a8;border-top:4px solid #e3e7ef;padding-top:4px;white-space:nowrap}.stp span.ok{border-color:#9db4dc;color:var(--sub)}.stp span.on{border-color:var(--navy);color:var(--navy);font-weight:700}
+.sth{display:flex;align-items:center;gap:10px;margin-bottom:10px}.stb{border:0;background:#eef1f7;border-radius:50%;width:36px;height:36px;font-size:22px;line-height:1;color:var(--navy);flex:none;padding:0 2px 3px 0}
+.brow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px;color:var(--navy);min-height:58px;font:inherit}.brow:active{background:#f5f7fb}.brow>i{font-style:normal;font-size:22px;color:#9aa3b5}
+.bic{width:28px;flex:none;font-size:21px;text-align:center;display:inline-flex;align-items:center;justify-content:center}.bt{flex:1;min-width:0}.bt b{display:block;font-size:16px;line-height:1.4;overflow-wrap:anywhere}.bt small{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+.tlink{border:0;background:none;color:#1a73e8;font-weight:700;font-size:13px;padding:8px 2px}.asr{display:flex;gap:8px;margin-bottom:8px}.asr input{flex:1;min-width:0;font-size:16px}.asr .btn{flex:none}
+.pkp{display:flex;gap:10px;align-items:center;background:#f5f7fb;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:20px}.pkp b{display:block;font-size:16px;color:var(--navy);overflow-wrap:anywhere}.pkp small{display:block;font-size:11.5px;color:var(--sub);line-height:1.5}
+.btn[disabled]{background:#e3e7ef;color:#8a93a8}.maph{background:var(--navy);color:#fff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;text-align:center;box-shadow:0 3px 14px rgba(15,25,50,.22)}
+.sbt{border:0;background:none;width:100%;text-align:left;font:inherit;padding:7px 0}.sbt b{flex:1;min-width:0;font-size:14px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbt em{font-style:normal;font-size:12px;color:#1a73e8;font-weight:700;flex:none}.srow.sbt .sl{width:38px}
 .waitb{background:#fff7d6;border-radius:12px;padding:10px 12px;margin:8px 0;color:#5a4500}.waitb,.waitn,.waitc{word-break:auto-phrase;text-wrap:pretty}.waitb b{display:block;font-size:16px}.waitb span{display:block;font-size:12.5px;line-height:1.6;margin-top:2px}
 .waitb.over{background:#fdecea;color:#a12622}.waitn{font-size:12px;line-height:1.6;color:#5a4500;background:#fff7d6;border-radius:8px;padding:7px 10px;margin:8px 0}
 .waitc{font-size:12.5px;line-height:1.6;color:#5a4500;background:#fff7d6;border-radius:8px;padding:7px 10px;margin:8px 0}.waitc.over{background:#fdecea;color:#a12622}
@@ -353,11 +362,11 @@ const PLACES=[
  {n:"大村駅",c:"大村市",lat:32.9230,lng:129.9580}
 ];
 const PL=n=>PLACES.find(p=>p.n===n);
-const DEF_SET={nearKm:10,soonKm:3,soonRadiusKm:5,soonMaxWait:30,responseSec:45,arriveWait:10,cancelFreeUntil:"accepted",fee9:9800,roadFactor:1.3,simSpeed:20,nightFrom:22,nightTo:5,ghost:true,autoViewed:false,soonNotifyKm:0.5};
+const DEF_SET={nearKm:10,soonKm:3,soonRadiusKm:5,soonMaxWait:30,responseSec:45,arriveWait:10,cancelFreeUntil:"accepted",fee9:9800,roadFactor:1.3,simSpeed:20,nightFrom:22,nightTo:5,ghost:true,autoViewed:false,soonNotifyKm:3};
 const CAR_STATE={off:"受付停止",free:"空車（受付中）",toPickup:"迎えに向かう",arrived:"到着",driving:"運行中"};
 const RQ_STATE={sent:"確認中",accepted:"引き受け",toPickup:"迎えに向かう",arrived:"到着",driving:"運行中",done:"完了",declined:"断られた",expired:"応答なし",cancelled:"キャンセル",noshow:"キャンセル（合流できず）"};
 
-let S, VIEW={c:{tab:"home",reg:0,regData:{},pick:"思案橋（銅座）",dest:"住吉",custom:null,rate:0},d:{co:"co1",mode:"dispatch",tab:"req",car:null},hq:{tab:"co"}};
+let S, VIEW={c:{tab:"home",reg:0,regData:{},pick:"思案橋（銅座）",dest:"住吉",custom:null,rate:0,step:0,pk:null,dp:null},d:{co:"co1",mode:"dispatch",tab:"req",car:null},hq:{tab:"co"}};
 const uid=p=>p+Math.random().toString(36).slice(2,8);
 const now=()=>Date.now();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -418,7 +427,7 @@ function seed(){
   requests.forEach(q=>{const co=companies.find(c=>c.id===q.co);q.est=fare(co,hav(q.pick,q.dest)*1.3,q.at,DEF_SET)});
   return {v:1,settings:{...DEF_SET},companies,cars,drivers,customers,me:null,requests,notices:[{id:uid("n"),to:"companies",text:"テスト期間は2027年1月15日ごろ開始予定です（練習用のお知らせ）",at:now()-86400000}],custNotes:[],paid:{},ghostN:0};
 }
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){s.settings={...DEF_SET,...s.settings};delete s.settings.reserveDays;delete s.settings.reserveDeadlineMin;s.custNotes=(s.custNotes||[]).filter(n=>!/予約/.test(n.text||""));
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.v===1){s.settings={...DEF_SET,...s.settings};if(s.settings.soonNotifyKm===0.5)s.settings.soonNotifyKm=3;delete s.settings.reserveDays;delete s.settings.reserveDeadlineMin;s.custNotes=(s.custNotes||[]).filter(n=>!/予約/.test(n.text||""));
   s.requests=(s.requests||[]).filter(r=>r.type!=="resv"||!["sent","accepted"].includes(r.status));s.requests.forEach(r=>{if(r.type==="resv")r.type="now"});(s.cars||[]).forEach(c=>{c.queue=(c.queue||[]).filter(id=>s.requests.some(r=>r.id===id))});const RN={"でじま代行":"つきあかり代行","出島 一郎":"月野 一郎","みなと代行":"ほしぞら代行","港 二郎":"星野 二郎","ときつ代行":"さざなみ代行","時津 三郎":"波多 三郎","いさはや代行":"ともしび代行","諫早 四郎":"火野 四郎","おおむら代行":"こもれび代行","大村 五郎":"木村 五郎"};(s.companies||[]).forEach(c=>{if(RN[c.name])c.name=RN[c.name];if(RN[c.rep])c.rep=RN[c.rep]});return s}}catch(e){}return LIVE?liveSeed():seed()}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(LIVE&&typeof liveSync==="function")liveSync()}
 S=load();
@@ -446,8 +455,8 @@ function resolveKey(k){const me=myCust();
   if(k==="home"&&me&&me.home)return addrPlace(me.home,"自宅");
   if(/^a\d$/.test(k)&&me&&me.addrs&&me.addrs[+k[1]]){const a=me.addrs[+k[1]];return {...addrPlace(a,a.addr||"登録した住所"),addr:""}}
   const p=PL(k)||PL("住吉");return {name:p.n,lat:p.lat,lng:p.lng,city:p.c}}
-function curDest(){const me=myCust();if(VIEW.c.dest==="home"&&!(me&&me.home))VIEW.c.dest="住吉";if(/^a\d$/.test(VIEW.c.dest)&&!(me&&me.addrs&&me.addrs[+VIEW.c.dest[1]]))VIEW.c.dest=me&&me.home?"home":"住吉";return resolveKey(VIEW.c.dest)}
-function curVias(){return (VIEW.c.vias||[]).map(v=>({...resolveKey(v.key),who:v.who||""}))}
+function curDest(){const me=myCust();if(VIEW.c.dest==="__map"){if(VIEW.c.dp)return VIEW.c.dp;VIEW.c.dest="住吉"}if(VIEW.c.dest==="home"&&!(me&&me.home))VIEW.c.dest="住吉";if(/^a\d$/.test(VIEW.c.dest)&&!(me&&me.addrs&&me.addrs[+VIEW.c.dest[1]]))VIEW.c.dest=me&&me.home?"home":"住吉";return resolveKey(VIEW.c.dest)}
+function curVias(){return (VIEW.c.vias||[]).map(v=>({...v}))}
 function tripDist(P,V,D){const pts=[P,...(V||[]),D];let t=0;for(let i=1;i<pts.length;i++)t+=road(pts[i-1],pts[i]);return t}
 const placeLabel=p=>p?(p.addr?`${p.name}（${p.addr}）`:p.name):"";
 
@@ -475,6 +484,7 @@ function toast(ph,text){const el=document.getElementById(ph+"-toast");const d=do
 /* ===== 依頼の流れ ===== */
 function sendNow(carId,soon){
   if(LIVE&&VIEW.c.pick==="__map"&&VIEW.c.custom&&VIEW.c.custom.tmp){toast("pc","まだ現在地が取れていません。少し待ってからもう一度押してください");return}
+  if(LIVE)LV.manualPick=!(VIEW.c.custom&&VIEW.c.custom.gps);
   const c=carById(carId),co=coById(c.co),P=curPick(),D=curDest(),V=curVias();
   const r={id:uid("r"),cust:S.me,pick:{...P,city:cityOf(P)},dest:{...D,city:cityOf(D)},vias:V,parking:VIEW.c.parking||"",ccar:{...myCust().car},type:"now",at:now(),co:co.id,car:c.id,status:"sent",afterCurrent:!!soon,times:{sent:now()},est:fare(co,tripDist(P,V,D)),rating:null};
   S.requests.push(r);save();renderAll();
@@ -517,6 +527,8 @@ const waitLeft=r=>S.settings.arriveWait-waited(r);
 const waitRule=()=>`代行の到着後、約${S.settings.arriveWait}分たつとキャンセルになることがあります`;
 const arriveMsg=()=>`代行が到着しました。ドライバーと合流してください。約${S.settings.arriveWait}分たつと、キャンセルになることがあります`;
 const noShowMsg=r=>`到着から約${S.settings.arriveWait}分たっても合流できなかったため、${(coById(r.co)||{name:"業者"}).name}の依頼はキャンセルになりました`;
+const soonMsg=d=>`代行がまもなく到着します（残り${km(d)}）`;
+const overMsg=()=>`到着から約${S.settings.arriveWait}分たちました。まもなくキャンセルになる場合があります。すぐに合流するか、業者に電話してください`;
 function noShow(rid){
   const r=rqById(rid);if(!r||r.status!=="arrived"||waitLeft(r)>0)return false;const c=carById(r.car);
   r.status="noshow";r.times.end=now();if(r.cust===S.me)VIEW.c.tab="home";
@@ -526,17 +538,17 @@ function noShow(rid){
 }
 function waitBox(r){const l=waitLeft(r);
   return l>0?`<b>あと約${Math.ceil(l)}分で、キャンセルになることがあります</b><span>早めにドライバーと合流してください。</span>`
-   :`<b>到着から約${S.settings.arriveWait}分たちました</b><span>キャンセルになることがあります。すぐに合流するか、業者に電話してください。</span>`}
+   :`<b>到着から約${S.settings.arriveWait}分たちました</b><span>まもなくキャンセルになる場合があります。すぐに合流するか、業者に電話してください。</span>`}
 function waitCo(r){const l=waitLeft(r);
   return l>0?`お客様を待っています：<b>${Math.floor(waited(r))}分</b>（約${S.settings.arriveWait}分たつとキャンセルを選べます）`:`<b>到着から約${S.settings.arriveWait}分たちました。</b>合流できないときは、キャンセルできます`}
-/* 1秒ごと：待ち時間の表示と、残り3分のお知らせ */
+/* 1秒ごと：待ち時間の表示と、10分たったときのお知らせ */
 function waitTick(){
   document.querySelectorAll("[data-wait]").forEach(el=>{const r=rqById(el.dataset.wait);if(!r||r.status!=="arrived")return;
     const h=el.dataset.who==="co"?waitCo(r):waitBox(r);if(el._h!==h){el._h=h;el.innerHTML=h}el.classList.toggle("over",waitLeft(r)<=0)});
   document.querySelectorAll("[data-wbtn]").forEach(el=>{const r=rqById(el.dataset.wbtn);el.style.display=r&&r.status==="arrived"&&waitLeft(r)<=0?"":"none"});
   const a=activeReq();
-  if(a&&a.status==="arrived"&&(!LIVE||LV.role==="cu")&&S.waitWarned!==a.id&&waitLeft(a)<=3&&waitLeft(a)>0&&S.settings.arriveWait>3){
-    S.waitWarned=a.id;const m="代行が待っています。あと約3分で、キャンセルになることがあります";notifyCust(S.me,m);if(LIVE)lvAlert("⏰ "+m);save()}
+  if(a&&a.status==="arrived"&&(!LIVE||LV.role==="cu")&&S.waitWarned!==a.id&&waitLeft(a)<=0){
+    S.waitWarned=a.id;const m=overMsg();notifyCust(S.me,m);if(LIVE)lvAlert("⏰ "+m);save()}
 }
 function finish(r,c){
   r.status="done";r.times.done=now();if(!LIVE){c.lat=r.dest.lat;c.lng=r.dest.lng}c.job=null;c.atDest=false;c.lastDone=now();
@@ -568,7 +580,7 @@ function tick(){
     if(hav(c,tgt)<0.03&&!(c.path&&c.path.length>1)){c.lat=tgt.lat;c.lng=tgt.lng;c.path=null;
       if(c.state==="toPickup"){arrive(j,c);changed=true}
       else if(c.state==="driving"&&!c.atDest){c.atDest=true;changed=true}}
-    if(c.state==="toPickup"&&!j.soonSent&&road(c,j.pick)<=st.soonNotifyKm){j.soonSent=true;notifyCust(j.cust,"代行がまもなく到着します");changed=true}
+    if(c.state==="toPickup"&&!j.soonSent&&road(c,j.pick)<=st.soonNotifyKm){j.soonSent=true;notifyCust(j.cust,soonMsg(road(c,j.pick)));changed=true}
   });
   /* 応答なし */
   S.requests.forEach(r=>{
@@ -627,7 +639,7 @@ function initMaps(){
     m.attributionControl.setPrefix(false);
     MAPS[p]={m,layer:L.layerGroup().addTo(m),fit:""};
   });
-  MAPS.pc.m.on("click",e=>{if(LIVE&&typeof lvPickTap==="function"&&lvPickTap(e))return;if(!S.me||activeReq()||VIEW.c.tab!=="home")return;VIEW.c.custom={name:"地図で選んだ場所",lat:e.latlng.lat,lng:e.latlng.lng};VIEW.c.pick="__map";VIEW.c.sel=null;renderCust();updateMarkers()});
+  MAPS.pc.m.on("click",e=>{if(LIVE&&typeof lvPickTap==="function"&&lvPickTap(e))return;if(!S.me||activeReq()||VIEW.c.tab!=="home"||!VIEW.c.pk)return;pkPin(e.latlng.lat,e.latlng.lng)});
 }
 const CAR_SVG=(col)=>`<svg width="22" height="40" viewBox="0 0 24 44"><rect x="2" y="2" width="20" height="40" rx="8" fill="${col}" stroke="#fff" stroke-width="2.5"/><rect x="5" y="11" width="14" height="8" rx="2.5" fill="#1d2433" opacity=".85"/><rect x="5.5" y="30" width="13" height="5" rx="2" fill="#1d2433" opacity=".7"/></svg>`;
 const carIcon=(c,label,hl)=>L.divIcon({className:"",iconSize:[40,40],iconAnchor:[20,20],html:`<div class="cmk ${hl?"hl":""}"><div class="rot" style="transform:rotate(${c.hd||0}deg)">${CAR_SVG(coById(c.co).color)}</div>${label?`<span class="clb">${esc(label)}</span>`:""}</div>`});
@@ -650,6 +662,12 @@ function updateMarkers(){
       if(a.status!=="driving"){L.marker([a.pick.lat,a.pick.lng],{icon:meIcon(),zIndexOffset:500}).addTo(pc.layer);pts.push([a.pick.lat,a.pick.lng])}
       L.marker([a.dest.lat,a.dest.lng],{icon:destIcon()}).addTo(pc.layer);(a.vias||[]).forEach((v,i)=>L.marker([v.lat,v.lng],{icon:viaIcon(i+1)}).addTo(pc.layer));
       if(c&&!["done","noshow"].includes(a.status)){L.marker([c.lat,c.lng],{icon:carIcon(c,coById(c.co).name,true),zIndexOffset:900}).addTo(pc.layer);if(a.status!=="driving")pts.push([c.lat,c.lng])}
+    }else if(VIEW.c.tab==="home"&&VIEW.c.step<4){
+      const c=VIEW.c,pk=c.pk,q=pk&&pk.p;
+      if(c.step>=2||(c.step===1&&!pk)||(pk&&pk.t==="pick"&&!q)){const P=curPick();L.marker([P.lat,P.lng],{icon:meIcon(),zIndexOffset:500}).addTo(pc.layer);pts.push([P.lat,P.lng])}
+      if(c.step===3){const D=curDest();L.marker([D.lat,D.lng],{icon:destIcon()}).addTo(pc.layer);pts.push([D.lat,D.lng]);curVias().forEach((v,i)=>{L.marker([v.lat,v.lng],{icon:viaIcon(i+1)}).addTo(pc.layer);pts.push([v.lat,v.lng])})}
+      if(q){L.marker([q.lat,q.lng],{icon:destIcon(),zIndexOffset:900}).addTo(pc.layer);pts=[[q.lat,q.lng]]}
+      if(!pts.length){const P=curPick();pts.push([P.lat,P.lng])}
     }else if(VIEW.c.tab==="home"){
       const P=curPick(),D=curDest();
       const V=curVias();
@@ -676,12 +694,11 @@ function updateMarkers(){
   fitOnce(pd,pts,"pd");
 }
 function fitOnce(M,pts,p){
-  const key=JSON.stringify(pts.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]).slice(0,1))+pts.length+(p==="pc"?VIEW.c.pick+VIEW.c.dest+VIEW.c.tab+(activeReq()||{}).status:VIEW.d.co+VIEW.d.mode+VIEW.d.car+VIEW.d.tab);
+  const key=p==="pc"&&VIEW.c.tab==="home"&&!activeReq()&&VIEW.c.step<4?"st"+VIEW.c.step+(VIEW.c.pk?VIEW.c.pk.t+VIEW.c.pk.fit:"")+(VIEW.c.vias||[]).length:JSON.stringify(pts.map(q=>[+q[0].toFixed(2),+q[1].toFixed(2)]).slice(0,1))+pts.length+(p==="pc"?VIEW.c.pick+VIEW.c.dest+VIEW.c.tab+(activeReq()||{}).status:VIEW.d.co+VIEW.d.mode+VIEW.d.car+VIEW.d.tab);
   if(key===M.fit||!pts.length)return;M.fit=key;
   const fl=document.getElementById(p+"-float");const top=fl&&fl.offsetHeight?fl.offsetHeight+30:40;
   setTimeout(()=>{M.m.invalidateSize();const b=sheetH(p);
-    if(pts.length===1)M.m.setView(pts[0],15);
-    M.m.fitBounds(pts.length===1?[pts[0],pts[0]]:pts,{paddingTopLeft:[40,top],paddingBottomRight:[40,b+30],maxZoom:16})},30);
+    M.m.stop();M.m.fitBounds(pts.length===1?[pts[0],pts[0]]:pts,{animate:pts.length>1,paddingTopLeft:[40,top],paddingBottomRight:[40,b+30],maxZoom:16})},30);
 }
 
 /* ===== アイコン ===== */
@@ -713,6 +730,7 @@ function renderCust(){
   if(!me){ph.classList.add("nomap");F.innerHTML="";tabs.innerHTML="";P.innerHTML=custReg();return}
   if(me.stopped){ph.classList.add("nomap");F.innerHTML="";P.innerHTML=`<div class="note">このアカウントは本部により利用を止められています（練習）。</div>`;return}
   const a=activeReq();const tab=VIEW.c.tab;
+  {const f=document.activeElement;if(f&&f.dataset&&f.dataset.keep&&P.contains(f)&&tab==="home"&&!a)return}
   ph.classList.toggle("nomap",tab!=="home");
   tabs.innerHTML=tabsHTML([["home","car","呼ぶ"],["hist","list","履歴"],["me","user","マイページ"]],tab,"ctab");
   F.innerHTML=tab==="home"&&!a?custSearch():"";
@@ -790,18 +808,64 @@ function custReg(){
   return `${prog}<div class="ptitle">あなたの車</div><div class="meta">ドライバーがお客様の車を見つけるために使います。</div>${carsForm("cr",R)}
    <div class="btns"><button class="btn g" style="flex:1" data-a="regBackC">戻る</button><button class="btn big" style="flex:2" data-a="reg3">登録して始める</button></div>`;
 }
-function placeSel(id,val,withMap){return `<select data-ch="${id}">${withMap&&VIEW.c.custom?`<option value="__map" ${val==="__map"?"selected":""}>${esc(VIEW.c.custom.name||"地図で選んだ場所")}</option>`:""}${PLACES.map(p=>`<option ${p.n===val?"selected":""}>${esc(p.n)}</option>`).join("")}</select>`}
-function destSel(id,val,extra){const me=myCust();const mine=[];if(me&&me.home)mine.push(["home","自宅"]);(me&&me.addrs||[]).forEach((a,i)=>mine.push(["a"+i,a.addr||"登録した住所"]));
-  return `<select ${extra||""} ${id?`data-ch="${id}"`:""}>${mine.length?`<optgroup label="登録した住所">${mine.map(([k,n])=>`<option value="${k}" ${k===val?"selected":""}>${esc(n)}</option>`).join("")}</optgroup>`:""}<optgroup label="そのほかの場所">${PLACES.map(p=>`<option ${p.n===val?"selected":""}>${esc(p.n)}</option>`).join("")}</optgroup></select>`}
-function carRow(){const me=myCust();if(!me||me.cars.length<2)return "";return `<div class="sdiv"></div><div class="srow"><i class="rd c">${ic("car",12)}</i><div class="sl">車</div><select data-ch="ccar">${me.cars.map((c,i)=>`<option value="${i}" ${i===me.ci?"selected":""}>${esc(carLabel(c))}（${esc(c.plate)}）</option>`).join("")}</select></div>`}
-function custSearch(){
-  const vs=VIEW.c.vias||[];
-  return `<div class="search"><div class="srow"><i class="rd p"></i><div class="sl">迎え</div>${placeSel("pick",VIEW.c.pick,true)}</div>
-   ${vs.map((v,i)=>{const r=resolveKey(v.key);return `<div class="sdiv"></div><div class="srow"><i class="rd v">${i+1}</i><div class="sl">経由</div><div class="sv">${esc(r.name)}${v.who?`<small>${esc(v.who)}さんが降ります</small>`:"<small>同乗者が降ります</small>"}</div><button class="xb" data-a="viaDel" data-k="${i}">×</button></div>`}).join("")}
-   <div class="sdiv"></div><div class="srow"><i class="rd d"></i><div class="sl">行き先</div>${destSel("dest",VIEW.c.dest)}</div>${carRow()}</div>
-   <div class="pills">${vs.length<3?`<button class="pill" data-a="viaAsk">＋ 経由地（同乗者）</button>`:""}<button class="pill ${VIEW.c.parking?"on":""}" data-a="parkAsk"><b>P</b> ${VIEW.c.parking?esc(VIEW.c.parking.length>12?VIEW.c.parking.slice(0,12)+"…":VIEW.c.parking):"本日の駐車場"}</button></div>`;
-}
+/* 呼ぶ流れ：0 車 → 1 迎え → 2 目的地 → 3 経由地 → 4 代行を選ぶ */
+const STEPS=["車","迎え","目的地","経由地","代行"];
+function stepGo(n){const c=VIEW.c;c.step=n;c.pk=null;c.sel=null;blurIn();renderCust();document.getElementById("pc-panel").scrollTop=0;updateMarkers()}
+/* 「変更」から来たときは、選び終わったら代行選びへ戻る */
+function stepNext(n){const e=VIEW.c.ed;VIEW.c.ed=false;stepGo(e?4:n)}
+function stepReset(){Object.assign(VIEW.c,{step:0,ed:false,pk:null,vias:[],parking:"",sel:null})}
+function blurIn(){const f=document.activeElement;if(f&&f.dataset&&f.dataset.keep)f.blur()}
+function pkOpen(t,o){VIEW.c.pk={t,p:null,q:"",res:null,msg:"",memo:"",who:"",fit:0,seq:0,...o};blurIn();renderCust();document.getElementById("pc-panel").scrollTop=0;updateMarkers()}
+function pkDraw(){blurIn();renderCust();updateMarkers()}
+/* ピンの場所の町の名前（国土地理院・無料） */
+function townName(lat,lng){return fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat.toFixed(5)}&lon=${lng.toFixed(5)}`).then(r=>r.json()).then(j=>j.results&&j.results.lv01Nm&&j.results.lv01Nm!=="−"?j.results.lv01Nm+"付近":"").catch(()=>"")}
+function pkPin(lat,lng,name,gps){const k=VIEW.c.pk;if(!k)return;const n=++k.seq;k.res=null;k.msg="";
+  k.p={name:name||"地図で選んだ場所",lat,lng,gps:!!gps};if(name)k.fit++;pkDraw();
+  if(!name||gps)townName(lat,lng).then(t=>{if(VIEW.c.pk!==k||k.seq!==n||!t)return;k.p.name=gps?`現在地（${t}）`:t;const el=document.getElementById("pk-name");if(el)el.textContent=k.p.name})}
+function pkFind(){const k=VIEW.c.pk;if(!k)return;const q=(k.q||"").trim();if(!q){toast("pc","住所を入れてください");return}
+  const n=++k.seq;k.res=null;k.p=null;k.msg="住所を探しています…";pkDraw();
+  fetch("https://msearch.gsi.go.jp/address-search/AddressSearch?q="+encodeURIComponent(q)).then(r=>r.json()).then(j=>{if(VIEW.c.pk!==k||k.seq!==n)return;
+    const all=j||[],ngs=all.filter(x=>x.properties.title.startsWith("長崎県"));
+    const l=(ngs.length?ngs:all).map(x=>({name:x.properties.title.replace(/^長崎県/,""),lat:x.geometry.coordinates[1],lng:x.geometry.coordinates[0]})).map(x=>({...x,d:hav(x,PL("長崎駅"))})).filter(x=>x.d<250).sort((a,b)=>a.d-b.d).filter((x,i,a)=>x.name.length>1&&a.findIndex(y=>y.name===x.name||hav(y,x)<.05)===i).slice(0,5);
+    k.msg="";if(l.length===1){pkPin(l[0].lat,l[0].lng,l[0].name);return}
+    if(l.length)k.res=l;else k.msg="見つかりませんでした。市や町の名前から入れるか、地図を押してピンをさしてください。";pkDraw()})
+   .catch(()=>{if(VIEW.c.pk!==k||k.seq!==n)return;k.msg="住所を探せませんでした。地図を押してピンをさしてください。";pkDraw()})}
+function pkGPS(){const k=VIEW.c.pk;const n=++k.seq;
+  const fail=m=>{if(VIEW.c.pk!==k||k.seq!==n)return;const d=PL("思案橋（銅座）");k.p={name:"仮の場所：思案橋（銅座）",lat:d.lat,lng:d.lng};k.fit++;k.msg=m+"地図を押すか、住所を入れて直してください。";pkDraw()};
+  if(LIVE&&LV.pos){pkPin(LV.pos.lat,LV.pos.lng,"現在地",true);return}
+  if(!navigator.geolocation){fail("現在地が使えないため、仮の場所にしています。");return}
+  k.msg="現在地を調べています…";pkDraw();
+  navigator.geolocation.getCurrentPosition(g=>{if(VIEW.c.pk!==k||k.seq!==n)return;const q={lat:g.coords.latitude,lng:g.coords.longitude};
+    if(!LIVE&&Math.min(...PLACES.map(x=>hav(x,q)))>40){fail("練習の代行は長崎県内だけのため、仮の場所にしています。");return}
+    pkPin(q.lat,q.lng,"現在地",true)},()=>fail("現在地が取れなかったため、仮の場所にしています。"),{enableHighAccuracy:true,timeout:8000,maximumAge:30000})}
+function stepHead(t,sub,back){const c=VIEW.c;return `<div class="grab"></div><div class="stp">${STEPS.map((x,i)=>`<span class="${i===c.step?"on":i<c.step?"ok":""}">${x}</span>`).join("")}</div>
+  <div class="sth">${back?`<button class="stb" data-a="${back}" aria-label="前に戻る">‹</button>`:""}<div><div class="ptitle" style="margin:0">${t}</div>${sub?`<div class="meta">${sub}</div>`:""}</div></div>`}
+const bigRow=(a,k,icn,t,sub,cls)=>`<button class="brow ${cls||""}" data-a="${a}" data-k="${k}"><span class="bic">${icn}</span><span class="bt"><b>${t}</b>${sub?`<small>${sub}</small>`:""}</span><i>›</i></button>`;
+function myPlaces(){const me=myCust(),l=[];if(me&&me.home&&me.home.addr)l.push(["home","自宅",me.home.addr]);(me&&me.addrs||[]).forEach((a,i)=>{if(a.addr)l.push(["a"+i,a.addr,"登録した住所"])});return l}
+function placeRows(a){const l=myPlaces();return (l.length?`<div class="lsub n">登録した住所</div>`+l.map(([k,n,d])=>bigRow(a,k,k==="home"?"🏠":"📍",esc(n),esc(d))).join(""):"")
+  +`<div class="lsub n">${l.length?"そのほかの場所":"場所の選び方"}</div>`+bigRow("pkMode","pin","📌","地図にピンをさす","")+bigRow("pkMode","addr","⌨️","住所を入力する","")}
+function pinPanel(){const k=VIEW.c.pk,T={pick:k.park?["駐車場はどこですか？","駐車場までは、お客様ご自身で移動してください（随伴車には乗れません）"]:["ここに呼びますか？",""],dest:["目的地はどこですか？",""],via:["経由地はどこですか？","同乗の方を降ろす場所です"]}[k.t];
+  return stepHead(T[0],T[1],"pkBack")+`<div class="asr"><input data-keep="q" id="pk-q" value="${esc(k.q)}" placeholder="住所を入力（例：長崎市住吉町2-26）" enterkeyhint="search" autocomplete="off"><button class="btn n" data-a="pkFind">探す</button></div>
+   ${k.msg?`<div class="waitn">${esc(k.msg)}</div>`:""}
+   ${k.res?`<div class="lsub n">どの住所ですか？</div>`+k.res.map((r,i)=>bigRow("pkRes",i,"📍",esc(r.name),"")).join(""):""}
+   ${k.p?`<div class="pkp"><span>📌</span><div><b id="pk-name">${esc(k.p.name)}</b><small>ずれているときは、地図の正しい場所を押してください</small></div></div>`:k.res||k.msg?"":`<div class="note">住所を入れるか、<b>上の地図を押して</b>ピンをさしてください。</div>`}
+   ${k.t==="pick"&&k.park?`<label class="l">駐車場の名前・番号（任意）</label><input data-keep="memo" value="${esc(k.memo)}" placeholder="例：〇〇ビル裏のコインパーキング 3番">`:""}
+   ${k.t==="via"?`<label class="l">降りる方のお名前（任意）</label><input data-keep="who" value="${esc(k.who)}" placeholder="例：田中">`:""}
+   <div class="cta"><button class="btn w big" data-a="pkOk" ${k.p?"":"disabled"}>${{pick:"ここに呼ぶ",dest:"ここに行く",via:"経由地に追加する"}[k.t]}</button></div>`}
+function custSteps(){const c=VIEW.c,me=myCust();if(c.pk&&c.pk.t!=="viaList")return pinPanel();
+  if(c.step===0)return stepHead("どの車で帰りますか？","登録している車から選んでください",c.ed?"stBack":"")+me.cars.map((x,i)=>x.model?`<button class="brow" data-a="stCar" data-k="${i}"><span class="bic">${ic("car",22)}</span><span class="bt"><b>${esc(carLabel(x))}</b><small>${plate(x.plate)} ${x.handle||"右"}ハンドル</small></span><i>›</i></button>`:"").join("")+`<button class="tlink" data-a="ctab" data-k="me">＋ 車を追加・直す（マイページ）</button>`;
+  if(c.step===1)return stepHead("どこに呼びますか？","",'stBack')+bigRow("stPick","gps","📍","現在地に呼ぶ","今いる場所に来てもらう")+bigRow("stPick","park","🅿️","駐車場に呼ぶ","車を停めている駐車場に来てもらう");
+  if(c.step===2)return stepHead("どこへ帰りますか？","",'stBack')+placeRows("stDest");
+  if(c.pk)return stepHead("経由地を選んでください","同乗の方を降ろす場所です","pkBack")+placeRows("stVia");
+  const v=curVias();return stepHead("経由地はありますか？","同乗の方を途中で降ろす場所です（3か所まで）",'stBack')
+   +v.map((x,i)=>`<div class="brow st"><span class="bic"><i class="rd v">${i+1}</i></span><span class="bt"><b>${esc(x.name)}</b><small>${x.who?esc(x.who)+"さんが降ります":"同乗の方が降ります"}</small></span><button class="xb" data-a="viaDel" data-k="${i}" aria-label="消す">×</button></div>`).join("")
+   +(v.length<3?bigRow("viaAdd","","＋",v.length?"経由地をもう1つ追加する":"経由地を追加する",""):"")
+   +`<div class="cta"><button class="btn w big" data-a="stGo" data-k="4">${v.length?"代行を選ぶ":"経由地はない（代行を選ぶ）"}</button></div>`}
+function custSearch(){const c=VIEW.c;if(c.step<4)return c.pk&&c.pk.t!=="viaList"?`<div class="maph">📌 地図を押すと、その場所にピンがささります</div>`:"";
+  const me=myCust(),v=curVias(),row=(n,i,l,t)=>`<button class="srow sbt" data-a="stGo" data-k="${n}">${i}<span class="sl">${l}</span><b>${t}</b><em>変更</em></button>`;
+  return `<div class="search">${row(0,`<i class="rd c">${ic("car",12)}</i>`,"車",esc(carLabel(me.car)))}<div class="sdiv"></div>${row(1,'<i class="rd p"></i>',"迎え",esc(curPick().name))}<div class="sdiv"></div>${row(2,'<i class="rd d"></i>',"目的地",esc(curDest().name))}<div class="sdiv"></div>${row(3,`<i class="rd v">${v.length}</i>`,"経由地",v.length?v.map(x=>esc(x.name)).join("、"):"なし")}</div>`}
 function custHome(){
+  if(VIEW.c.step<4)return custSteps();
   const P=curPick(),D=curDest(),list=favSort(perCo(nearby(P,D,curVias())));
   if(VIEW.c.sel&&!list.some(x=>x.car.id===VIEW.c.sel))VIEW.c.sel=null;
   const sel=VIEW.c.sel||(list[0]&&list[0].car.id);const x=list.find(y=>y.car.id===sel);
@@ -848,7 +912,7 @@ function custActive(a){
   const order=["sent","accepted","toPickup","arrived","driving"];const idx=order.indexOf(a.status);
   const dr=c&&driversOf(c);
   const dist=c&&["accepted","toPickup"].includes(a.status)?road(c,a.pick):null;
-  const head={sent:"業者が確認しています",accepted:a.afterCurrent?"引き受けました":"引き受けました",toPickup:"迎えに向かっています",arrived:"代行が到着しました",driving:"目的地へ向かっています"}[a.status];
+  const head={sent:"業者が確認しています",accepted:a.afterCurrent?"引き受けました":"引き受けました",toPickup:dist!=null&&dist<=S.settings.soonNotifyKm?"まもなく到着します":"迎えに向かっています",arrived:"代行が到着しました",driving:"目的地へ向かっています"}[a.status];
   const sub={sent:`${esc(co.name)}の返事をお待ちください`,accepted:a.afterCurrent?"今の運行が終わってから迎えに来ます":"まもなく出発します",toPickup:"地図で代行車の位置を確認できます",arrived:"ドライバーと合流してください。お客様の車で移動します（随伴車には乗れません）",driving:"お気をつけてお帰りください"}[a.status];
   const canCancel=["sent","accepted","toPickup"].includes(a.status);
   return `<div class="grab"></div><div class="sthead"><div><div class="ptitle" style="margin:0">${head}</div><div class="meta">${sub}</div></div>${dist!=null?`<div class="dist"><b id="c-dist">${km(dist)}</b><span>お客様まで</span></div>`:""}</div>
@@ -1152,7 +1216,7 @@ function hqSet(){
    ${f("soonKm","まもなく空く代行：表示を始める距離","km","目的地まで残りこの距離になったら表示")}
    ${f("soonRadiusKm","まもなく空く代行：表示するお客様の範囲","km以内","目的地からこの距離以内のお客様に表示")}
    ${f("soonMaxWait","まもなく空く代行：最大の待ち","分","これより待たせそうなら表示しない（時間はお客様に出さない）")}
-   ${f("soonNotifyKm","「まもなく到着」を知らせる距離","km","")}
+   ${f("soonNotifyKm","「まもなく到着」を知らせる距離","km","お客様まで残りこの距離になったら通知する")}
    ${f("fee9","9台目以降の1台あたり月額","円（税別）","未定のため仮")}
    ${f("roadFactor","道のりの補正","倍","練習では直線距離×この値。本番はGoogleマップで道のりを計算")}
    ${f("simSpeed","練習の時間の速さ","倍","代行車の動く速さ（時速30km×この値）")}
@@ -1190,10 +1254,10 @@ function renderAbout(){
   ${st(1,"会員登録","お名前と携帯電話の番号を入れ、SMSで届く確認コードを入力します（練習ではコード1234）。")}
   ${st(2,"住所の登録","ご自宅の住所と、自宅以外の住所を3つまで。行き先をボタンひとつで選べます。")}
   ${st(3,"車の情報（3台まで）","ナンバー・車種・色・ハンドルの位置。車は3台まで登録でき、呼ぶときに今日乗っている車を選びます。")}
-  ${st(4,"代行を呼ぶ","地図に近くの代行車。迎えと行き先を選ぶと、業者ごとに距離と料金の目安が並びます。")}
+  ${st(4,"代行を呼ぶ","①乗っている車 ②迎えの場所（現在地か駐車場）③目的地 ④経由地（ある人だけ）の順に選ぶと、業者ごとに距離と料金の目安が並びます。")}
   ${st(5,"お気に入り","いつも使う業者はハートでお気に入りに。お気に入りの業者が一覧のいちばん上、そのあとにほかの業者が近い順に並びます。")}
-  ${st(6,"経由地と駐車場","同乗者を途中で降ろす経由地と、本日の駐車場をドライバーに伝えられます。")}
-  ${st(7,"迎え・運行",`代行車が近づく様子を地図で確認。到着までの時間は出さず、今いる場所と距離をお知らせします。到着後、約${S.settings.arriveWait}分たつとキャンセルになることがあり、その場合は通知が届きます。`)}
+  ${st(6,"場所の選び方","目的地と経由地は、登録した住所のほか、地図にピンをさすか、住所を入力して選べます。駐車場の名前や番号もドライバーに伝わります。")}
+  ${st(7,"迎え・運行",`代行車が近づく様子を地図で確認。到着までの時間は出さず、今いる場所と距離をお知らせします。お知らせは、残り${S.settings.soonNotifyKm}km・到着・到着から約${S.settings.arriveWait}分の3回届きます。約${S.settings.arriveWait}分たつと、業者の判断でキャンセルになることがあり、そのときも通知が届きます。`)}
   ${st(8,"お支払いと評価","お支払いは業者へ直接。星とひとことで評価し、その場でお気に入りにも追加できます。")}</ol>
 
   <h3>業者さんのメリット：降ろした先で、次のお客様</h3>
@@ -1252,23 +1316,29 @@ const ACT={
  cmAddrAdd:()=>{const me=myCust();readAddr("cm",me);readCars("cm",me);me.addrs.push({addr:"",area:"住吉"});renderCust()},
  cmAddrDel:e=>{const me=myCust();readAddr("cm",me);readCars("cm",me);me.addrs.splice(+e.dataset.k,1);save();renderCust()},
  cmHandle:e=>{const me=myCust();readAddr("cm",me);readCars("cm",me);me.cars[+e.dataset.i].handle=e.dataset.k;renderCust()},
- viaAsk:()=>{modal("pc",`<div class="ptitle">経由地を追加</div><div class="meta">同乗の方を途中で降ろす場所です（3か所まで）。同乗の方も、お客様の車に一緒に乗ります。</div>
-   <label class="l">降ろす場所</label>${destSel("",VIEW.c.dest==="home"?"住吉":"",'id="m-via"')}<label class="l">降りる方のお名前（任意）</label><input id="m-who" placeholder="例：田中">
-   <div class="btns"><button class="btn g" style="flex:1" data-a="close">やめる</button><button class="btn big" style="flex:2" data-a="viaAdd">追加する</button></div>`)},
- viaAdd:()=>{(VIEW.c.vias=VIEW.c.vias||[]).push({key:val("m-via"),who:val("m-who")});VIEW.c.sel=null;modal("pc");renderCust();updateMarkers()},
+ stGo:e=>{const n=+e.dataset.k;VIEW.c.ed=n<4&&VIEW.c.step===4;stepGo(n)},
+ stBack:()=>stepNext(VIEW.c.step-1),
+ stCar:e=>{const me=myCust();me.ci=+e.dataset.k;linkCars(me);save();stepNext(1)},
+ stPick:e=>{const g=e.dataset.k==="gps";pkOpen("pick",{park:!g,memo:g?"":VIEW.c.parking||""});if(g)pkGPS()},
+ stDest:e=>{VIEW.c.dest=e.dataset.k;VIEW.c.dp=null;stepNext(3)},
+ stVia:e=>{(VIEW.c.vias=VIEW.c.vias||[]).push({...resolveKey(e.dataset.k),who:""});stepGo(3)},
+ pkMode:e=>{pkOpen(VIEW.c.step===3?"via":"dest");if(e.dataset.k==="addr"){const q=document.getElementById("pk-q");if(q)q.focus()}},
+ pkBack:()=>{const k=VIEW.c.pk;if(k&&k.t==="via")pkOpen("viaList");else stepGo(VIEW.c.step)},
+ pkFind:()=>pkFind(),
+ pkRes:e=>{const r=VIEW.c.pk.res[+e.dataset.k];pkPin(r.lat,r.lng,r.name)},
+ pkOk:()=>{const c=VIEW.c,k=c.pk;if(!k||!k.p){toast("pc","場所を決めてください");return}const q={...k.p};
+   if(k.t==="pick"){c.pick="__map";c.custom=k.park?{...q,gps:false,name:"駐車場："+q.name}:q;c.parking=k.park?(k.memo.trim()||q.name):"";stepNext(2)}
+   else if(k.t==="dest"){c.dp=q;c.dest="__map";stepNext(3)}
+   else{(c.vias=c.vias||[]).push({...q,who:k.who.trim()});stepGo(3)}},
+ viaAdd:()=>pkOpen("viaList"),
  viaDel:e=>{VIEW.c.vias.splice(+e.dataset.k,1);renderCust();updateMarkers()},
- parkAsk:()=>{modal("pc",`<div class="ptitle"><b class="pk">P</b> 本日の駐車場</div><div class="meta">車を停めている場所を書いておくと、ドライバーがすぐに見つけられます（任意）。駐車場までは、お客様ご自身で移動してください（随伴車には乗れません）。</div>
-   <textarea id="m-park" rows="2" style="margin-top:10px" placeholder="例：〇〇ビル裏のコインパーキング 3番">${esc(VIEW.c.parking||"")}</textarea>
-   <div class="btns">${VIEW.c.parking?`<button class="btn x" style="flex:1" data-a="parkClear">消す</button>`:`<button class="btn g" style="flex:1" data-a="close">やめる</button>`}<button class="btn big" style="flex:2" data-a="parkSave">保存</button></div>`)},
- parkSave:()=>{VIEW.c.parking=val("m-park");modal("pc");renderCust()},
- parkClear:()=>{VIEW.c.parking="";modal("pc");renderCust()},
  reg0:()=>{VIEW.c.reg=0;renderCust()},
  reg2:()=>{if(val("r-code")!=="1234"){toast("pc","コードがちがいます（練習は1234）");return}VIEW.c.reg=2;renderCust()},
  reg3:()=>{const R=VIEW.c.regData;readCars("cr",R);if(R.cars.some(c=>!c.plate||!c.model||!c.color)){toast("pc","ナンバー・車種・色を入れてください（使わない車は×で消してください）");return}if(R.cars.some(c=>!c.handle)){toast("pc","右ハンドルか左ハンドルかを選んでください");return}
-   const u={id:uid("u"),name:R.name,tel:R.tel,home:{...R.home},addrs:R.addrs.map(a=>({...a})),cars:R.cars.map(c=>({...c})),ci:0,created:now(),stopped:false};S.customers.push(u);S.me=u.id;VIEW.c.reg=0;VIEW.c.regData=regBlank();VIEW.c.tab="home";VIEW.c.dest="home";save();renderAll();toast("pc","登録しました")},
+   const u={id:uid("u"),name:R.name,tel:R.tel,home:{...R.home},addrs:R.addrs.map(a=>({...a})),cars:R.cars.map(c=>({...c})),ci:0,created:now(),stopped:false};S.customers.push(u);S.me=u.id;VIEW.c.reg=0;VIEW.c.regData=regBlank();VIEW.c.tab="home";VIEW.c.dest="home";stepReset();save();renderAll();toast("pc","登録しました")},
  regDemo:()=>{let u=S.customers.find(c=>c.id==="u0");if(!u){u={id:"u0",name:"長崎 太郎",tel:"090-1234-5678",car:{model:"フィット",color:"白",plate:"長崎 500 な 12-34"},created:now(),stopped:false};S.customers.push(u)}if(!u.fav)u.fav=["co1","co2"];if(u.fav.length===1&&u.fav[0]==="co1")u.fav.push("co2");linkCars(u);if(u.cars.length<2)u.cars.push({model:"ハリアー",color:"黒",plate:"長崎 300 ほ 56-78",handle:"右"});
    if(!u.home){u.home={addr:"長崎市住吉町1-2-3",area:"住吉"};u.addrs=[{addr:"西彼杵郡時津町浦郷1-1",area:"時津町役場あたり"},{addr:"長崎市大黒町1-1",area:"長崎駅"}];u.car.handle="右"}
-   S.me=u.id;VIEW.c.tab="home";VIEW.c.dest="home";save();renderAll()},
+   S.me=u.id;VIEW.c.tab="home";VIEW.c.dest="home";stepReset();save();renderAll()},
  fareDoc:e=>{const co=coById(e.dataset.co),f=co.fare;modal("pc",`<div class="ptitle">${esc(co.name)}の料金表・約款</div>
    <div class="meta">運転代行業者が定めて掲示している料金です。運行の前に、ドライバーから料金の概算と約款の説明があります。</div>
    <table class="fee"><tr><td>基本料金（${f.incl}kmまで）</td><td class="n">${yen(f.base)}</td></tr><tr><td>以降1kmごと</td><td class="n">${yen(f.perKm)}</td></tr><tr><td>深夜（${S.settings.nightFrom}時〜${S.settings.nightTo}時）の加算</td><td class="n">${yen(f.night)}</td></tr><tr><td>待ち時間10分ごと</td><td class="n">${yen(f.wait)}</td></tr></table>
@@ -1283,7 +1353,7 @@ const ACT={
  coQuitAsk:()=>modal("pd",`<div class="ptitle">アカウントの削除を申し出ますか？</div><div class="meta">本部に申し出が届きます。本部が確認したあと、会社とドライバーのアカウントを削除します（月額の締めの確認のため）。</div><div class="btns"><button class="btn g" style="flex:1" data-a="modalClose" data-ph="pd">やめる</button><button class="btn x" style="flex:1" data-a="coQuit">申し出る</button></div>`),
  coQuit:()=>{const co=coById(VIEW.d.co);co.quitReq=now();S.notices.unshift({id:uid("n"),to:"hq",text:`${co.name}からアカウント削除の申し出がありました`,at:now()});modal("pd","");save();renderAll();toast("pd","本部に申し出ました")},
  locOk:()=>{S.locOk=true;modal("pd","");save()},
- logout:()=>{S.me=null;VIEW.c.reg=0;save();renderAll()},
+ logout:()=>{S.me=null;stepReset();VIEW.c.reg=0;save();renderAll()},
  saveMe:()=>{const u=myCust();readAddr("cm",u);readCars("cm",u);if(u.cars.some(c=>!c.plate||!c.model||!c.color)){toast("pc","車のナンバー・車種・色を入れるか、×で消してください");return}if(!u.home.addr){toast("pc","ご自宅の住所を入れてください");return}u.addrs=u.addrs.filter(a=>a.addr);save();renderAll();toast("pc","保存しました")},
  callAsk:e=>{const c=carById(e.dataset.car),co=coById(c.co),P=curPick(),D=curDest(),soon=!!e.dataset.soon;
    modal("pc",`<div class="big">${esc(co.name)}に依頼しますか？</div><div class="meta" style="margin:6px 0">${esc(carName(c))}</div>
@@ -1301,13 +1371,13 @@ const ACT={
    <div class="note" style="margin:8px 0">${esc(custById(r.cust).name)} 様と、到着から約${S.settings.arriveWait}分たっても合流できていません。キャンセルすると、お客様に通知が届き、この車は次の依頼を受けられます。</div>
    <div class="btns"><button class="btn x w" data-a="nsGo" data-r="${r.id}">キャンセルする</button><button class="btn g w" data-a="close">もう少し待つ</button></div>`)},
  nsGo:e=>{modal("pd");toast("pd",noShow(e.dataset.r)?"キャンセルしました。お客様に通知しました":"この依頼は、すでに状態が変わっています")},
- nsSeen:e=>{rqById(e.dataset.r).seen=true;save();renderAll()},
+ nsSeen:e=>{rqById(e.dataset.r).seen=true;stepReset();save();renderAll()},
  star:e=>{VIEW.c.rate=+e.dataset.k;renderCust()},
  favT:e=>{const me=myCust();if(!me)return;const f=favs(),k=e.dataset.co,i=f.indexOf(k);const cmt=document.getElementById("c-cmt");const keep=cmt?cmt.value:null;
    if(i>=0)f.splice(i,1);else f.push(k);save();renderAll();const c2=document.getElementById("c-cmt");if(c2&&keep!=null)c2.value=keep;
    toast("pc",i>=0?`${coById(k).name}をお気に入りから外しました`:`${coById(k).name}をお気に入りにしました`)},
- rate:e=>{if(!VIEW.c.rate){toast("pc","星をえらんでください");return}const r=rqById(e.dataset.r);r.rating={score:VIEW.c.rate,comment:val("c-cmt")};VIEW.c.rate=0;save();renderAll();toast("pc","評価を送りました。ありがとうございました")},
- rateSkip:e=>{rqById(e.dataset.r).rateSkip=true;save();renderAll()},
+ rate:e=>{if(!VIEW.c.rate){toast("pc","星をえらんでください");return}const r=rqById(e.dataset.r);r.rating={score:VIEW.c.rate,comment:val("c-cmt")};VIEW.c.rate=0;stepReset();save();renderAll();toast("pc","評価を送りました。ありがとうございました")},
+ rateSkip:e=>{rqById(e.dataset.r).rateSkip=true;stepReset();save();renderAll()},
  dtab:e=>{VIEW.d.tab=e.dataset.k;renderDrv();updateMarkers()},
  dmode:e=>{VIEW.d.mode=e.dataset.k;renderDrv();updateMarkers();if(e.dataset.k==="driver"&&!S.locOk)modal("pd",`<div class="ptitle">${ic("nav",18)} 位置情報の使い方</div><div class="meta" style="line-height:1.8">DAIKO+は、<b>受付中と運行中だけ</b>、この車の位置を、依頼したお客様と配車担当に知らせます。<br>・お客様は、迎えに来る車の場所を地図で確認できます<br>・配車担当は、近くの依頼をこの車に回せます<br>受付をオフにすると、位置は送られません。</div><div class="note" style="margin-top:8px">このあと、スマホから「位置情報の利用を許可しますか？」と聞かれます（本番のアプリ）。</div><div class="btns"><button class="btn w big" data-a="locOk">わかりました</button></div>`)},
  acc:e=>{const r=rqById(e.dataset.r);accept(r.id,r.car);toast("pd","受けました")},
@@ -1337,7 +1407,7 @@ const ACT={
  uStop:e=>{const u=S.customers.find(c=>c.id===e.dataset.k);u.stopped=!u.stopped;save();renderAll();renderHQ()},
  notice:()=>{const t=val("n-text");if(!t)return;const to=val("n-to");S.notices.unshift({id:uid("n"),to,text:t,at:now()});save();renderAll();renderHQ();if(to==="customers"&&S.me)toast("pc","DAIKO+からのお知らせ："+t);else if(to==="companies")toast("pd","本部からのお知らせ："+t)},
  setSave:()=>{const s=S.settings;Object.keys(DEF_SET).forEach(k=>{const el=document.getElementById("s-"+k);if(!el)return;if(el.type==="checkbox")s[k]=el.checked;else if(el.value!=="")s[k]=+el.value});save();renderAll();renderHQ();renderAbout()},
- reset:()=>{localStorage.removeItem(KEY);S=seed();VIEW.c.tab="home";VIEW.d.co="co1";save();renderAll();renderHQ();renderAbout()}
+ reset:()=>{localStorage.removeItem(KEY);S=seed();VIEW.c.tab="home";stepReset();VIEW.d.co="co1";save();renderAll();renderHQ();renderAbout()}
 };
 function readCo(co){["name","rep","tel","addr","license","insurance","area"].forEach(k=>co[k]=val("f-"+k));co.fare={base:+val("f-base")||0,incl:+val("f-incl")||0,perKm:+val("f-perKm")||0,night:+val("f-night")||0,wait:+val("f-wait")||0}}
 document.addEventListener("click",ev=>{
@@ -1346,13 +1416,14 @@ document.addEventListener("click",ev=>{
     document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b===nb||(nb.dataset.view==="app"&&!nb.dataset.ph&&b.dataset.ph==="pc"&&false)));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+nb.dataset.view));if(nb.dataset.view==="hq")renderHQ();if(nb.dataset.view==="app")setTimeout(()=>{MAPS.pc&&MAPS.pc.m.invalidateSize();MAPS.pd&&MAPS.pd.m.invalidateSize()},50);return}
   const b=ev.target.closest("[data-a]");if(!b)return;const f=ACT[b.dataset.a];if(f){ev.preventDefault();f(b)}
 });
+document.addEventListener("input",ev=>{const k=ev.target.dataset&&ev.target.dataset.keep;if(k&&VIEW.c.pk)VIEW.c.pk[k]=ev.target.value});
+document.addEventListener("keydown",ev=>{if(ev.key==="Enter"&&!ev.isComposing&&ev.target.id==="pk-q"){ev.preventDefault();pkFind()}});
 document.addEventListener("change",ev=>{
   const t=ev.target;
   if(t.dataset.area||t.dataset.day){regRead();const d=R().d,arr=t.dataset.area?d.areas:d.days,x=t.dataset.area||t.dataset.day;const i=arr.indexOf(x);if(t.checked&&i<0)arr.push(x);if(!t.checked&&i>=0)arr.splice(i,1);if(t.dataset.day)d.days.sort((a,b)=>DAYS.indexOf(a)-DAYS.indexOf(b));renderDrv();return}
   if(t.dataset.up){const f=t.files[0];if(!f)return;regRead();const k=t.dataset.up;R().d.docs[k]={name:f.name};if(f.type.startsWith("image/")){const rd=new FileReader();rd.onload=()=>{R().d.docs[k].url=rd.result;renderDrv()};rd.readAsDataURL(f)}else renderDrv();return}
   const k=ev.target.dataset.ch;if(!k)return;const v=ev.target.value;
-  if(k==="pick"){VIEW.c.pick=v;VIEW.c.sel=null}else if(k==="pick2"){}else if(k==="dest"){VIEW.c.dest=v;VIEW.c.sel=null}else if(k==="ccar"){const me=myCust();me.ci=+v;linkCars(me);save()}
-  else if(k==="dco"){VIEW.d.co=v;VIEW.d.tab="req";VIEW.d.car=null;if(v==="__new"&&R().done)VIEW.d.reg=regInit()}else if(k==="dcar")VIEW.d.car=v;else if(k==="hqMonth"){VIEW.hq.month=v;renderHQ();return}
+  if(k==="dco"){VIEW.d.co=v;VIEW.d.tab="req";VIEW.d.car=null;if(v==="__new"&&R().done)VIEW.d.reg=regInit()}else if(k==="dcar")VIEW.d.car=v;else if(k==="hqMonth"){VIEW.hq.month=v;renderHQ();return}
   ev.target.blur();renderAll();
 });
 document.addEventListener("click",ev=>{if(ev.target.classList&&ev.target.classList.contains("modal"))ev.target.classList.remove("on")});
@@ -1468,7 +1539,7 @@ function lvGPS(){
       LV.cuAcc=P.acc;LV.cuAt=now();
       /* 依頼中は、迎えの場所をお客様の今の位置に合わせ続ける（10秒ごと・20m以上動いたら） */
       const a=activeReq();if(a&&!LV.manualPick&&["sent","accepted","toPickup"].includes(a.status)&&P.acc<=100&&hav(a.pick,P)>0.02&&now()-(LV.pkAt||0)>10000){LV.pkAt=now();a.pick={...a.pick,name:`現在地（誤差 約${P.acc}m）`,lat:P.lat,lng:P.lng};save();updateMarkers()}
-      if(!VIEW.c.custom||VIEW.c.custom.gps){VIEW.c.custom={name:`現在地（誤差 約${P.acc}m）`,lat:P.lat,lng:P.lng,gps:true};if(!prev){VIEW.c.pick="__map";if(S.me)renderCust()}else{const o=document.querySelector('select[data-ch="pick"] option[value="__map"]');if(o)o.textContent=VIEW.c.custom.name}}}
+      if(!VIEW.c.custom||VIEW.c.custom.gps){VIEW.c.custom={name:`現在地（誤差 約${P.acc}m）`,lat:P.lat,lng:P.lng,gps:true};if(!prev){VIEW.c.pick="__map";if(S.me)renderCust()}}}
     if(now()-lvLastMk>2000){lvLastMk=now();updateMarkers();softRender();lvDrvDist()}
   },e=>{const el=document.getElementById("lv-gps");if(el)el.innerHTML='<b style="color:#ffb4ab">位置情報が取れません</b>（設定で位置情報を「許可」にしてください）'},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>LV.wake=w).catch(()=>{})}catch(e){}
@@ -1516,7 +1587,6 @@ function lvBar(){
 if(LIVE){
   const _rs=regSubmit;regSubmit=function(){_rs();const id=R().coId;if(id){LV.myco=id;localStorage.setItem(KEY+"-myco",id)}};
   const _ct=ACT.ctab;
-  document.addEventListener("change",ev=>{const t=ev.target;if(t.dataset&&t.dataset.ch==="pick"&&t.value==="__map"&&LV.pos&&LV.role==="cu"){VIEW.c.custom={name:`現在地（誤差 約${LV.pos.acc}m）`,lat:LV.pos.lat,lng:LV.pos.lng,gps:true}}},true);
   lvBar();
   setInterval(()=>{lvRoutes();lvDrvDist()},2000);
   const sc=document.createElement("script");sc.src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js";sc.onload=lvConnect;sc.onerror=()=>{const el=document.getElementById("lv-net");if(el)el.lastChild.textContent=" 通信の部品を読み込めません"};document.head.appendChild(sc);
@@ -1566,7 +1636,7 @@ function lvFollow(){
 function lvNotify(){
   if(!LIVE)return;
   if(LV.role==="cu"){const a=activeReq();const c=a&&a.car&&carById(a.car);
-    if(c&&["accepted","toPickup"].includes(a.status)&&!LV.n3[a.id]){const d=road(c,a.pick);if(d<=3){LV.n3[a.id]=1;lvAlert(`🚗 代行車がお客様まで 残り${km(d)} です`)}}
+    if(c&&["accepted","toPickup"].includes(a.status)&&!LV.n3[a.id]){const d=road(c,a.pick);if(d<=S.settings.soonNotifyKm){LV.n3[a.id]=1;notifyCust(S.me,soonMsg(d));lvAlert("🚗 "+soonMsg(d));renderCust()}}
     if(a&&a.status==="arrived"&&!LV.nArr[a.id]){LV.nArr[a.id]=1;lvAlert("✅ "+arriveMsg())}}
 }
 if(LIVE){
