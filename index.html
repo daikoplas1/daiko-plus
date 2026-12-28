@@ -173,6 +173,10 @@ td.n,th.n{text-align:right}
 .btn.big{padding:14px;font-size:16px;border-radius:14px}
 .cta .ctan:last-child{margin-bottom:12px}
 /* 呼ぶ流れ */
+.stepfull .panel{display:flex;flex-direction:column;padding:16px 18px 18px}.stepfull .panel>*{flex:none}.stepfull .grab{display:none}.stepfull .stp{margin:2px 0 22px}.stepfull .stp span{font-size:12px;border-top-width:5px;padding-top:5px}
+.stepfull .sth{margin-bottom:20px}.stepfull .sth .ptitle{font-size:24px;line-height:1.35}.stepfull .sth .meta{font-size:13.5px;margin-top:3px}.stepfull .stb{width:44px;height:44px;font-size:26px}
+.stepfull .brow{min-height:78px;padding:14px 16px;margin-bottom:12px;border-radius:16px}.stepfull .bt b{font-size:18px}.stepfull .bt small{font-size:13px;margin-top:4px}.stepfull .bic{width:34px;font-size:26px}.stepfull .lsub{font-size:13.5px;margin:6px 0 8px}
+.stepfull .cta{margin-top:auto;padding-top:14px;bottom:-18px;padding-bottom:18px;margin-bottom:-18px}.stepfull .cta .btn{min-height:58px;font-size:17px}.stepfull .tlink{font-size:15px;padding:12px 2px;text-align:left}
 .stp{display:flex;gap:4px;margin:4px 0 10px}.stp span{flex:1;text-align:center;font-size:11px;color:#8a93a8;border-top:4px solid #e3e7ef;padding-top:4px;white-space:nowrap}.stp span.ok{border-color:#9db4dc;color:var(--sub)}.stp span.on{border-color:var(--navy);color:var(--navy);font-weight:700}
 .sth{display:flex;align-items:center;gap:10px;margin-bottom:10px}.stb{border:0;background:#eef1f7;border-radius:50%;width:36px;height:36px;font-size:22px;line-height:1;color:var(--navy);flex:none;padding:0 2px 3px 0}
 .brow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 8px;color:var(--navy);min-height:58px;font:inherit}.brow:active{background:#f5f7fb}.brow>i{font-style:normal;font-size:22px;color:#9aa3b5}
@@ -181,8 +185,10 @@ td.n,th.n{text-align:right}
 .pkp{display:flex;gap:10px;align-items:center;background:#f5f7fb;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:20px}.pkp b{display:block;font-size:16px;color:var(--navy);overflow-wrap:anywhere}.pkp small{display:block;font-size:11.5px;color:var(--sub);line-height:1.5}
 .btn[disabled]{background:#e3e7ef;color:#8a93a8}.maph{background:var(--navy);color:#fff;border-radius:20px;padding:8px 14px;font-size:13px;font-weight:700;text-align:center;box-shadow:0 3px 14px rgba(15,25,50,.22)}
 .sbt{border:0;background:none;width:100%;text-align:left;font:inherit;padding:7px 0}.sbt b{flex:1;min-width:0;font-size:14px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbt em{font-style:normal;font-size:12px;color:#1a73e8;font-weight:700;flex:none}.srow.sbt .sl{width:38px}
+.wband{display:flex;align-items:center;gap:12px;background:#c62828;color:#fff;border-radius:12px;padding:10px 14px;margin:0 0 10px;font-size:15px;font-weight:700;line-height:1.45}.wband>span{font-size:28px;line-height:1}.wband b{font-size:21px;margin:0 2px}
+@media(max-width:820px) and (max-height:760px){.cta .wband{padding:6px 12px;font-size:13.5px;margin-bottom:7px}.cta .wband b{font-size:17px}.cta .wband>span{font-size:22px}.phone:has(.cta .wband) .panel{max-height:70%}}
 .waitb{background:#fff7d6;border-radius:12px;padding:10px 12px;margin:8px 0;color:#5a4500}.waitb,.waitn,.waitc{word-break:auto-phrase;text-wrap:pretty}.waitb b{display:block;font-size:16px}.waitb span{display:block;font-size:12.5px;line-height:1.6;margin-top:2px}
-.waitb.over{background:#fdecea;color:#a12622}.waitn{font-size:12px;line-height:1.6;color:#5a4500;background:#fff7d6;border-radius:8px;padding:7px 10px;margin:8px 0}
+.waitb.over{background:#c62828;color:#fff}.waitn{font-size:12px;line-height:1.6;color:#5a4500;background:#fff7d6;border-radius:8px;padding:7px 10px;margin:8px 0}
 .waitc{font-size:12.5px;line-height:1.6;color:#5a4500;background:#fff7d6;border-radius:8px;padding:7px 10px;margin:8px 0}.waitc.over{background:#fdecea;color:#a12622}
 .ctan{font-size:11px;color:var(--sub);text-align:center;margin-top:6px}
 .ptitle{font-size:19px;font-weight:800;color:var(--navy);margin:4px 0 10px}
@@ -525,6 +531,7 @@ function arrive(r,c){r.status="arrived";r.times.arrived=now();r.waitMin=Math.max
 const waited=r=>Math.max(0,(now()-(r.times.arrived||now()))*(LIVE?1:S.settings.simSpeed)/60000);
 const waitLeft=r=>S.settings.arriveWait-waited(r);
 const waitRule=()=>`代行の到着後、約${S.settings.arriveWait}分たつとキャンセルになることがあります`;
+const waitBand=()=>`<div class="wband"><span>⏰</span><div>到着から<b>約${S.settings.arriveWait}分</b>たつと、<br>キャンセルになることがあります</div></div>`;
 const arriveMsg=()=>`代行が到着しました。ドライバーと合流してください。約${S.settings.arriveWait}分たつと、キャンセルになることがあります`;
 const noShowMsg=r=>`到着から約${S.settings.arriveWait}分たっても合流できなかったため、${(coById(r.co)||{name:"業者"}).name}の依頼はキャンセルになりました`;
 const soonMsg=d=>`代行がまもなく到着します（残り${km(d)}）`;
@@ -731,7 +738,9 @@ function renderCust(){
   if(me.stopped){ph.classList.add("nomap");F.innerHTML="";P.innerHTML=`<div class="note">このアカウントは本部により利用を止められています（練習）。</div>`;return}
   const a=activeReq();const tab=VIEW.c.tab;
   {const f=document.activeElement;if(f&&f.dataset&&f.dataset.keep&&P.contains(f)&&tab==="home"&&!a)return}
-  ph.classList.toggle("nomap",tab!=="home");
+  /* 選ぶ画面は画面いっぱい。ピンをさす所と代行選びだけ地図を出す */
+  const full=tab==="home"&&!a&&VIEW.c.step<4&&!(VIEW.c.pk&&VIEW.c.pk.t!=="viaList");
+  ph.classList.toggle("nomap",tab!=="home"||full);ph.classList.toggle("stepfull",full);if(full)ph.classList.remove("mini");
   tabs.innerHTML=tabsHTML([["home","car","呼ぶ"],["hist","list","履歴"],["me","user","マイページ"]],tab,"ctab");
   F.innerHTML=tab==="home"&&!a?custSearch():"";
   if(tab==="home")P.innerHTML=a?custActive(a):custHome();
@@ -819,9 +828,9 @@ function pkOpen(t,o){VIEW.c.pk={t,p:null,q:"",res:null,msg:"",memo:"",who:"",fit
 function pkDraw(){blurIn();renderCust();updateMarkers()}
 /* ピンの場所の町の名前（国土地理院・無料） */
 function townName(lat,lng){return fetch(`https://mreversegeocoder.gsi.go.jp/reverse-geocoder/LonLatToAddress?lat=${lat.toFixed(5)}&lon=${lng.toFixed(5)}`).then(r=>r.json()).then(j=>j.results&&j.results.lv01Nm&&j.results.lv01Nm!=="−"?j.results.lv01Nm+"付近":"").catch(()=>"")}
-function pkPin(lat,lng,name,gps){const k=VIEW.c.pk;if(!k)return;const n=++k.seq;k.res=null;k.msg="";
+function pkPin(lat,lng,name,gps){const k=VIEW.c.pk;if(!k)return;const n=++k.seq;k.res=null;k.msg="";k.nm=null;
   k.p={name:name||"地図で選んだ場所",lat,lng,gps:!!gps};if(name)k.fit++;pkDraw();
-  if(!name||gps)townName(lat,lng).then(t=>{if(VIEW.c.pk!==k||k.seq!==n||!t)return;k.p.name=gps?`現在地（${t}）`:t;const el=document.getElementById("pk-name");if(el)el.textContent=k.p.name})}
+  if(!name||gps)(k.nm=townName(lat,lng).then(t=>t&&gps?`現在地（${t}）`:t)).then(t=>{if(VIEW.c.pk!==k||k.seq!==n||!t)return;k.p.name=t;const el=document.getElementById("pk-name");if(el)el.textContent=k.p.name})}
 function pkFind(){const k=VIEW.c.pk;if(!k)return;const q=(k.q||"").trim();if(!q){toast("pc","住所を入れてください");return}
   const n=++k.seq;k.res=null;k.p=null;k.msg="住所を探しています…";pkDraw();
   fetch("https://msearch.gsi.go.jp/address-search/AddressSearch?q="+encodeURIComponent(q)).then(r=>r.json()).then(j=>{if(VIEW.c.pk!==k||k.seq!==n)return;
@@ -870,7 +879,7 @@ function custHome(){
   if(VIEW.c.sel&&!list.some(x=>x.car.id===VIEW.c.sel))VIEW.c.sel=null;
   const sel=VIEW.c.sel||(list[0]&&list[0].car.id);const x=list.find(y=>y.car.id===sel);
   return `<div class="grab"></div><div id="c-list">${custList(list,sel)}</div>
-   ${x?`<div class="cta"><div class="ctan" style="margin:0 0 6px;color:#5a4500">⏰ ${waitRule()}</div><button class="btn w big" data-a="call" data-car="${x.car.id}" data-soon="${x.soon?1:""}">${esc(x.co.name)}を呼ぶ</button>
+   ${x?`<div class="cta">${waitBand()}<button class="btn w big" data-a="call" data-car="${x.car.id}" data-soon="${x.soon?1:""}">${esc(x.co.name)}を呼ぶ</button>
    <div class="ctan">料金は目安。お支払いは業者へ直接。<a href="#" data-a="fareDoc" data-co="${x.co.id}">料金表・約款</a></div></div>`:""}`;
 }
 const HEART=(on,sz)=>`<svg width="${sz||20}" height="${sz||20}" viewBox="0 0 24 24" fill="${on?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.5 4.5 7 4.5c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.5 0 5.6 3.5 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg>`;
@@ -917,7 +926,7 @@ function custActive(a){
   const canCancel=["sent","accepted","toPickup"].includes(a.status);
   return `<div class="grab"></div><div class="sthead"><div><div class="ptitle" style="margin:0">${head}</div><div class="meta">${sub}</div></div>${dist!=null?`<div class="dist"><b id="c-dist">${km(dist)}</b><span>お客様まで</span></div>`:""}</div>
    <div class="prog">${order.map((_,i)=>`<i class="${i<=idx?"on":""}"></i>`).join("")}</div>
-   ${a.status==="arrived"?`<div class="waitb ${waitLeft(a)<=0?"over":""}" data-wait="${a.id}">${waitBox(a)}</div>`:["accepted","toPickup"].includes(a.status)?`<div class="waitn">${waitRule()}。到着のお知らせが届いたら、早めに合流してください。</div>`:""}
+   ${a.status==="arrived"?`<div class="waitb ${waitLeft(a)<=0?"over":""}" data-wait="${a.id}">${waitBox(a)}</div>`:["accepted","toPickup"].includes(a.status)?waitBand():""}
    ${c?`<div class="drv"><span class="av big" style="background:${co.color}">${esc((dr[0]||{name:"ド"}).name.slice(0,1))}</span><div class="om"><div class="on1">${esc((dr[0]||{name:"-"}).name.replace(/（.*）/,""))}</div><div class="on2">${esc(co.name)}　${ic("star",11)}${coRating(co.id)}${isFav(co.id)?'　<span class="tag fv">お気に入り</span>':""}</div></div>
     <div style="text-align:right">${plate(c.plate)}<div class="on2">${esc(c.color)}の${esc(c.model)}（随伴車）</div></div></div>`:""}
    ${route2(a.pick.name,placeLabel(a.dest),a.vias)}${parkRow(a.parking)}<div class="frow"><span>料金の目安</span><b>約${yen(a.est)}</b></div>
@@ -1326,10 +1335,12 @@ const ACT={
  pkBack:()=>{const k=VIEW.c.pk;if(k&&k.t==="via")pkOpen("viaList");else stepGo(VIEW.c.step)},
  pkFind:()=>pkFind(),
  pkRes:e=>{const r=VIEW.c.pk.res[+e.dataset.k];pkPin(r.lat,r.lng,r.name)},
- pkOk:()=>{const c=VIEW.c,k=c.pk;if(!k||!k.p){toast("pc","場所を決めてください");return}const q={...k.p};
-   if(k.t==="pick"){c.pick="__map";c.custom=k.park?{...q,gps:false,name:"駐車場："+q.name}:q;c.parking=k.park?(k.memo.trim()||q.name):"";stepNext(2)}
+ pkOk:()=>{const c=VIEW.c,k=c.pk;if(!k||!k.p){toast("pc","場所を決めてください");return}const q={...k.p},nm=k.nm,old=q.name;let o=q;
+   if(k.t==="pick"){c.pick="__map";o=c.custom=k.park?{...q,gps:false,name:"駐車場："+q.name}:q;c.parking=k.park?(k.memo.trim()||q.name):"";stepNext(2)}
    else if(k.t==="dest"){c.dp=q;c.dest="__map";stepNext(3)}
-   else{(c.vias=c.vias||[]).push({...q,who:k.who.trim()});stepGo(3)}},
+   else{o={...q,who:k.who.trim()};(c.vias=c.vias||[]).push(o);stepGo(3)}
+   /* 町の名前があとから届いたら、選んだ場所の名前に入れる */
+   if(nm)nm.then(t=>{if(!t||t===old||!o.name.endsWith(old))return;o.name=o.name.slice(0,-old.length)+t;if(c.parking===old)c.parking=t;if(!activeReq())renderCust()})},
  viaAdd:()=>pkOpen("viaList"),
  viaDel:e=>{VIEW.c.vias.splice(+e.dataset.k,1);renderCust();updateMarkers()},
  reg0:()=>{VIEW.c.reg=0;renderCust()},
@@ -1358,7 +1369,7 @@ const ACT={
  callAsk:e=>{const c=carById(e.dataset.car),co=coById(c.co),P=curPick(),D=curDest(),soon=!!e.dataset.soon;
    modal("pc",`<div class="big">${esc(co.name)}に依頼しますか？</div><div class="meta" style="margin:6px 0">${esc(carName(c))}</div>
    <div class="card"><div class="meta">📍 迎え：${esc(P.name)}</div><div class="meta">🏁 行き先：${esc(D.name)}</div><div class="meta">料金の目安：<b>約${yen(fare(co,road(P,D)))}</b>（支払いは業者へ直接）</div>
-   ${soon?`<div class="meta"><span class="tag a">まもなく空く代行</span> 今の運行が終わってから迎えに来ます</div>`:""}</div><div class="waitn">${waitRule()}。</div>
+   ${soon?`<div class="meta"><span class="tag a">まもなく空く代行</span> 今の運行が終わってから迎えに来ます</div>`:""}</div>${waitBand()}
    <div class="btns"><button class="btn w" data-a="call" data-car="${c.id}" data-soon="${soon?1:""}">依頼する</button><button class="btn g w" data-a="close">やめる</button></div>`)},
  call:e=>{modal("pc");sendNow(e.dataset.car,!!e.dataset.soon)},
  pick:e=>{VIEW.c.sel=e.dataset.car;renderCust();updateMarkers()},
