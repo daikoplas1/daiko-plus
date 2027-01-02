@@ -13,13 +13,13 @@ table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 6px;b
 <p class="err" id="err" role="alert"></p>
 <div id="rep" hidden>
 <div class="box"><label>見たい月<input type="month" id="mon"></label><div class="sum" id="sum"></div><p class="note">「押された回数」です。電話がつながった件数ではありません。同じ人が同じ会社を30分以内に何度押しても1回と数えます。</p></div>
-<div class="box"><h2>業者ごと</h2><table><thead><tr><th>会社</th><th class="n">電話</th><th class="n">くわしく</th><th></th></tr></thead><tbody id="co"></tbody></table></div>
-<div class="box"><h2>選んでいた市ごと</h2><table><thead><tr><th>市</th><th class="n">電話</th><th class="n">くわしく</th></tr></thead><tbody id="ar"></tbody></table></div>
-<div class="box"><h2>日ごと</h2><table><thead><tr><th>日</th><th class="n">電話</th><th class="n">くわしく</th></tr></thead><tbody id="dy"></tbody></table></div>
+<div class="box"><h2>業者ごと</h2><table><thead><tr><th>会社</th><th class="n">電話</th><th class="n">詳しく</th><th></th></tr></thead><tbody id="co"></tbody></table></div>
+<div class="box"><h2>選んでいた市ごと</h2><table><thead><tr><th>市</th><th class="n">電話</th><th class="n">詳しく</th></tr></thead><tbody id="ar"></tbody></table></div>
+<div class="box"><h2>日ごと</h2><table><thead><tr><th>日</th><th class="n">電話</th><th class="n">詳しく</th></tr></thead><tbody id="dy"></tbody></table></div>
 </div></main>
 <script src="kiroku-config.js"></script><script>
 const $=i=>document.getElementById(i),L=window.NAVI_LOG||{},esc=s=>String(s).replace(/[&<>"']/g,m=>"&#"+m.charCodeAt(0)+";");
-const AREA={"":"すべてのエリア",nagasaki:"長崎市",togitsu:"時津・長与",isahaya:"諫早市",sasebo:"佐世保市",omura:"大村市",higashi:"川棚・波佐見・東彼杵",kenpoku:"平戸・松浦・佐々",shimabara:"島原・雲仙・南島原",ritou:"五島・壱岐・対馬"};
+const AREA={"":"全てのエリア",nagasaki:"長崎市",togitsu:"時津・長与",isahaya:"諫早市",sasebo:"佐世保市",omura:"大村市",higashi:"川棚・波佐見・東彼杵",kenpoku:"平戸・松浦・佐々",shimabara:"島原・雲仙・南島原",ritou:"五島・壱岐・対馬"};
 let tok=sessionStorage.getItem("navi_tok")||"",rows=[];
 const jst=new Date(Date.now()+9*3600e3).toISOString();$("mon").value=jst.slice(0,7);
 const err=t=>$("err").textContent=t||"";
@@ -32,14 +32,14 @@ async function load(){
   const d=await r.json();if(!d.admin){out();return err("このログインには、集計を見る権限がありません。")}
   $("login").hidden=true;$("rep").hidden=false;rows=d.companies;
   const n=k=>rows.reduce((a,x)=>a+x[k],0);
-  $("sum").innerHTML=`<div>電話ボタン<b>${n("tel")}</b>回</div><div>くわしく<b>${n("detail")}</b>回</div><div>反応があった会社<b>${rows.length}</b>件</div>`;
+  $("sum").innerHTML=`<div>電話ボタン<b>${n("tel")}</b>回</div><div>詳しく<b>${n("detail")}</b>回</div><div>反応があった会社<b>${rows.length}</b>件</div>`;
   const no='<tr><td colspan="4">この月の記録はまだありません</td></tr>',tr=(a,x)=>`<td>${esc(a)}</td><td class="n">${x.tel}</td><td class="n">${x.detail}</td>`;
   $("co").innerHTML=rows.map((x,i)=>`<tr>${tr(x.co_name,x)}<td class="n"><button class="s" data-i="${i}">お知らせ文をコピー</button></td></tr>`).join("")||no;
   $("ar").innerHTML=d.areas.map(x=>`<tr>${tr(AREA[x.area]||x.area,x)}</tr>`).join("")||no;
   $("dy").innerHTML=d.days.map(x=>`<tr>${tr(x.d,x)}</tr>`).join("")||no;
 }
 $("co").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const x=rows[+b.dataset.i],m=+$("mon").value.slice(5);
-  const t=`${x.co_name}さま\nDAIKO+ナビ運営事務局です。${m}月は、DAIKO+ナビで御社の電話ボタンが${x.tel}回押され、くわしい情報が${x.detail}回見られました。\n※ボタンが押された回数です。実際の通話の件数とは異なります。`;
+  const t=`${x.co_name}様\nDAIKO+ナビ運営事務局です。${m}月は、DAIKO+ナビで御社の電話ボタンが${x.tel}回押され、詳しい情報が${x.detail}回見られました。\n※ボタンが押された回数です。実際の通話の件数とは異なります。`;
   try{await navigator.clipboard.writeText(t);b.textContent="コピーしました"}catch(_){err("コピーできませんでした。")}};
 $("mon").onchange=load;
 $("login").onsubmit=async e=>{e.preventDefault();err();if(!L.url)return err("記録の仕組みは、まだ接続前です。");
